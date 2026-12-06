@@ -1,0 +1,844 @@
+@php
+    use App\Models\Invitation;
+    $heroUrl = Invitation::resolveAsset($invitation->hero_photo, 'img/japandi-hero.jpg');
+    $infoBgUrl = Invitation::resolveAsset($invitation->info_bg_photo, 'img/rings-bouquet.jpg');
+    $groomPhotoUrl = Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg');
+    $bridePhotoUrl = Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg');
+    $videoPosterUrl = Invitation::resolveAsset($invitation->video_poster_photo, 'img/hands-sunset.jpg');
+    $musicUrl = Invitation::resolveAsset($invitation->music_path, 'audio/safe and sound.mp3');
+    $eventDate = $invitation->event_date ?: now()->addDays(42);
+
+    $formattedGuest = trim(($guestSalutation ?: 'Bapak/Ibu/Saudara/i') . ' ' . ($guestName ?? ''));
+    if (!empty($guestName) && ($withPartner ?? true)) {
+        $formattedGuest .= ' dan Pasangan';
+    }
+    $formattedGuest .= ',';
+
+    $storiesPayload = $invitation->stories->values()->map(function ($st, $idx) use ($invitation) {
+        return [
+            'badge' => sprintf('Chapter %02d / %02d', $idx + 1, max(1, $invitation->stories->count())),
+            'date' => $st->event_date ?: '',
+            'title' => $st->title,
+            'body' => $st->body,
+            'photo' => Invitation::resolveAsset($st->photo_path, 'img/japandi-hero.jpg'),
+        ];
+    });
+@endphp
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }} — {{ $invitation->title }}</title>
+    <script>
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      document.documentElement.classList.add('scroll-locked');
+      window.scrollTo(0, 0);
+    </script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('countdown/simplyCountdown.theme.default.css') }}" />
+    <script src="{{ asset('countdown/simplyCountdown.min.js') }}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="{{ asset('css/invitation.css') }}" />
+  </head>
+  <body class="theme-{{ $invitation->theme }} {{ $isDemo ? 'has-demo-bar' : '' }} scroll-locked">
+
+    @if (! $isDemo && ! empty($isOwnerPreview) && $invitation->is_private)
+      <div class="owner-preview-pill">
+        <i class="bi bi-shield-lock me-1"></i> Mode Privat Aktif (1 Tamu = 1 Perangkat) · Preview Pemilik
+      </div>
+    @endif
+
+    @if ($isDemo)
+      <div class="demo-top-bar">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 overflow-auto">
+            <a href="{{ route('landing') }}" class="text-decoration-none text-light fw-semibold me-1">← Kembali</a>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
+            @foreach ($themes as $key => $meta)
+              <a
+                href="{{ route('demo.show', ['theme' => $key, 'p' => $guestSalutation, 'n' => $guestName]) }}"
+                class="demo-theme-pill {{ $invitation->theme === $key ? 'is-active' : '' }}"
+              >
+                {{ explode(' ', $meta['name'])[0] }}
+              </a>
+            @endforeach
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('register', ['theme' => $invitation->theme]) }}" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background:#f2dec5; color:#1c1815; font-size:0.75rem;">
+              Pakai Tema Ini →
+            </a>
+          </div>
+        </div>
+      </div>
+    @endif
+
+    <!-- ================= 1. HERO COVER ================= -->
+    <section id="hero" class="hero w-100 min-vh-100 p-3 mx-auto text-center d-flex flex-column justify-content-center align-items-center">
+      <div class="hero-bg" style="background-image: url('{{ $heroUrl }}')" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <main class="hero-arch-frame position-relative z-2">
+        <div class="hero-ornament hero-enter" style="--enter-delay: 0.05s">
+          <span></span><i class="bi bi-brightness-high"></i><span></span>
+        </div>
+
+        <p class="hero-eyebrow hero-enter" style="--enter-delay: 0.15s">{{ $invitation->title }}</p>
+
+        <h1 class="hero-title hero-enter" style="--enter-delay: 0.28s">
+          {{ $invitation->groom_nickname }} <span>&amp;</span> {{ $invitation->bride_nickname }}
+        </h1>
+
+        <h4 class="hero-guest hero-enter" style="--enter-delay: 0.4s">
+          Kepada Yth. <span>{{ $formattedGuest }}</span>
+        </h4>
+
+        <p class="hero-subtitle hero-enter" style="--enter-delay: 0.5s">
+          Akan melangsungkan resepsi pernikahan dalam
+        </p>
+
+        <div class="simply-countdown hero-enter" style="--enter-delay: 0.62s"></div>
+
+        <button type="button" id="openInvitationBtn" class="btn btn-japandi-light mt-4 hero-enter" style="--enter-delay: 0.75s" onclick="openInvitation()">
+          <span>Lihat Undangan</span>
+          <i class="bi bi-arrow-down-short ms-1"></i>
+        </button>
+      </main>
+
+      <div class="hero-scroll-cue position-relative z-2 hero-enter" style="--enter-delay: 0.95s">
+        <span>{{ $eventDate->format('d · m · Y') }} · {{ $invitation->event_city ?: 'Indonesia' }}</span>
+      </div>
+    </section>
+
+    <!-- ================= STICKY NAVBAR ================= -->
+    <nav class="navbar navbar-expand-md sticky-top mynavbar">
+      <div class="container">
+        <a class="navbar-brand" href="#hero">{{ substr($invitation->groom_nickname, 0, 1) }} &amp; {{ substr($invitation->bride_nickname, 0, 1) }}</a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="offcanvas offcanvas-end japandi-offcanvas" tabindex="-1" id="offcanvasNavbar">
+          <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</h5>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas"></button>
+          </div>
+          <div class="offcanvas-body">
+            <div class="navbar-nav ms-auto gap-md-2">
+              <a class="nav-link" href="#home">Home</a>
+              <a class="nav-link" href="#info">Info</a>
+              @if ($storiesPayload->count())
+                <a class="nav-link" href="#story">Story</a>
+              @endif
+              @if ($invitation->video_youtube_id)
+                <a class="nav-link" href="#video">Video</a>
+              @endif
+              @if ($invitation->galleries->count())
+                <a class="nav-link" href="#gallery">Gallery</a>
+              @endif
+              <a class="nav-link" href="#rsvp">RSVP</a>
+              @if ($invitation->gifts->count())
+                <a class="nav-link" href="#gifts">Gift</a>
+              @endif
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ================= 2. HOME & MEMPELAI ================= -->
+    <section id="home" class="home">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
+            <span class="section-eyebrow">Walimatul Ursy</span>
+            <h2>Acara Pernikahan</h2>
+            <div class="japandi-divider mx-auto my-3"></div>
+            <h3>Diselenggarakan pada {{ $invitation->akad_date ?: $eventDate->format('d F Y') }} di {{ $invitation->event_city ?: 'Indonesia' }}</h3>
+            <p class="section-lead mx-auto">{{ $invitation->opening_quote }}</p>
+          </div>
+        </div>
+
+        <div class="row couple align-items-center justify-content-center g-4 g-lg-5">
+          <div class="col-lg-5 col-md-10" data-reveal="fade-right" data-delay="100">
+            <div class="couple-card text-center">
+              <div class="arch-portrait-wrap mx-auto">
+                <img src="{{ $groomPhotoUrl }}" alt="{{ $invitation->groom_full_name }}" class="arch-portrait" />
+              </div>
+              <span class="couple-role">Mempelai Pria</span>
+              <h3>{{ $invitation->groom_full_name }}</h3>
+              <p class="couple-bio">{{ $invitation->groom_bio }}</p>
+              <div class="couple-parents">
+                <span>Putra dari</span>
+                <strong>{{ $invitation->groom_parents }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-2 text-center" data-reveal="zoom-in" data-delay="180">
+            <div class="couple-ampersand mx-auto"><span>&amp;</span></div>
+          </div>
+
+          <div class="col-lg-5 col-md-10" data-reveal="fade-left" data-delay="220">
+            <div class="couple-card text-center">
+              <div class="arch-portrait-wrap mx-auto">
+                <img src="{{ $bridePhotoUrl }}" alt="{{ $invitation->bride_full_name }}" class="arch-portrait" />
+              </div>
+              <span class="couple-role">Mempelai Wanita</span>
+              <h3>{{ $invitation->bride_full_name }}</h3>
+              <p class="couple-bio">{{ $invitation->bride_bio }}</p>
+              <div class="couple-parents">
+                <span>Putri dari</span>
+                <strong>{{ $invitation->bride_parents }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. INFORMASI ACARA ================= -->
+    <section id="info" class="info">
+      <div class="info-bg" style="background-image: url('{{ $infoBgUrl }}')" aria-hidden="true"></div>
+      <div class="info-scrim" aria-hidden="true"></div>
+
+      <div class="container position-relative z-2">
+        <div class="row justify-content-center">
+          <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
+            <span class="section-eyebrow">Save The Date</span>
+            <h2>Informasi Acara</h2>
+            <div class="japandi-divider mx-auto my-3"></div>
+            <p class="alamat">{{ $invitation->venue_address }}</p>
+          </div>
+        </div>
+
+        <div class="row justify-content-center g-4 mt-3">
+          <div class="col-md-5 col-11" data-reveal="fade-up" data-delay="100">
+            <div class="event-arch-card text-center h-100">
+              <div class="event-badge">01 · Sakral</div>
+              <h3 class="event-title">{{ $invitation->akad_title ?: 'Akad Nikah' }}</h3>
+              <div class="event-meta">
+                <div class="event-meta-item"><i class="bi bi-calendar2-heart"></i><span>{{ $invitation->akad_date }}</span></div>
+                <div class="event-meta-item"><i class="bi bi-clock"></i><span>{{ $invitation->akad_time }}</span></div>
+              </div>
+              <p class="event-note">{{ $invitation->akad_note }}</p>
+            </div>
+          </div>
+
+          <div class="col-md-5 col-11" data-reveal="fade-up" data-delay="220">
+            <div class="event-arch-card text-center h-100">
+              <div class="event-badge">02 · Perayaan</div>
+              <h3 class="event-title">{{ $invitation->resepsi_title ?: 'Resepsi' }}</h3>
+              <div class="event-meta">
+                <div class="event-meta-item"><i class="bi bi-calendar2-heart"></i><span>{{ $invitation->resepsi_date }}</span></div>
+                <div class="event-meta-item"><i class="bi bi-clock"></i><span>{{ $invitation->resepsi_time }}</span></div>
+              </div>
+              <p class="event-note">{{ $invitation->resepsi_note }}</p>
+            </div>
+          </div>
+        </div>
+
+        @if ($invitation->maps_embed_url || $invitation->maps_url)
+          <div class="row justify-content-center mt-5">
+            <div class="col-lg-10 col-11" data-reveal="fade-up" data-delay="150">
+              <div class="map-frame-card">
+                @if ($invitation->maps_embed_url)
+                  <iframe src="{{ $invitation->maps_embed_url }}" width="100%" height="270" style="border: 0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi Acara"></iframe>
+                @endif
+                <div class="map-frame-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+                  <p class="mb-0 text-start small" style="color: var(--muted)">{{ $invitation->venue_address }}</p>
+                  @if ($invitation->maps_url)
+                    <a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="btn btn-japandi-primary flex-shrink-0">
+                      <i class="bi bi-geo-alt me-1"></i> Klik untuk membuka peta
+                    </a>
+                  @endif
+                </div>
+              </div>
+            </div>
+          </div>
+        @endif
+      </div>
+    </section>
+
+    <!-- ================= 4. OUR STORY (INTERACTIVE DYNAMIC BLUR BACKDROP) ================= -->
+    @if ($storiesPayload->count())
+      <section id="story" class="story-interactive">
+        <div class="story-bg-layer is-active" id="storyBgA" aria-hidden="true"></div>
+        <div class="story-bg-layer" id="storyBgB" aria-hidden="true"></div>
+        <div class="story-bg-scrim" aria-hidden="true"></div>
+
+        <div class="container position-relative z-2">
+          <div class="row justify-content-center">
+            <div class="col-lg-8 col-11 text-center" data-reveal="fade-up">
+              <span class="section-eyebrow light-eyebrow">Bagaimana Cinta Kami Bersemi</span>
+              <h2 class="story-heading">Our Story</h2>
+              <p class="story-intro mx-auto">Pilih tiap bab kisah kami di bawah untuk mengubah suasana latar foto secara langsung.</p>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-center flex-wrap gap-2 mt-4" role="tablist" data-reveal="fade-up" data-delay="100">
+            @foreach ($storiesPayload as $idx => $st)
+              <button type="button" class="story-tab {{ $idx === 0 ? 'is-active' : '' }}" data-story-index="{{ $idx }}">
+                <span class="story-tab-num">{{ sprintf('%02d', $idx + 1) }}</span>
+                <span>{{ $st['title'] }}</span>
+              </button>
+            @endforeach
+          </div>
+
+          <div class="row justify-content-center mt-4">
+            <div class="col-lg-10 col-12" data-reveal="fade-up" data-delay="180">
+              <div class="story-stage-card">
+                <div class="row g-4 align-items-center">
+                  <div class="col-md-5 text-center">
+                    <div class="story-arch-photo-frame mx-auto">
+                      <img id="storyActivePhoto" src="{{ $storiesPayload[0]['photo'] }}" alt="{{ $storiesPayload[0]['title'] }}" class="story-arch-photo" />
+                    </div>
+                  </div>
+                  <div class="col-md-7">
+                    <div id="storyTextContent" class="story-text-content">
+                      <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                        <span id="storyChapterBadge" class="story-chapter-pill">{{ $storiesPayload[0]['badge'] }}</span>
+                        <span id="storyDateBadge" class="story-date-text">{{ $storiesPayload[0]['date'] }}</span>
+                      </div>
+                      <h3 id="storyTitle" class="story-card-title">{{ $storiesPayload[0]['title'] }}</h3>
+                      <p id="storyBody" class="story-card-body">{{ $storiesPayload[0]['body'] }}</p>
+
+                      <div class="story-card-footer d-flex align-items-center justify-content-between gap-3 pt-3 mt-4">
+                        <div class="story-progress-dots">
+                          @foreach ($storiesPayload as $idx => $st)
+                            <span class="story-dot {{ $idx === 0 ? 'is-active' : '' }}" data-story-index="{{ $idx }}"></span>
+                          @endforeach
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                          <button type="button" id="storyPrevBtn" class="story-nav-btn" aria-label="Sebelumnya"><i class="bi bi-arrow-left"></i></button>
+                          <button type="button" id="storyNextBtn" class="story-nav-btn" aria-label="Berikutnya"><i class="bi bi-arrow-right"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    @endif
+
+    <!-- ================= 5. VIDEO PRE-WEDDING ================= -->
+    @if ($invitation->video_youtube_id)
+      <section id="video" class="video-section">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
+              <span class="section-eyebrow">Pre-Wedding Film</span>
+              <h2>{{ $invitation->video_title ?: 'Our Moments in Motion' }}</h2>
+              <div class="japandi-divider mx-auto my-3"></div>
+              <p class="section-lead mx-auto">{{ $invitation->video_caption }}</p>
+            </div>
+          </div>
+
+          <div class="row justify-content-center mt-4">
+            <div class="col-lg-9 col-md-11" data-reveal="zoom-in" data-delay="120">
+              <div class="video-cinema-frame" id="weddingVideoFrame" data-youtube-id="{{ $invitation->video_youtube_id }}">
+                <div class="video-poster-overlay" id="videoPosterOverlay">
+                  <img src="{{ $videoPosterUrl }}" alt="Pre-Wedding Teaser" class="video-poster-img" />
+                  <div class="video-poster-scrim"></div>
+                  <div class="video-poster-content text-center">
+                    <button type="button" id="playVideoBtn" class="video-play-btn" aria-label="Putar Video">
+                      <span class="video-play-ring"></span>
+                      <i class="bi bi-play-fill"></i>
+                    </button>
+                    <div class="mt-3">
+                      <span class="video-tag">Pre-Wedding Teaser · HD</span>
+                      <h4 class="fst-italic">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }} — The Film</h4>
+                    </div>
+                  </div>
+                </div>
+                <div class="video-player-mount" id="videoPlayerMount"></div>
+                <button type="button" id="closeVideoBtn" class="video-close-btn d-none"><i class="bi bi-x-lg me-1"></i> Tutup Video</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    @endif
+
+    <!-- ================= 6. GALLERY PREWED ================= -->
+    @if ($invitation->galleries->count())
+      <section id="gallery" class="gallery">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
+              <span class="section-eyebrow">Memory of Our Story</span>
+              <h2>Gallery</h2>
+              <div class="japandi-divider mx-auto my-3"></div>
+              <p class="section-lead mx-auto">Kumpulan potret hangat perjalanan kami menuju hari bahagia.</p>
+            </div>
+          </div>
+
+          <div class="row row-cols-lg-3 row-cols-md-3 row-cols-2 g-3 g-md-4 mt-3 justify-content-center">
+            @foreach ($invitation->galleries as $idx => $item)
+              @php $imgUrl = Invitation::resolveAsset($item->photo_path); @endphp
+              <div class="col" data-reveal="fade-up" data-delay="{{ ($idx % 3) * 80 }}">
+                <a href="{{ $imgUrl }}" data-toggle="lightbox" data-caption="{{ $item->caption ?: 'Pre-Wedding' }}" data-gallery="mygallery" class="gallery-tile {{ $idx % 2 === 0 ? 'tile-arch' : '' }}">
+                  <img src="{{ $imgUrl }}" alt="{{ $item->caption ?: 'Gallery' }}" class="gallery-img" />
+                  @if ($item->caption)
+                    <span class="gallery-caption">{{ $item->caption }}</span>
+                  @endif
+                </a>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </section>
+    @endif
+
+    <!-- ================= 7. RSVP & UCAPAN DOA ================= -->
+    <section id="rsvp" class="rsvp">
+      <div class="rsvp-bg" style="background-image: url('{{ $heroUrl }}')" aria-hidden="true"></div>
+      <div class="rsvp-scrim" aria-hidden="true"></div>
+
+      <div class="container position-relative z-2">
+        <div class="row justify-content-center">
+          <div class="col-lg-8 col-11 text-center" data-reveal="fade-up">
+            <span class="section-eyebrow light-eyebrow">Kehadiran &amp; Doa</span>
+            <h2>Konfirmasi Kehadiran</h2>
+            <p class="mx-auto small opacity-75" style="max-width:520px">Silakan konfirmasi kehadiran serta kirimkan ucapan doa terbaik untuk kami.</p>
+          </div>
+        </div>
+
+        <div class="row justify-content-center mt-4">
+          <div class="col-lg-8 col-md-10 col-11" data-reveal="fade-up" data-delay="120">
+            <form
+              class="rsvp-glass-card"
+              id="rsvpForm"
+              method="POST"
+              action="{{ $isDemo ? '#' : route('invitation.rsvp', $invitation->slug) }}"
+              data-is-demo="{{ $isDemo ? '1' : '0' }}"
+            >
+              @csrf
+              <input type="hidden" name="guest_token" value="{{ $guestToken ?? '' }}" />
+              <!-- Honeypot anti-bot -->
+              <div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <label for="guest_name" class="form-label">Nama Lengkap</label>
+                  <input type="text" class="form-control japandi-input" id="guest_name" name="guest_name" value="{{ $guestName }}" maxlength="100" placeholder="Nama Anda" required />
+                </div>
+                <div class="col-md-3 col-5">
+                  <label for="guest_count" class="form-label">Jumlah</label>
+                  <input type="number" class="form-control japandi-input" id="guest_count" name="guest_count" min="1" max="10" value="1" required />
+                </div>
+                <div class="col-md-4 col-7">
+                  <label for="attendance" class="form-label">Konfirmasi</label>
+                  <select name="attendance" id="attendance" class="form-select japandi-input" required>
+                    <option value="hadir">Hadir</option>
+                    <option value="tidak_hadir">Tidak Hadir</option>
+                    <option value="ragu">Masih Ragu</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <label for="message" class="form-label">Ucapan &amp; Doa</label>
+                    <span id="msgCharCounter" class="small opacity-75" style="font-size:0.72rem;">0 / 400</span>
+                  </div>
+                  <textarea class="form-control japandi-input" id="message" name="message" rows="2" maxlength="400" placeholder="Tuliskan doa terbaik untuk kedua mempelai..."></textarea>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <span class="small opacity-75" style="font-size:0.73rem;">
+                    <i class="bi bi-shield-check me-1"></i>Dilindungi anti-spam
+                  </span>
+                  <button type="submit" id="rsvpSubmitBtn" class="btn btn-japandi-light px-4">Kirim Konfirmasi &amp; Doa</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Scrollable Live Guestbook Wishes -->
+        @php
+          $hadirTotal = $invitation->rsvps->where('attendance', 'hadir')->count();
+          $tidakHadirTotal = $invitation->rsvps->where('attendance', 'tidak_hadir')->count();
+          $raguTotal = $invitation->rsvps->where('attendance', 'ragu')->count();
+        @endphp
+        <div class="row justify-content-center mt-4">
+          <div class="col-lg-8 col-md-10 col-11" data-reveal="fade-up" data-delay="180">
+            <div class="wishes-panel">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom" style="border-color: rgba(250,246,238,0.2) !important;">
+                <div class="small fw-semibold">
+                  <i class="bi bi-chat-heart me-1" style="color:var(--cream-accent)"></i>
+                  Ucapan &amp; Kehadiran (<span id="totalWishesCount">{{ $invitation->rsvps->count() }}</span>)
+                </div>
+                <div class="d-flex flex-wrap gap-2" style="font-size:0.72rem;">
+                  <span class="badge rounded-pill text-bg-success">Hadir: <span id="hadirWishesCount">{{ $hadirTotal }}</span></span>
+                  <span class="badge rounded-pill text-bg-secondary">Tidak Hadir: <span id="tidakHadirWishesCount">{{ $tidakHadirTotal }}</span></span>
+                  <span class="badge rounded-pill text-bg-warning">Ragu: <span id="raguWishesCount">{{ $raguTotal }}</span></span>
+                </div>
+              </div>
+
+              <div class="wishes-scroll-box" id="wishesScrollBox">
+                <div id="wishesList" class="d-flex flex-column gap-2.5">
+                  @forelse ($invitation->rsvps as $wish)
+                    <div class="wish-card">
+                      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <strong class="small">{{ $wish->guest_name }}</strong>
+                        <span class="badge rounded-pill {{ $wish->attendance === 'hadir' ? 'text-bg-success' : ($wish->attendance === 'ragu' ? 'text-bg-warning' : 'text-bg-secondary') }}" style="font-size:0.7rem;">
+                          {{ $wish->attendance === 'hadir' ? 'Hadir (' . $wish->guest_count . ')' : ($wish->attendance === 'ragu' ? 'Ragu' : 'Tidak Hadir') }}
+                        </span>
+                      </div>
+                      @if ($wish->message)
+                        <p class="mb-0 small" style="color: var(--muted)">{{ $wish->message }}</p>
+                      @endif
+                      @if ($wish->created_at)
+                        <div class="mt-1" style="font-size:0.7rem; color: var(--muted); opacity:0.75;">
+                          {{ $wish->created_at->diffForHumans() }}
+                        </div>
+                      @endif
+                    </div>
+                  @empty
+                    <div id="emptyWishState" class="text-center py-4 small opacity-75">
+                      Belum ada ucapan. Jadilah yang pertama mengirimkan doa untuk kedua mempelai!
+                    </div>
+                  @endforelse
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 8. KIRIM HADIAH ================= -->
+    @if ($invitation->gifts->count())
+      <section id="gifts" class="gifts">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
+              <span class="section-eyebrow">Ungkapan Tanda Kasih</span>
+              <h2>Kirim Hadiah</h2>
+              <div class="japandi-divider mx-auto my-3"></div>
+              <p class="section-lead mx-auto">Doa restu Anda adalah karunia terindah bagi kami. Namun jika memberi adalah ungkapan tanda kasih, berikut informasi rekening kami.</p>
+            </div>
+          </div>
+
+          <div class="row justify-content-center g-4 mt-3">
+            @foreach ($invitation->gifts as $idx => $gift)
+              <div class="col-lg-4 col-md-6 col-11" data-reveal="fade-up" data-delay="{{ $idx * 80 }}">
+                <div class="gift-card h-100">
+                  <div class="gift-bank-badge">{{ $gift->bank_name }}</div>
+                  @if ($gift->qr_image_path)
+                    <img src="{{ Invitation::resolveAsset($gift->qr_image_path) }}" alt="{{ $gift->bank_name }}" class="gift-qr-img my-2" />
+                    <div class="gift-acc-owner">{{ $gift->account_holder ?: 'Scan QR untuk mengirim hadiah' }}</div>
+                  @else
+                    <div class="gift-acc-number">{{ $gift->account_number }}</div>
+                    <div class="gift-acc-owner">a.n. {{ $gift->account_holder }}</div>
+                    <button type="button" class="btn btn-japandi-outline mt-3 copy-account-btn" data-copy="{{ $gift->account_number }}" data-label="{{ $gift->bank_name }}">
+                      <i class="bi bi-copy me-1"></i> Salin No. Rekening
+                    </button>
+                  @endif
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </section>
+    @endif
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="footer-bg" style="background-image: url('{{ asset('img/anniversary.jpg') }}')" aria-hidden="true"></div>
+      <div class="footer-scrim" aria-hidden="true"></div>
+      <div class="container position-relative z-2 text-center">
+        <span class="footer-thanks">Terima Kasih Atas Doa &amp; Kehadiran Anda</span>
+        <div class="footer-monogram">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</div>
+        <small class="d-block opacity-75">
+          Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none" style="color:var(--cream-accent)">{{ config('app.name', 'UndanganKu') }}</a>
+        </small>
+      </div>
+    </footer>
+
+    <!-- Floating Audio -->
+    <div id="audio-container">
+      <audio id="song" loop><source src="{{ $musicUrl }}" type="audio/mp3" /></audio>
+      <button type="button" class="audio-icon-wrapper" style="display: none" aria-label="Musik latar"><i class="bi bi-disc"></i></button>
+    </div>
+
+    <div id="japandiToast" class="japandi-toast" role="status"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bs5-lightbox@1.8.3/dist/index.bundle.min.js"></script>
+
+    <script>
+      simplyCountdown('.simply-countdown', {
+        year: {{ $eventDate->year }},
+        month: {{ $eventDate->month }},
+        day: {{ $eventDate->day }},
+        hours: {{ $eventDate->hour }},
+        words: {
+          days: { singular: 'Hari', plural: 'Hari' },
+          hours: { singular: 'Jam', plural: 'Jam' },
+          minutes: { singular: 'Menit', plural: 'Menit' },
+          seconds: { singular: 'Detik', plural: 'Detik' },
+        },
+      });
+
+      function showToast(msg) {
+        const t = document.getElementById('japandiToast');
+        t.textContent = msg;
+        t.classList.add('is-visible');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('is-visible'), 2500);
+      }
+
+      // Scroll lock & audio (selalu balik ke cover #hero & terkunci saat refresh)
+      const rootEl = document.documentElement;
+      const bodyEl = document.body;
+      const audioBtn = document.querySelector('.audio-icon-wrapper');
+      const audioIcon = audioBtn.querySelector('i');
+      const song = document.getElementById('song');
+      let isPlaying = false;
+      let wasPlayingBeforeVideo = false;
+      let isUnlocked = false;
+
+      function lockToCover() {
+        if (isUnlocked) return;
+        rootEl.style.scrollBehavior = 'auto';
+        rootEl.classList.add('scroll-locked');
+        bodyEl.classList.add('scroll-locked');
+        window.scrollTo(0, 0);
+      }
+
+      function openInvitation() {
+        isUnlocked = true;
+        rootEl.classList.remove('scroll-locked');
+        bodyEl.classList.remove('scroll-locked');
+        rootEl.style.scrollBehavior = 'smooth';
+        playAudio();
+        const homeEl = document.getElementById('home');
+        if (homeEl) {
+          homeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      window.addEventListener('load', () => {
+        if (!isUnlocked) {
+          if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          lockToCover();
+        }
+      });
+
+      window.addEventListener('pageshow', () => {
+        if (!isUnlocked) lockToCover();
+      });
+
+      lockToCover();
+
+      function playAudio() {
+        song.volume = 0.15;
+        audioBtn.style.display = 'flex';
+        song.play().catch(() => {});
+        isPlaying = true;
+        audioBtn.classList.add('is-spinning');
+        audioIcon.className = 'bi bi-disc';
+      }
+      function pauseAudio() {
+        song.pause();
+        isPlaying = false;
+        audioBtn.classList.remove('is-spinning');
+        audioIcon.className = 'bi bi-pause-circle';
+      }
+      audioBtn.onclick = () => (isPlaying ? pauseAudio() : playAudio());
+
+      // Dynamic Blurred Our Story
+      const STORY_CHAPTERS = @json($storiesPayload);
+      if (STORY_CHAPTERS.length) {
+        const bgA = document.getElementById('storyBgA');
+        const bgB = document.getElementById('storyBgB');
+        const photoEl = document.getElementById('storyActivePhoto');
+        const textWrap = document.getElementById('storyTextContent');
+        const badgeEl = document.getElementById('storyChapterBadge');
+        const dateEl = document.getElementById('storyDateBadge');
+        const titleEl = document.getElementById('storyTitle');
+        const bodyEl = document.getElementById('storyBody');
+        const tabs = document.querySelectorAll('.story-tab');
+        const dots = document.querySelectorAll('.story-dot');
+        let idx = 0, useA = true;
+
+        STORY_CHAPTERS.forEach((c) => { const i = new Image(); i.src = c.photo; });
+        bgA.style.backgroundImage = `url('${STORY_CHAPTERS[0].photo}')`;
+
+        function setChapter(next) {
+          const n = (next + STORY_CHAPTERS.length) % STORY_CHAPTERS.length;
+          if (n === idx) return;
+          idx = n;
+          const ch = STORY_CHAPTERS[idx];
+          tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+          dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+
+          const inBg = useA ? bgB : bgA;
+          const outBg = useA ? bgA : bgB;
+          inBg.style.backgroundImage = `url('${ch.photo}')`;
+          inBg.classList.add('is-active');
+          outBg.classList.remove('is-active');
+          useA = !useA;
+
+          photoEl.classList.add('is-switching');
+          textWrap.classList.add('is-switching');
+          setTimeout(() => {
+            photoEl.src = ch.photo;
+            photoEl.alt = ch.title;
+            badgeEl.textContent = ch.badge;
+            dateEl.textContent = ch.date;
+            titleEl.textContent = ch.title;
+            bodyEl.textContent = ch.body;
+            requestAnimationFrame(() => {
+              photoEl.classList.remove('is-switching');
+              textWrap.classList.remove('is-switching');
+            });
+          }, 220);
+        }
+
+        tabs.forEach((t) => t.addEventListener('click', () => setChapter(Number(t.dataset.storyIndex))));
+        dots.forEach((d) => d.addEventListener('click', () => setChapter(Number(d.dataset.storyIndex))));
+        document.getElementById('storyPrevBtn').addEventListener('click', () => setChapter(idx - 1));
+        document.getElementById('storyNextBtn').addEventListener('click', () => setChapter(idx + 1));
+      }
+
+      // Wedding Video
+      const vFrame = document.getElementById('weddingVideoFrame');
+      if (vFrame) {
+        const poster = document.getElementById('videoPosterOverlay');
+        const mount = document.getElementById('videoPlayerMount');
+        const closeBtn = document.getElementById('closeVideoBtn');
+        document.getElementById('playVideoBtn').addEventListener('click', () => {
+          wasPlayingBeforeVideo = isPlaying;
+          if (isPlaying) pauseAudio();
+          const yt = vFrame.dataset.youtubeId;
+          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          poster.classList.add('is-hidden');
+          closeBtn.classList.remove('d-none');
+        });
+        closeBtn.addEventListener('click', () => {
+          mount.innerHTML = '';
+          poster.classList.remove('is-hidden');
+          closeBtn.classList.add('d-none');
+          if (wasPlayingBeforeVideo) playAudio();
+        });
+      }
+
+      // Copy bank account
+      document.querySelectorAll('.copy-account-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.dataset.copy);
+          showToast(`No. Rekening ${btn.dataset.label} berhasil disalin!`);
+        });
+      });
+
+      // Scroll reveal
+      const reveals = document.querySelectorAll('[data-reveal]');
+      const obs = new IntersectionObserver((entries, o) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.style.transitionDelay = `${e.target.dataset.delay || 0}ms`;
+            e.target.classList.add('is-revealed');
+            o.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.14 });
+      reveals.forEach((el) => obs.observe(el));
+
+      // Character counter untuk ucapan doa
+      const msgTextarea = document.getElementById('message');
+      const msgCounter = document.getElementById('msgCharCounter');
+      if (msgTextarea && msgCounter) {
+        msgTextarea.addEventListener('input', () => {
+          msgCounter.textContent = `${msgTextarea.value.length} / 400`;
+        });
+      }
+
+      // Native Laravel RSVP AJAX + Anti-Spam Feedback
+      const rsvpForm = document.getElementById('rsvpForm');
+      if (rsvpForm) {
+        rsvpForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('rsvpSubmitBtn');
+          const fd = new FormData(rsvpForm);
+          if (rsvpForm.dataset.isDemo === '1') {
+            prependWish(fd.get('guest_name'), fd.get('attendance'), fd.get('guest_count'), fd.get('message'), 'baru saja');
+            showToast('Mode Demo: Konfirmasi & ucapan ditambahkan (simulasi).');
+            rsvpForm.reset();
+            if (msgCounter) msgCounter.textContent = '0 / 400';
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'Mengirim...';
+          try {
+            const res = await fetch(rsvpForm.action, {
+              method: 'POST',
+              headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+              body: fd,
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              if (data.rsvp) {
+                prependWish(data.rsvp.guest_name, data.rsvp.attendance, data.rsvp.guest_count, data.rsvp.message, data.rsvp.created_at || 'baru saja');
+              }
+              showToast(data.message);
+              rsvpForm.reset();
+              if (msgCounter) msgCounter.textContent = '0 / 400';
+            } else {
+              showToast(data.message || 'Periksa kembali isian formulir Anda.');
+            }
+          } catch {
+            showToast('Terjadi kesalahan jaringan.');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Kirim Konfirmasi & Doa';
+          }
+        });
+      }
+
+      function prependWish(name, att, count, msg, timeLabel) {
+        const empty = document.getElementById('emptyWishState');
+        if (empty) empty.remove();
+
+        const list = document.getElementById('wishesList');
+        const scrollBox = document.getElementById('wishesScrollBox');
+        const badgeCls = att === 'hadir' ? 'text-bg-success' : (att === 'ragu' ? 'text-bg-warning' : 'text-bg-secondary');
+        const badgeTxt = att === 'hadir' ? `Hadir (${count})` : (att === 'ragu' ? 'Ragu' : 'Tidak Hadir');
+        const card = document.createElement('div');
+        card.className = 'wish-card';
+        card.innerHTML = `<div class="d-flex align-items-center justify-content-between gap-2 mb-1"><strong class="small"></strong><span class="badge rounded-pill ${badgeCls}" style="font-size:0.7rem;">${badgeTxt}</span></div><p class="mb-0 small" style="color:var(--muted)"></p><div class="mt-1" style="font-size:0.7rem;color:var(--muted);opacity:0.75;"></div>`;
+        card.querySelector('strong').textContent = name;
+        card.querySelector('p').textContent = msg || '';
+        card.querySelector('div:last-child').textContent = timeLabel || 'baru saja';
+        list.prepend(card);
+        if (scrollBox) scrollBox.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Update live counter badges
+        const bump = (id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = Number(el.textContent || 0) + 1;
+        };
+        bump('totalWishesCount');
+        if (att === 'hadir') bump('hadirWishesCount');
+        else if (att === 'tidak_hadir') bump('tidakHadirWishesCount');
+        else if (att === 'ragu') bump('raguWishesCount');
+      }
+    </script>
+  </body>
+</html>

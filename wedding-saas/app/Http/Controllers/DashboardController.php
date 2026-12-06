@@ -1,0 +1,372 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Invitation;
+use App\Models\InvitationGallery;
+use App\Models\InvitationGift;
+use App\Models\InvitationStory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class DashboardController extends Controller
+{
+    private function getOrCreateInvitation(): Invitation
+    {
+        $invitation = auth()->user()->activeInvitation();
+        abort_unless($invitation !== null, 404, 'Belum ada undangan aktif. Silakan buat undangan terlebih dahulu.');
+
+        return $invitation;
+    }
+
+    public function index()
+    {
+        $invitation = auth()->user()->activeInvitation();
+        if (! $invitation) {
+            return redirect()
+                ->route('dashboard.invitations')
+                ->with('success', 'Silakan buat undangan pasangan pertama Anda terlebih dahulu.');
+        }
+
+        $invitation->load(['guests', 'rsvps', 'stories', 'galleries']);
+
+        $stats = [
+            'total_guests' => $invitation->guests->count(),
+            'sent_guests' => $invitation->guests->where('is_sent', true)->count(),
+            'total_rsvps' => $invitation->rsvps->count(),
+            'hadir_count' => $invitation->rsvps->where('attendance', 'hadir')->count(),
+            'hadir_pax' => $invitation->rsvps->where('attendance', 'hadir')->sum('guest_count'),
+            'tidak_hadir_count' => $invitation->rsvps->where('attendance', 'tidak_hadir')->count(),
+            'views_count' => $invitation->views_count,
+        ];
+
+        $recentRsvps = $invitation->rsvps->take(5);
+        $themes = Invitation::availableThemes();
+
+        return view('dashboard.index', compact('invitation', 'stats', 'recentRsvps', 'themes'));
+    }
+
+    public function editContent(Request $request)
+    {
+        $invitation = auth()->user()->activeInvitation();
+        if (! $invitation) {
+            return redirect()
+                ->route('dashboard.invitations')
+                ->with('success', 'Buat undangan pasangan terlebih dahulu untuk mulai mengedit konten.');
+        }
+
+        $invitation->load(['stories', 'galleries', 'gifts']);
+        $themes = Invitation::availableThemes();
+        $activeTab = $request->query('tab', 'general');
+
+        return view('dashboard.content', compact('invitation', 'themes', 'activeTab'));
+    }
+
+    public function updateGeneral(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        $themes = array_keys(Invitation::availableThemes());
+
+        $validated = $request->validate([
+            'slug' => [
+                'required',
+                'string',
+                'max:80',
+                'regex:/^[a-z0-9\-]+$/',
+                Rule::unique('invitations', 'slug')->ignore($invitation->id),
+            ],
+            'theme' => ['required', Rule::in($themes)],
+            'title' => ['required', 'string', 'max:120'],
+            'event_date' => ['nullable', 'date'],
+            'event_city' => ['nullable', 'string', 'max:120'],
+            'opening_quote' => ['nullable', 'string', 'max:1000'],
+            'is_published' => ['nullable', 'boolean'],
+            'is_private' => ['nullable', 'boolean'],
+            'hero_photo' => ['nullable', 'image', 'max:4096'],
+            'music_file' => ['nullable', 'mimes:mp3,wav,ogg', 'max:10240'],
+        ]);
+
+        $data = [
+            'slug' => Str::slug($validated['slug']),
+            'theme' => $validated['theme'],
+            'title' => $validated['title'],
+            'event_date' => $validated['event_date'] ?? null,
+            'event_city' => $validated['event_city'] ?? null,
+            'opening_quote' => $validated['opening_quote'] ?? null,
+            'is_published' => $request->boolean('is_published'),
+            'is_private' => $request->boolean('is_private'),
+        ];
+
+        if ($request->hasFile('hero_photo')) {
+            $data['hero_photo'] = $request->file('hero_photo')->store('uploads/hero', 'public');
+        }
+        if ($request->hasFile('music_file')) {
+            $data['music_path'] = $request->file('music_file')->store('uploads/audio', 'public');
+        }
+
+        $invitation->update($data);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'general'])
+            ->with('success', 'Pengaturan umum & tema undangan berhasil disimpan.');
+    }
+
+    public function updateCouple(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'groom_nickname' => ['required', 'string', 'max:60'],
+            'groom_full_name' => ['required', 'string', 'max:120'],
+            'groom_bio' => ['nullable', 'string', 'max:600'],
+            'groom_parents' => ['nullable', 'string', 'max:200'],
+            'groom_instagram' => ['nullable', 'string', 'max:80'],
+            'groom_photo' => ['nullable', 'image', 'max:4096'],
+
+            'bride_nickname' => ['required', 'string', 'max:60'],
+            'bride_full_name' => ['required', 'string', 'max:120'],
+            'bride_bio' => ['nullable', 'string', 'max:600'],
+            'bride_parents' => ['nullable', 'string', 'max:200'],
+            'bride_instagram' => ['nullable', 'string', 'max:80'],
+            'bride_photo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        unset($validated['groom_photo'], $validated['bride_photo']);
+
+        if ($request->hasFile('groom_photo')) {
+            $validated['groom_photo'] = $request->file('groom_photo')->store('uploads/couple', 'public');
+        }
+        if ($request->hasFile('bride_photo')) {
+            $validated['bride_photo'] = $request->file('bride_photo')->store('uploads/couple', 'public');
+        }
+
+        $invitation->update($validated);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'couple'])
+            ->with('success', 'Data mempelai pria & wanita berhasil diperbarui.');
+    }
+
+    public function updateEvent(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'akad_title' => ['required', 'string', 'max:80'],
+            'akad_date' => ['nullable', 'string', 'max:120'],
+            'akad_time' => ['nullable', 'string', 'max:100'],
+            'akad_note' => ['nullable', 'string', 'max:500'],
+            'resepsi_title' => ['required', 'string', 'max:80'],
+            'resepsi_date' => ['nullable', 'string', 'max:120'],
+            'resepsi_time' => ['nullable', 'string', 'max:100'],
+            'resepsi_note' => ['nullable', 'string', 'max:500'],
+            'venue_address' => ['nullable', 'string', 'max:500'],
+            'maps_url' => ['nullable', 'url', 'max:500'],
+            'maps_embed_url' => ['nullable', 'string', 'max:1500'],
+            'info_bg_photo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        unset($validated['info_bg_photo']);
+
+        // Extract src="..." if user pasted a full <iframe> snippet
+        if (! empty($validated['maps_embed_url']) && str_contains($validated['maps_embed_url'], '<iframe')) {
+            if (preg_match('/src=["\']([^"\']+)["\']/', $validated['maps_embed_url'], $m)) {
+                $validated['maps_embed_url'] = $m[1];
+            }
+        }
+
+        if ($request->hasFile('info_bg_photo')) {
+            $validated['info_bg_photo'] = $request->file('info_bg_photo')->store('uploads/info', 'public');
+        }
+
+        $invitation->update($validated);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'event'])
+            ->with('success', 'Jadwal Akad Nikah, Resepsi, dan Lokasi berhasil diperbarui.');
+    }
+
+    public function updateVideo(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'video_title' => ['nullable', 'string', 'max:120'],
+            'video_youtube_input' => ['nullable', 'string', 'max:300'],
+            'video_caption' => ['nullable', 'string', 'max:500'],
+            'video_poster_photo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        $youtubeId = trim($validated['video_youtube_input'] ?? '');
+        if ($youtubeId !== '' && str_contains($youtubeId, 'http')) {
+            if (preg_match('/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/', $youtubeId, $m)) {
+                $youtubeId = $m[1];
+            }
+        }
+
+        $data = [
+            'video_title' => $validated['video_title'] ?: 'Our Moments in Motion',
+            'video_youtube_id' => $youtubeId ?: null,
+            'video_caption' => $validated['video_caption'] ?? null,
+        ];
+
+        if ($request->hasFile('video_poster_photo')) {
+            $data['video_poster_photo'] = $request->file('video_poster_photo')->store('uploads/video', 'public');
+        }
+
+        $invitation->update($data);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'media'])
+            ->with('success', 'Section Video Pre-Wedding berhasil diperbarui.');
+    }
+
+    public function storeStory(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:100'],
+            'event_date' => ['nullable', 'string', 'max:80'],
+            'body' => ['required', 'string', 'max:1000'],
+            'photo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        $photoPath = 'img/japandi-hero.jpg';
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('uploads/stories', 'public');
+        }
+
+        $invitation->stories()->create([
+            'title' => $validated['title'],
+            'event_date' => $validated['event_date'] ?? null,
+            'body' => $validated['body'],
+            'photo_path' => $photoPath,
+            'sort_order' => ($invitation->stories()->max('sort_order') ?? 0) + 1,
+        ]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'story'])
+            ->with('success', 'Bab cerita baru berhasil ditambahkan ke Our Story.');
+    }
+
+    public function updateStory(Request $request, InvitationStory $story)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        abort_unless($story->invitation_id === $invitation->id, 403);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:100'],
+            'event_date' => ['nullable', 'string', 'max:80'],
+            'body' => ['required', 'string', 'max:1000'],
+            'photo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        $data = [
+            'title' => $validated['title'],
+            'event_date' => $validated['event_date'] ?? null,
+            'body' => $validated['body'],
+        ];
+
+        if ($request->hasFile('photo')) {
+            $data['photo_path'] = $request->file('photo')->store('uploads/stories', 'public');
+        }
+
+        $story->update($data);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'story'])
+            ->with('success', 'Bab Our Story berhasil diperbarui.');
+    }
+
+    public function destroyStory(InvitationStory $story)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        abort_unless($story->invitation_id === $invitation->id, 403);
+
+        $story->delete();
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'story'])
+            ->with('success', 'Bab Our Story dihapus.');
+    }
+
+    public function storeGallery(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'photo' => ['required', 'image', 'max:4096'],
+            'caption' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $path = $request->file('photo')->store('uploads/gallery', 'public');
+
+        $invitation->galleries()->create([
+            'photo_path' => $path,
+            'caption' => $validated['caption'] ?? null,
+            'sort_order' => ($invitation->galleries()->max('sort_order') ?? 0) + 1,
+        ]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'media'])
+            ->with('success', 'Foto galeri berhasil diunggah.');
+    }
+
+    public function destroyGallery(InvitationGallery $gallery)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        abort_unless($gallery->invitation_id === $invitation->id, 403);
+
+        if (str_starts_with($gallery->photo_path, 'uploads/')) {
+            Storage::disk('public')->delete($gallery->photo_path);
+        }
+        $gallery->delete();
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'media'])
+            ->with('success', 'Foto galeri berhasil dihapus.');
+    }
+
+    public function storeGift(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'bank_name' => ['required', 'string', 'max:80'],
+            'account_number' => ['nullable', 'string', 'max:60'],
+            'account_holder' => ['nullable', 'string', 'max:120'],
+            'qr_image' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        $qrPath = null;
+        if ($request->hasFile('qr_image')) {
+            $qrPath = $request->file('qr_image')->store('uploads/gifts', 'public');
+        }
+
+        $invitation->gifts()->create([
+            'bank_name' => $validated['bank_name'],
+            'account_number' => $validated['account_number'] ?? null,
+            'account_holder' => $validated['account_holder'] ?? null,
+            'qr_image_path' => $qrPath,
+        ]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'gifts'])
+            ->with('success', 'Rekening / QR hadiah digital berhasil ditambahkan.');
+    }
+
+    public function destroyGift(InvitationGift $gift)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        abort_unless($gift->invitation_id === $invitation->id, 403);
+
+        $gift->delete();
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'gifts'])
+            ->with('success', 'Data hadiah digital dihapus.');
+    }
+}
