@@ -1,7 +1,13 @@
 @php
     use App\Models\Invitation;
+    $px = Invitation::parallaxAssets($invitation->theme);
     $heroUrl = Invitation::resolveAsset($invitation->hero_photo, 'img/japandi-hero.jpg');
-    $infoBgUrl = Invitation::resolveAsset($invitation->info_bg_photo, 'img/rings-bouquet.jpg');
+    $isCustomInfoBg = $invitation->info_bg_photo && str_starts_with($invitation->info_bg_photo, 'uploads/');
+    $infoBgUrl = $isCustomInfoBg
+        ? Invitation::resolveAsset($invitation->info_bg_photo, $px['info_bg'])
+        : asset($px['info_bg']);
+    $rsvpBgUrl = asset($px['rsvp_bg']);
+    $footerBgUrl = asset($px['footer_bg']);
     $groomPhotoUrl = Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg');
     $bridePhotoUrl = Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg');
     $videoPosterUrl = Invitation::resolveAsset($invitation->video_poster_photo, 'img/hands-sunset.jpg');
@@ -49,7 +55,7 @@
     <link rel="stylesheet" href="{{ asset('countdown/simplyCountdown.theme.default.css') }}" />
     <script src="{{ asset('countdown/simplyCountdown.min.js') }}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="{{ asset('css/invitation.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/invitation.css') }}?v={{ filemtime(public_path('css/invitation.css')) }}" />
   </head>
   <body class="theme-{{ $invitation->theme }} {{ $isDemo ? 'has-demo-bar' : '' }} scroll-locked">
 
@@ -61,10 +67,9 @@
 
     @if ($isDemo)
       <div class="demo-top-bar">
-        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div class="d-flex align-items-center gap-2 overflow-auto">
-            <a href="{{ route('landing') }}" class="text-decoration-none text-light fw-semibold me-1">← Kembali</a>
-            <span class="opacity-50 d-none d-sm-inline">|</span>
+        <div class="container demo-bar-inner">
+          <div class="demo-pills-scroll">
+            <a href="{{ route('landing') }}" class="text-decoration-none text-light fw-semibold me-1 text-nowrap">←</a>
             @foreach ($themes as $key => $meta)
               <a
                 href="{{ route('demo.show', ['theme' => $key, 'p' => $guestSalutation, 'n' => $guestName]) }}"
@@ -74,17 +79,15 @@
               </a>
             @endforeach
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('register', ['theme' => $invitation->theme]) }}" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background:#f2dec5; color:#1c1815; font-size:0.75rem;">
-              Pakai Tema Ini →
-            </a>
-          </div>
+          <a href="{{ route('register', ['theme' => $invitation->theme]) }}" class="btn btn-sm rounded-pill px-2.5 fw-semibold flex-shrink-0 text-nowrap" style="background:#f2dec5; color:#1c1815; font-size:0.72rem;">
+            Pakai →
+          </a>
         </div>
       </div>
     @endif
 
     <!-- ================= 1. HERO COVER ================= -->
-    <section id="hero" class="hero w-100 min-vh-100 p-3 mx-auto text-center d-flex flex-column justify-content-center align-items-center">
+    <section id="hero" class="hero w-100 text-center">
       <div class="hero-bg" style="background-image: url('{{ $heroUrl }}')" aria-hidden="true"></div>
       <div class="hero-scrim" aria-hidden="true"></div>
 
@@ -113,17 +116,85 @@
           <span>Lihat Undangan</span>
           <i class="bi bi-arrow-down-short ms-1"></i>
         </button>
-      </main>
 
-      <div class="hero-scroll-cue position-relative z-2 hero-enter" style="--enter-delay: 0.95s">
-        <span>{{ $eventDate->format('d · m · Y') }} · {{ $invitation->event_city ?: 'Indonesia' }}</span>
+        <div class="hero-scroll-cue mt-4 hero-enter" style="--enter-delay: 0.9s">
+          <span>{{ $eventDate->format('d · m · Y') }} · {{ $invitation->event_city ?: 'Indonesia' }}</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- ================= 1B. LOCKED FULL-SCREEN PER-THEME 3D PARALLAX STAGE ================= -->
+    <section
+      id="scenery"
+      class="scenery-stage mode-{{ $px['mode'] }} {{ $px['dark_sky'] ? 'scenery-dark-sky' : '' }}"
+      data-px-mode="{{ $px['mode'] }}"
+      aria-label="Pemandangan Parallax Tema {{ $invitation->theme }}"
+    >
+      <!-- Distinct Per-Theme Separated Artwork Layers -->
+      <div class="scenery-reveal-wrap" aria-hidden="true">
+        <!-- Layer 1: Theme World Backdrop / Sky -->
+        <img src="{{ asset($px['sky']) }}?v=5" alt="" class="px-layer px-sky" id="pxSky" />
+
+        @if ($px['mode'] === 'courtyard_gates')
+          <!-- Botanical Theme: Parting Left & Right White Rose Garden Gates revealing Floral Archway -->
+          <img src="{{ asset($px['gate_left']) }}?v=5" alt="" class="px-layer px-gate-left" id="pxGateLeft" />
+          <img src="{{ asset($px['gate_right']) }}?v=5" alt="" class="px-layer px-gate-right" id="pxGateRight" />
+        @elseif ($px['mode'] === 'ocean_palms')
+          <!-- Bali Theme: Golden Ocean Sunset + Bali Sunset Pavilion + Tropical Palms + Sunset Garden FG -->
+          <img src="{{ asset($px['trees_left']) }}?v=5" alt="" class="px-layer px-trees-left px-bali-palm-l" id="pxTreesLeft" />
+          <img src="{{ asset($px['trees_right']) }}?v=5" alt="" class="px-layer px-trees-right px-bali-palm-r" id="pxTreesRight" />
+          <img src="{{ asset($px['house']) }}?v=5" alt="" class="px-layer px-house" id="pxHouse" />
+          <img src="{{ asset($px['flowers']) }}?v=5" alt="" class="px-layer px-flowers" id="pxFlowers" />
+        @elseif ($px['mode'] === 'starry_lanterns')
+          <!-- Celestial Theme: Starry Twilight Lantern Pavilion + Fairy-Light Night Cypresses + Rising Bokeh -->
+          <img src="{{ asset($px['trees_left']) }}?v=5" alt="" class="px-layer px-trees-left px-celestial-tree-l" id="pxTreesLeft" />
+          <img src="{{ asset($px['trees_right']) }}?v=5" alt="" class="px-layer px-trees-right px-celestial-tree-r" id="pxTreesRight" />
+          <img src="{{ asset($px['flowers']) }}?v=5" alt="" class="px-layer px-bokeh" id="pxBokeh" />
+        @else
+          <!-- Japandi (Travertine Pavilion) & Javanese (Pendopo Joglo + Merapi) Full 5-Layer Cutout Stage -->
+          <img src="{{ asset($px['trees_left']) }}?v=5" alt="" class="px-layer px-trees-left" id="pxTreesLeft" />
+          <img src="{{ asset($px['trees_right']) }}?v=5" alt="" class="px-layer px-trees-right" id="pxTreesRight" />
+          <img src="{{ asset($px['house']) }}?v=5" alt="" class="px-layer px-house" id="pxHouse" />
+          <img src="{{ asset($px['flowers']) }}?v=5" alt="" class="px-layer px-flowers" id="pxFlowers" />
+        @endif
+      </div>
+
+      <!-- Layer 2: Couple Title Floating in Open Sunlit Sky -->
+      <div class="scenery-sky-content">
+        <div class="scenery-text-parallax" id="pxText">
+          <span class="scenery-eyebrow">The Wedding Celebration Of</span>
+          <h2 class="scenery-couple-title">
+            {{ $invitation->groom_nickname }} <span>&amp;</span> {{ $invitation->bride_nickname }}
+          </h2>
+          <div class="scenery-date-pill">
+            <i class="bi bi-calendar2-heart" style="color: var(--clay)"></i>
+            <span>{{ $invitation->akad_date ?: $eventDate->format('d F Y') }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soft Bottom Mist Blend -->
+      <div class="scenery-bottom-blend" aria-hidden="true"></div>
+
+      <!-- Gentle Exit Veil when Zoom Completes -->
+      <div class="scenery-exit-veil" id="pxExitVeil" aria-hidden="true"></div>
+
+      <!-- Interactive Scroll Prompt (or tap to play smooth zoom into #home!) -->
+      <button type="button" class="scenery-scroll-hint" onclick="autoPlaySceneryZoom()">
+        <span>Scroll ke Atas untuk Masuk</span>
+        <i class="bi bi-chevron-down"></i>
+      </button>
+
+      <!-- Tactile Scroll-Zoom Progress Hairline -->
+      <div class="scenery-progress-track" aria-hidden="true">
+        <div class="scenery-progress-bar" id="pxProgressBar"></div>
       </div>
     </section>
 
     <!-- ================= STICKY NAVBAR ================= -->
     <nav class="navbar navbar-expand-md sticky-top mynavbar">
       <div class="container">
-        <a class="navbar-brand" href="#hero">{{ substr($invitation->groom_nickname, 0, 1) }} &amp; {{ substr($invitation->bride_nickname, 0, 1) }}</a>
+        <a class="navbar-brand" href="#home" onclick="event.preventDefault(); replayScenery();">{{ substr($invitation->groom_nickname, 0, 1) }} &amp; {{ substr($invitation->bride_nickname, 0, 1) }}</a>
         <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -208,7 +279,7 @@
 
     <!-- ================= 3. INFORMASI ACARA ================= -->
     <section id="info" class="info">
-      <div class="info-bg" style="background-image: url('{{ $infoBgUrl }}')" aria-hidden="true"></div>
+      <img src="{{ $infoBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.18" aria-hidden="true" />
       <div class="info-scrim" aria-hidden="true"></div>
 
       <div class="container position-relative z-2">
@@ -404,7 +475,7 @@
 
     <!-- ================= 7. RSVP & UCAPAN DOA ================= -->
     <section id="rsvp" class="rsvp">
-      <div class="rsvp-bg" style="background-image: url('{{ $heroUrl }}')" aria-hidden="true"></div>
+      <img src="{{ $rsvpBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.16" style="filter: brightness(0.75);" aria-hidden="true" />
       <div class="rsvp-scrim" aria-hidden="true"></div>
 
       <div class="container position-relative z-2">
@@ -558,7 +629,7 @@
 
     <!-- ================= FOOTER ================= -->
     <footer class="site-footer">
-      <div class="footer-bg" style="background-image: url('{{ asset('img/anniversary.jpg') }}')" aria-hidden="true"></div>
+      <img src="{{ $footerBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.14" style="filter: brightness(0.55);" aria-hidden="true" />
       <div class="footer-scrim" aria-hidden="true"></div>
       <div class="container position-relative z-2 text-center">
         <span class="footer-thanks">Terima Kasih Atas Doa &amp; Kehadiran Anda</span>
@@ -602,50 +673,377 @@
         t._timer = setTimeout(() => t.classList.remove('is-visible'), 2500);
       }
 
-      // Scroll lock & audio (selalu balik ke cover #hero & terkunci saat refresh)
+      // 3-Stage State Machine: 'hero' -> 'scenery' (100% LOCKED FULL-SCREEN PARALLAX) -> 'content' (#home dst.)
       const rootEl = document.documentElement;
       const bodyEl = document.body;
+      const heroEl = document.getElementById('hero');
+      const sceneryEl = document.getElementById('scenery');
       const audioBtn = document.querySelector('.audio-icon-wrapper');
       const audioIcon = audioBtn.querySelector('i');
       const song = document.getElementById('song');
       let isPlaying = false;
       let wasPlayingBeforeVideo = false;
-      let isUnlocked = false;
+      let stage = 'hero'; // 'hero' | 'scenery' | 'content'
 
-      function lockToCover() {
-        if (isUnlocked) return;
+      // Separated Parallax Layer Refs
+      const pxSky = document.getElementById('pxSky');
+      const pxText = document.getElementById('pxText');
+      const pxTreesLeft = document.getElementById('pxTreesLeft');
+      const pxTreesRight = document.getElementById('pxTreesRight');
+      const pxHouse = document.getElementById('pxHouse');
+      const pxFlowers = document.getElementById('pxFlowers');
+      const pxGateLeft = document.getElementById('pxGateLeft');
+      const pxGateRight = document.getElementById('pxGateRight');
+      const pxBokeh = document.getElementById('pxBokeh');
+      const pxExitVeil = document.getElementById('pxExitVeil');
+      const pxProgressBar = document.getElementById('pxProgressBar');
+      const pxMode = sceneryEl ? (sceneryEl.dataset.pxMode || 'pavilion') : 'pavilion';
+      const scrollHintEl = document.querySelector('.scenery-scroll-hint');
+      const parallaxImgs = document.querySelectorAll('[data-parallax-img]');
+
+      // Locked Interactive Scenery Progress (0.0 -> 1.0)
+      let currentProgress = 0;
+      let targetProgress = 0;
+      let sceneryRafId = null;
+      let autoZooming = false;
+      let touchLastY = null;
+      let touchVelocity = 0;
+      let contentParallaxTicking = false;
+
+      function lockPageScroll() {
         rootEl.style.scrollBehavior = 'auto';
         rootEl.classList.add('scroll-locked');
         bodyEl.classList.add('scroll-locked');
         window.scrollTo(0, 0);
       }
 
-      function openInvitation() {
-        isUnlocked = true;
+      function unlockPageScroll() {
         rootEl.classList.remove('scroll-locked');
         bodyEl.classList.remove('scroll-locked');
-        rootEl.style.scrollBehavior = 'smooth';
-        playAudio();
-        const homeEl = document.getElementById('home');
-        if (homeEl) {
-          homeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => {
+          rootEl.style.scrollBehavior = 'smooth';
+        });
+      }
+
+      function renderSceneryProgress(p) {
+        const isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 768;
+        const clamped = Math.min(Math.max(p, 0), 1);
+        const easeP = clamped * (2 - clamped);
+
+        if (pxProgressBar) {
+          pxProgressBar.style.transform = `scaleX(${clamped.toFixed(4)})`;
+        }
+
+        // Couple title floats up & fades gracefully in first half of zoom
+        if (pxText) {
+          pxText.style.transform = `translate3d(0, ${(-clamped * (isMobile ? 135 : 125)).toFixed(1)}px, 0) scale(${(1 - clamped * 0.08).toFixed(4)})`;
+          pxText.style.opacity = Math.max(0, 1 - clamped * 2.1).toFixed(3);
+        }
+
+        if (pxMode === 'courtyard_gates') {
+          // Botanical: White rose gates part wide + floral courtyard archway zooms deeply closer
+          if (pxSky) {
+            pxSky.style.transform = `translate3d(0, ${(clamped * 26).toFixed(1)}px, 0) scale(${(1 + easeP * (isMobile ? 0.88 : 0.7)).toFixed(4)})`;
+          }
+          const gateSpread = isMobile ? 255 : 370;
+          if (pxGateLeft) {
+            pxGateLeft.style.transform = `translate3d(${(-clamped * gateSpread).toFixed(1)}px, ${(clamped * 125).toFixed(1)}px, 0) scale(${(1 + clamped * 0.95).toFixed(4)})`;
+            pxGateLeft.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.65) * 3.0).toFixed(3);
+          }
+          if (pxGateRight) {
+            pxGateRight.style.transform = `translate3d(${(clamped * gateSpread).toFixed(1)}px, ${(clamped * 125).toFixed(1)}px, 0) scale(${(1 + clamped * 0.95).toFixed(4)})`;
+            pxGateRight.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.65) * 3.0).toFixed(3);
+          }
+        } else if (pxMode === 'ocean_palms') {
+          // Bali: Golden ocean sunset, tropical palms sweep past sides, sunset villa zooms 2.25x closer
+          if (pxSky) {
+            pxSky.style.transform = `translate3d(0, ${(-clamped * 34).toFixed(1)}px, 0) scale(${(1 + easeP * 0.24).toFixed(4)})`;
+          }
+          const spread = isMobile ? 250 : 340;
+          if (pxTreesLeft) {
+            pxTreesLeft.style.transform = `translate3d(${(-clamped * spread).toFixed(1)}px, ${(clamped * 80).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
+          }
+          if (pxTreesRight) {
+            pxTreesRight.style.transform = `translate3d(${(clamped * spread).toFixed(1)}px, ${(clamped * 80).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
+          }
+          if (pxHouse) {
+            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(1 + easeP * (isMobile ? 1.24 : 1.14)).toFixed(4)})`;
+          }
+          if (pxFlowers) {
+            pxFlowers.style.transform = `translate3d(0, ${(clamped * (isMobile ? 175 : 225)).toFixed(1)}px, 0) scale(${(1 + clamped * 1.12).toFixed(4)})`;
+            pxFlowers.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.68) * 3.2).toFixed(3);
+          }
+        } else if (pxMode === 'starry_lanterns') {
+          // Celestial: Night cypresses sweep past, golden bokeh rises, glowing lantern pavilion zooms deeply closer
+          if (pxSky) {
+            pxSky.style.transform = `translate3d(0, ${(clamped * 26).toFixed(1)}px, 0) scale(${(1 + easeP * (isMobile ? 0.88 : 0.7)).toFixed(4)})`;
+          }
+          const spread = isMobile ? 245 : 330;
+          if (pxTreesLeft) {
+            pxTreesLeft.style.transform = `translate3d(${(-clamped * spread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
+          }
+          if (pxTreesRight) {
+            pxTreesRight.style.transform = `translate3d(${(clamped * spread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
+          }
+          if (pxBokeh) {
+            pxBokeh.style.transform = `translate3d(0, ${(-clamped * 210).toFixed(1)}px, 0) scale(${(1 + clamped * 0.64).toFixed(4)})`;
+          }
+        } else {
+          // Japandi (Travertine Pavilion) & Javanese (Pendopo Joglo + Merapi) Full 5-Layer Deep Zoom Parallax
+          if (pxSky) {
+            pxSky.style.transform = `translate3d(0, ${(-clamped * 38).toFixed(1)}px, 0) scale(${(1 + clamped * 0.24).toFixed(4)})`;
+          }
+          const treeSpread = isMobile ? 260 : 340;
+          if (pxTreesLeft) {
+            pxTreesLeft.style.transform = `translate3d(${(-clamped * treeSpread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.86).toFixed(4)})`;
+          }
+          if (pxTreesRight) {
+            pxTreesRight.style.transform = `translate3d(${(clamped * treeSpread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.86).toFixed(4)})`;
+          }
+          const houseZoom = isMobile ? 1.26 : 1.16;
+          if (pxHouse) {
+            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(1 + easeP * houseZoom).toFixed(4)})`;
+          }
+          if (pxFlowers) {
+            pxFlowers.style.transform = `translate3d(0, ${(clamped * (isMobile ? 175 : 225)).toFixed(1)}px, 0) scale(${(1 + clamped * 1.14).toFixed(4)})`;
+            pxFlowers.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.68) * 3.2).toFixed(3);
+          }
+        }
+
+        // Warm transition veil gently blooms near completion (0.76 -> 1.0)
+        if (pxExitVeil) {
+          const veil = Math.max(0, (clamped - 0.76) / 0.24) * 0.85;
+          pxExitVeil.style.opacity = veil.toFixed(3);
+        }
+
+        if (scrollHintEl) {
+          scrollHintEl.style.opacity = Math.max(0, 1 - clamped * 4.2).toFixed(3);
+          scrollHintEl.style.pointerEvents = clamped > 0.25 ? 'none' : 'auto';
         }
       }
 
+      function finishSceneryToContent() {
+        if (stage !== 'scenery') return;
+        stage = 'content';
+        autoZooming = false;
+        if (sceneryRafId) {
+          cancelAnimationFrame(sceneryRafId);
+          sceneryRafId = null;
+        }
+        renderSceneryProgress(1);
+
+        // Buka scroll ke #home di posisi 0 & crossfade keluar #scenery dengan mulus
+        unlockPageScroll();
+        if (sceneryEl) sceneryEl.classList.add('is-completed');
+        setTimeout(() => {
+          if (stage === 'content' && sceneryEl) {
+            sceneryEl.classList.add('is-dismissed');
+          }
+        }, 720);
+      }
+
+      function runSceneryLoop() {
+        sceneryRafId = null;
+        if (stage !== 'scenery') return;
+
+        // Apply gentle inertial touch glide when finger lifted
+        if (touchLastY === null && Math.abs(touchVelocity) > 0.0005) {
+          targetProgress = Math.min(1, Math.max(0, targetProgress + touchVelocity));
+          touchVelocity *= 0.88;
+        } else if (touchLastY === null) {
+          touchVelocity = 0;
+        }
+
+        if (autoZooming) {
+          targetProgress = Math.min(1, targetProgress + 0.018);
+        }
+
+        const easeRate = autoZooming ? 0.16 : 0.14;
+        currentProgress += (targetProgress - currentProgress) * easeRate;
+        if (Math.abs(targetProgress - currentProgress) < 0.001) {
+          currentProgress = targetProgress;
+        }
+
+        renderSceneryProgress(currentProgress);
+
+        // HANYA pindah ke section selanjutnya (#home) setelah parallax zoom benar-benar selesai (>= 99%)!
+        if (currentProgress >= 0.992 && targetProgress >= 0.995) {
+          finishSceneryToContent();
+          return;
+        }
+
+        if (autoZooming || Math.abs(targetProgress - currentProgress) > 0.0008 || Math.abs(touchVelocity) > 0.0005) {
+          sceneryRafId = requestAnimationFrame(runSceneryLoop);
+        }
+      }
+
+      function kickSceneryLoop() {
+        if (stage !== 'scenery') return;
+        if (!sceneryRafId) {
+          sceneryRafId = requestAnimationFrame(runSceneryLoop);
+        }
+      }
+
+      function openInvitation() {
+        if (stage !== 'hero') return;
+        stage = 'scenery';
+        playAudio();
+
+        // Tetap kunci scroll halaman agar TIDAK BISA lompat ke #home sebelum parallax selesai!
+        lockPageScroll();
+        currentProgress = 0;
+        targetProgress = 0;
+        touchVelocity = 0;
+        autoZooming = false;
+        renderSceneryProgress(0);
+
+        if (heroEl) heroEl.classList.add('is-opening');
+        if (sceneryEl) {
+          sceneryEl.classList.remove('is-completed', 'is-dismissed');
+          sceneryEl.classList.add('is-active');
+        }
+
+        setTimeout(() => {
+          if (heroEl) heroEl.classList.add('is-dismissed');
+        }, 950);
+      }
+
+      function autoPlaySceneryZoom() {
+        if (stage !== 'scenery') return;
+        autoZooming = true;
+        kickSceneryLoop();
+      }
+
+      function replayScenery() {
+        if (!sceneryEl) return;
+        stage = 'scenery';
+        currentProgress = 0;
+        targetProgress = 0;
+        touchVelocity = 0;
+        autoZooming = false;
+        lockPageScroll();
+        sceneryEl.classList.remove('is-dismissed', 'is-completed');
+        sceneryEl.classList.add('is-active');
+        renderSceneryProgress(0);
+      }
+
+      // 1. Desktop Wheel / Trackpad Capture (100% locked di #scenery sampai zoom 100%)
+      window.addEventListener('wheel', (e) => {
+        if (stage !== 'scenery') return;
+        if (e.target && e.target.closest('.demo-top-bar')) return;
+        e.preventDefault();
+        autoZooming = false;
+        const clampedDelta = Math.max(-130, Math.min(130, e.deltaY));
+        targetProgress = Math.min(1, Math.max(0, targetProgress + clampedDelta / 1050));
+        kickSceneryLoop();
+      }, { passive: false });
+
+      // 2. Mobile Touch Swipe Capture (100% locked di #scenery sampai zoom 100% — tidak akan lompat ke section lain!)
+      window.addEventListener('touchstart', (e) => {
+        if (stage !== 'scenery') return;
+        if (e.target && e.target.closest('.demo-top-bar, button, a')) return;
+        if (e.touches && e.touches.length) {
+          touchLastY = e.touches[0].clientY;
+          touchVelocity = 0;
+          autoZooming = false;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (stage !== 'scenery') return;
+        if (e.target && e.target.closest('.demo-top-bar')) return;
+        if (!e.touches || !e.touches.length) return;
+        e.preventDefault(); // Kunci scroll native browser sepenuhnya selama zoom parallax berlangsung!
+
+        const y = e.touches[0].clientY;
+        if (touchLastY === null) {
+          touchLastY = y;
+          return;
+        }
+        const dy = touchLastY - y; // swipe ke atas = positif (zoom masuk)
+        touchLastY = y;
+
+        // Batasi lonjakan per frame agar 1 swipe cepat tetap halus & terkontrol (tidak langsung bablas!)
+        const step = Math.max(-0.075, Math.min(0.075, dy / 760));
+        targetProgress = Math.min(1, Math.max(0, targetProgress + step));
+        touchVelocity = Math.max(-0.024, Math.min(0.024, step * 0.45));
+        kickSceneryLoop();
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => {
+        if (stage !== 'scenery') return;
+        touchLastY = null;
+        kickSceneryLoop();
+      }, { passive: true });
+
+      window.addEventListener('touchcancel', () => {
+        touchLastY = null;
+        touchVelocity = 0;
+      }, { passive: true });
+
+      // 3. Keyboard Navigation while in Scenery Stage
+      window.addEventListener('keydown', (e) => {
+        if (stage !== 'scenery') return;
+        if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+          e.preventDefault();
+          autoZooming = false;
+          targetProgress = Math.min(1, targetProgress + 0.16);
+          kickSceneryLoop();
+        } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+          e.preventDefault();
+          autoZooming = false;
+          targetProgress = Math.max(0, targetProgress - 0.16);
+          kickSceneryLoop();
+        }
+      });
+
+      // 4. Subtle Background Parallax for Content Sections (#info, #rsvp, footer) AFTER scenery finishes
+      function updateContentParallax() {
+        contentParallaxTicking = false;
+        if (stage !== 'content') return;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        parallaxImgs.forEach((img) => {
+          const parent = img.parentElement;
+          if (!parent) return;
+          const rect = parent.getBoundingClientRect();
+          if (rect.bottom < -120 || rect.top > vh + 120) return;
+          const speed = parseFloat(img.dataset.parallaxImg || '0.16');
+          const offset = (rect.top - vh * 0.5) * speed;
+          img.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+        });
+      }
+
+      window.addEventListener('scroll', () => {
+        if (stage !== 'content') {
+          window.scrollTo(0, 0);
+          return;
+        }
+        if (!contentParallaxTicking) {
+          contentParallaxTicking = true;
+          requestAnimationFrame(updateContentParallax);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (stage === 'scenery') renderSceneryProgress(currentProgress);
+        else if (stage === 'content') updateContentParallax();
+      }, { passive: true });
+
       window.addEventListener('load', () => {
-        if (!isUnlocked) {
+        if (stage !== 'content') {
           if (window.location.hash) {
             history.replaceState(null, '', window.location.pathname + window.location.search);
           }
-          lockToCover();
+          lockPageScroll();
         }
       });
 
       window.addEventListener('pageshow', () => {
-        if (!isUnlocked) lockToCover();
+        if (stage !== 'content') lockPageScroll();
       });
 
-      lockToCover();
+      lockPageScroll();
 
       function playAudio() {
         song.volume = 0.15;

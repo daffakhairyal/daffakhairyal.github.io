@@ -66,6 +66,70 @@ class Invitation extends Model
         ];
     }
 
+    /**
+     * Separated 5-layer parallax assets & matching section backdrops per theme.
+     */
+    public static function parallaxAssets(string $theme): array
+    {
+        $valid = ['japandi', 'javanese', 'botanical', 'bali', 'celestial'];
+        $t = in_array($theme, $valid, true) ? $theme : 'japandi';
+
+        $backdrops = [
+            'japandi' => [
+                'mode' => 'pavilion',
+                'info_bg' => 'img/scenery-courtyard.jpg',
+                'rsvp_bg' => 'img/scenery-twilight.jpg',
+                'footer_bg' => 'img/scenery-twilight.jpg',
+                'dark_sky' => false,
+            ],
+            'javanese' => [
+                'mode' => 'joglo',
+                'info_bg' => 'img/venue-candle.jpg',
+                'rsvp_bg' => 'img/javanese-hero.jpg',
+                'footer_bg' => 'img/javanese-hero.jpg',
+                'dark_sky' => true,
+            ],
+            'botanical' => [
+                'mode' => 'courtyard_gates',
+                'info_bg' => 'img/rings-bouquet.jpg',
+                'rsvp_bg' => 'img/venue-candle.jpg',
+                'footer_bg' => 'img/scenery-courtyard.jpg',
+                'dark_sky' => false,
+            ],
+            'bali' => [
+                'mode' => 'ocean_palms',
+                'info_bg' => 'img/bali-sunset.jpg',
+                'rsvp_bg' => 'img/anniversary.jpg',
+                'footer_bg' => 'img/anniversary.jpg',
+                'dark_sky' => true,
+            ],
+            'celestial' => [
+                'mode' => 'starry_lanterns',
+                'info_bg' => 'img/celestial-hero.jpg',
+                'rsvp_bg' => 'img/scenery-twilight.jpg',
+                'footer_bg' => 'img/celestial-hero.jpg',
+                'dark_sky' => true,
+            ],
+        ];
+
+        $cfg = $backdrops[$t];
+
+        return [
+            'mode' => $cfg['mode'],
+            'sky' => "img/parallax/{$t}/layer-sky.jpg",
+            'house' => "img/parallax/{$t}/layer-house.png",
+            'trees_left' => "img/parallax/{$t}/layer-trees-left.png",
+            'trees_right' => "img/parallax/{$t}/layer-trees-right.png",
+            'gate_left' => "img/parallax/botanical/layer-gate-left.png",
+            'gate_right' => "img/parallax/botanical/layer-gate-right.png",
+            'flowers' => "img/parallax/{$t}/layer-flowers-fg.png",
+            'info_bg' => $cfg['info_bg'],
+            'rsvp_bg' => $cfg['rsvp_bg'],
+            'footer_bg' => $cfg['footer_bg'],
+            'dark_sky' => $cfg['dark_sky'],
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
