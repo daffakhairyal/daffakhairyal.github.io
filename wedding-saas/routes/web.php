@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\AffiliateController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationManagerController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PublicInvitationController;
 use App\Http\Controllers\RsvpController;
 use Illuminate\Support\Facades\Route;
@@ -17,31 +21,58 @@ Route::get('/demo/{theme?}', [LandingController::class, 'demo'])->name('demo.sho
 Route::get('/u/{slug}', [PublicInvitationController::class, 'show'])->name('invitation.show');
 Route::post('/u/{slug}/rsvp', [PublicInvitationController::class, 'storeRsvp'])->name('invitation.rsvp');
 
-// Authentication
+// Official DOKU Checkout HTTP Notification Webhook (CSRF exempted in bootstrap/app.php)
+Route::post('/webhooks/doku', [PaymentWebhookController::class, 'doku'])->name('webhooks.doku');
+
+// Authentication & Password Reset
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Local DOKU Checkout Sandbox Simulator (used automatically when DOKU_CLIENT_ID is empty)
+Route::middleware('auth')->group(function () {
+    Route::get('/payment/doku-simulator/{invoiceNumber}', [BillingController::class, 'simulator'])->name('payment.doku.simulator');
+    Route::post('/payment/doku-simulator/{invoiceNumber}', [BillingController::class, 'simulatorComplete'])->name('payment.doku.simulator.complete');
+});
 
 // Authenticated User Dashboard (EO, WO, MUA & Multi-Couple Support)
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('index');
 
-    // Kelola Daftar Undangan Pasangan (Multi-Invitation)
+    // Kelola Daftar Undangan Pasangan (Multi-Invitation + Free 3 Quota -> Paid)
     Route::get('/invitations', [InvitationManagerController::class, 'index'])->name('invitations');
     Route::post('/invitations', [InvitationManagerController::class, 'store'])->name('invitations.store');
     Route::post('/invitations/{invitation}/switch', [InvitationManagerController::class, 'switch'])->name('invitations.switch');
     Route::delete('/invitations/{invitation}', [InvitationManagerController::class, 'destroy'])->name('invitations.destroy');
 
+    // Billing & DOKU Checkout per Pasangan
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing');
+    Route::get('/billing/checkout/{invitation}', [BillingController::class, 'checkout'])->name('billing.checkout');
+    Route::post('/billing/preview', [BillingController::class, 'preview'])->name('billing.preview');
+    Route::post('/billing/checkout/{invitation}/pay', [BillingController::class, 'pay'])->name('billing.pay');
+    Route::get('/billing/invoice/{invoiceNumber}', [BillingController::class, 'show'])->name('billing.show');
+
+    // Affiliate & Referral Program (Komisi 10%)
+    Route::get('/affiliate', [AffiliateController::class, 'index'])->name('affiliate');
+    Route::put('/affiliate/payout', [AffiliateController::class, 'updatePayout'])->name('affiliate.payout');
+
     // Invitation Content Editor
     Route::get('/content', [DashboardController::class, 'editContent'])->name('content');
     Route::put('/content/general', [DashboardController::class, 'updateGeneral'])->name('content.general');
+    Route::put('/content/spiritual', [DashboardController::class, 'updateSpiritual'])->name('content.spiritual');
     Route::put('/content/couple', [DashboardController::class, 'updateCouple'])->name('content.couple');
     Route::put('/content/event', [DashboardController::class, 'updateEvent'])->name('content.event');
+    Route::put('/content/dresscode', [DashboardController::class, 'updateDresscode'])->name('content.dresscode');
+    Route::delete('/content/dresscode-photo/{index}', [DashboardController::class, 'destroyDresscodePhoto'])->name('content.dresscode.photo.destroy');
     Route::put('/content/video', [DashboardController::class, 'updateVideo'])->name('content.video');
 
     // Our Story Chapters CRUD
@@ -73,4 +104,32 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     // RSVP & Guestbook Wishes
     Route::get('/rsvps', [RsvpController::class, 'index'])->name('rsvps');
     Route::delete('/rsvps/{rsvp}', [RsvpController::class, 'destroy'])->name('rsvps.destroy');
+});
+
+// Superadmin Panel (Kelola Paket, Harga, Diskon, Transaksi DOKU, Affiliate & Pengaturan)
+Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/packages', [AdminController::class, 'packages'])->name('packages');
+    Route::post('/packages', [AdminController::class, 'storePackage'])->name('packages.store');
+    Route::put('/packages/{package}', [AdminController::class, 'updatePackage'])->name('packages.update');
+    Route::delete('/packages/{package}', [AdminController::class, 'destroyPackage'])->name('packages.destroy');
+
+    Route::get('/bonus-promo', [AdminController::class, 'bonusPromo'])->name('bonus-promo');
+    Route::put('/bonus-promo', [AdminController::class, 'updateBonusPromo'])->name('bonus-promo.update');
+    Route::put('/bonus-promo/users/{user}', [AdminController::class, 'updateUserQuota'])->name('bonus-promo.user');
+
+    Route::get('/discounts', [AdminController::class, 'discounts'])->name('discounts');
+    Route::post('/discounts', [AdminController::class, 'storeDiscount'])->name('discounts.store');
+    Route::put('/discounts/{discount}', [AdminController::class, 'updateDiscount'])->name('discounts.update');
+    Route::delete('/discounts/{discount}', [AdminController::class, 'destroyDiscount'])->name('discounts.destroy');
+
+    Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
+    Route::post('/orders/{order}/mark-paid', [AdminController::class, 'markOrderPaid'])->name('orders.mark-paid');
+
+    Route::get('/affiliates', [AdminController::class, 'affiliates'])->name('affiliates');
+    Route::post('/affiliates/{commission}/pay-out', [AdminController::class, 'markCommissionPaidOut'])->name('affiliates.pay-out');
+
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
 });

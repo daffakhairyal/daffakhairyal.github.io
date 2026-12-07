@@ -13,6 +13,11 @@ if [ ! -f vendor/autoload.php ]; then
     composer install --no-interaction --prefer-dist --optimize-autoloader
 fi
 
+# Generate APP_KEY otomatis jika kosong pada fresh deploy
+if grep -q '^APP_KEY=$' .env 2>/dev/null; then
+    php artisan key:generate --force --no-interaction || true
+fi
+
 # Pastikan folder writable
 mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs storage/app/public bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
@@ -40,5 +45,9 @@ if [ "${DB_CONNECTION}" = "mysql" ]; then
         php artisan db:seed --force --no-interaction || true
     fi
 fi
+
+# Pastikan ulang kepemilikan www-data setelah artisan migrate/seed agar PHP-FPM tidak terkena Permission Denied
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+chmod -R 775 storage bootstrap/cache 2>/dev/null || true
 
 exec "$@"

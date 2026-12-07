@@ -26,6 +26,9 @@
           </div>
 
           <div class="auth-card">
+            @if (session('status'))
+              <div class="alert alert-success py-2 small rounded-3">{{ session('status') }}</div>
+            @endif
             @if ($errors->any())
               <div class="alert alert-danger py-2 small">{{ $errors->first() }}</div>
             @endif
@@ -37,7 +40,10 @@
                 <input type="email" name="email" value="{{ old('email') }}" class="form-control rounded-3" placeholder="nama@email.com" required autofocus />
               </div>
               <div class="mb-3">
-                <label class="form-label small fw-medium">Password</label>
+                <div class="d-flex justify-content-between align-items-center">
+                  <label class="form-label small fw-medium mb-1">Password</label>
+                  <a href="{{ route('password.request') }}" class="small text-decoration-none" style="color:#9a5a42; font-size:0.78rem;">Lupa password?</a>
+                </div>
                 <input type="password" name="password" class="form-control rounded-3" placeholder="••••••••" required />
               </div>
               <div class="form-check mb-4">

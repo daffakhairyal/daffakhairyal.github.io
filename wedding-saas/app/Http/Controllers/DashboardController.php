@@ -59,15 +59,44 @@ class DashboardController extends Controller
 
         $invitation->load(['stories', 'galleries', 'gifts']);
         $themes = Invitation::availableThemes();
+        $spiritualPresets = Invitation::spiritualPresets();
+        $dresscodePalettes = Invitation::dresscodePalettes();
         $activeTab = $request->query('tab', 'general');
 
-        return view('dashboard.content', compact('invitation', 'themes', 'activeTab'));
+        return view('dashboard.content', compact('invitation', 'themes', 'spiritualPresets', 'dresscodePalettes', 'activeTab'));
+    }
+
+    public function updateSpiritual(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'spiritual_enabled' => ['nullable', 'boolean'],
+            'spiritual_title' => ['nullable', 'string', 'max:120'],
+            'spiritual_script' => ['nullable', 'string', 'max:2000'],
+            'spiritual_is_rtl' => ['nullable', 'boolean'],
+            'spiritual_translation' => ['nullable', 'string', 'max:2000'],
+            'spiritual_source' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $invitation->update([
+            'spiritual_enabled' => $request->boolean('spiritual_enabled'),
+            'spiritual_title' => $validated['spiritual_title'] ?? null,
+            'spiritual_script' => $validated['spiritual_script'] ?? null,
+            'spiritual_is_rtl' => $request->boolean('spiritual_is_rtl'),
+            'spiritual_translation' => $validated['spiritual_translation'] ?? null,
+            'spiritual_source' => $validated['spiritual_source'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'spiritual'])
+            ->with('success', 'Section Ayat & Rohani berhasil disimpan.');
     }
 
     public function updateGeneral(Request $request)
     {
         $invitation = $this->getOrCreateInvitation();
-        $themes = array_keys(Invitation::availableThemes());
+        $allowedThemes = array_keys($invitation->allowedThemes());
 
         $validated = $request->validate([
             'slug' => [
@@ -77,7 +106,7 @@ class DashboardController extends Controller
                 'regex:/^[a-z0-9\-]+$/',
                 Rule::unique('invitations', 'slug')->ignore($invitation->id),
             ],
-            'theme' => ['required', Rule::in($themes)],
+            'theme' => ['required', Rule::in($allowedThemes)],
             'title' => ['required', 'string', 'max:120'],
             'event_date' => ['nullable', 'date'],
             'event_city' => ['nullable', 'string', 'max:120'],
@@ -95,8 +124,8 @@ class DashboardController extends Controller
             'event_date' => $validated['event_date'] ?? null,
             'event_city' => $validated['event_city'] ?? null,
             'opening_quote' => $validated['opening_quote'] ?? null,
-            'is_published' => $request->boolean('is_published'),
-            'is_private' => $request->boolean('is_private'),
+            'is_published' => $invitation->payment_status === 'pending' ? false : $request->boolean('is_published'),
+            'is_private' => $invitation->hasFeature('private_mode') ? $request->boolean('is_private') : false,
         ];
 
         if ($request->hasFile('hero_photo')) {
@@ -109,6 +138,9 @@ class DashboardController extends Controller
             }
         }
         if ($request->hasFile('music_file')) {
+            if (! $invitation->hasFeature('custom_music')) {
+                return back()->withErrors(['music_file' => 'Fitur upload musik custom tidak aktif pada paket undangan ini.']);
+            }
             $data['music_path'] = $request->file('music_file')->store('uploads/audio', 'public');
         }
 
@@ -194,9 +226,99 @@ class DashboardController extends Controller
             ->with('success', 'Jadwal Akad Nikah, Resepsi, dan Lokasi berhasil diperbarui.');
     }
 
+    public function updateDresscode(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'dresscode_enabled' => ['nullable', 'boolean'],
+            'dresscode_title' => ['nullable', 'string', 'max:120'],
+            'dresscode_note' => ['nullable', 'string', 'max:1000'],
+            'color_names' => ['nullable', 'array'],
+            'color_names.*' => ['nullable', 'string', 'max:50'],
+            'color_hexes' => ['nullable', 'array'],
+            'color_hexes.*' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'photo_captions' => ['nullable', 'array'],
+            'photo_captions.*' => ['nullable', 'string', 'max:120'],
+            'new_dresscode_photos' => ['nullable', 'array'],
+            'new_dresscode_photos.*' => ['image', 'max:4096'],
+            'new_photo_caption' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        // Build clean color palette array
+        $names = $validated['color_names'] ?? [];
+        $hexes = $validated['color_hexes'] ?? [];
+        $colors = [];
+        foreach ($hexes as $idx => $hex) {
+            if (! $hex) {
+                continue;
+            }
+            $colors[] = [
+                'name' => trim((string) ($names[$idx] ?? '')) ?: strtoupper($hex),
+                'hex' => strtoupper($hex),
+            ];
+        }
+
+        // Preserve existing photos (updating edited captions) and append newly uploaded photos
+        $existingPhotos = array_values($invitation->dresscode_photos ?? []);
+        $editedCaptions = $validated['photo_captions'] ?? [];
+        foreach ($existingPhotos as $idx => &$photoItem) {
+            if (array_key_exists($idx, $editedCaptions)) {
+                $photoItem['caption'] = trim((string) $editedCaptions[$idx]);
+            }
+        }
+        unset($photoItem);
+
+        if ($request->hasFile('new_dresscode_photos')) {
+            $newCaption = trim((string) ($validated['new_photo_caption'] ?? ''));
+            foreach ($request->file('new_dresscode_photos') as $file) {
+                $path = $file->store('uploads/dresscode', 'public');
+                $existingPhotos[] = [
+                    'path' => $path,
+                    'caption' => $newCaption ?: 'Contoh Dresscode',
+                ];
+            }
+        }
+
+        $invitation->update([
+            'dresscode_enabled' => $request->boolean('dresscode_enabled'),
+            'dresscode_title' => $validated['dresscode_title'] ?: 'Dress Code',
+            'dresscode_note' => $validated['dresscode_note'] ?? null,
+            'dresscode_colors' => $colors,
+            'dresscode_photos' => $existingPhotos,
+        ]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'event'])
+            ->with('success', 'Pengaturan Dresscode, warna & foto contoh berhasil disimpan.');
+    }
+
+    public function destroyDresscodePhoto(int $index)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        $photos = array_values($invitation->dresscode_photos ?? []);
+
+        if (isset($photos[$index])) {
+            $path = $photos[$index]['path'] ?? '';
+            if (str_starts_with($path, 'uploads/')) {
+                Storage::disk('public')->delete($path);
+            }
+            array_splice($photos, $index, 1);
+            $invitation->update(['dresscode_photos' => $photos]);
+        }
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'event'])
+            ->with('success', 'Foto contoh dresscode dihapus.');
+    }
+
     public function updateVideo(Request $request)
     {
         $invitation = $this->getOrCreateInvitation();
+        if (! $invitation->hasFeature('video')) {
+            return redirect()->route('dashboard.content', ['tab' => 'media'])
+                ->withErrors(['video' => 'Fitur Video Pre-Wedding tidak aktif pada paket undangan ini.']);
+        }
 
         $validated = $request->validate([
             'video_title' => ['nullable', 'string', 'max:120'],
@@ -232,6 +354,10 @@ class DashboardController extends Controller
     public function storeStory(Request $request)
     {
         $invitation = $this->getOrCreateInvitation();
+        if (! $invitation->hasFeature('story')) {
+            return redirect()->route('dashboard.content', ['tab' => 'story'])
+                ->withErrors(['story' => 'Fitur Kisah Cinta (Our Story) tidak aktif pada paket undangan ini.']);
+        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:100'],
@@ -302,6 +428,15 @@ class DashboardController extends Controller
     public function storeGallery(Request $request)
     {
         $invitation = $this->getOrCreateInvitation();
+        if (! $invitation->hasFeature('gallery')) {
+            return redirect()->route('dashboard.content', ['tab' => 'media'])
+                ->withErrors(['photo' => 'Fitur Galeri Foto tidak aktif pada paket undangan ini.']);
+        }
+        $limit = $invitation->galleryLimit();
+        if ($limit !== null && $invitation->galleries()->count() >= $limit) {
+            return redirect()->route('dashboard.content', ['tab' => 'media'])
+                ->withErrors(['photo' => "Batas maksimal {$limit} foto galeri pada paket ini sudah tercapai."]);
+        }
 
         $validated = $request->validate([
             'photo' => ['required', 'image', 'max:4096'],
@@ -339,6 +474,10 @@ class DashboardController extends Controller
     public function storeGift(Request $request)
     {
         $invitation = $this->getOrCreateInvitation();
+        if (! $invitation->hasFeature('gifts')) {
+            return redirect()->route('dashboard.content', ['tab' => 'gifts'])
+                ->withErrors(['bank_name' => 'Fitur Amplop Digital / Kirim Hadiah tidak aktif pada paket undangan ini.']);
+        }
 
         $validated = $request->validate([
             'bank_name' => ['required', 'string', 'max:80'],

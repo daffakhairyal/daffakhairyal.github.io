@@ -10,6 +10,7 @@
   <ul class="nav nav-pills gap-2 mb-4 flex-nowrap overflow-auto pb-1">
     @foreach ([
       'general' => ['bi-palette', 'Umum & Tema'],
+      'spiritual' => ['bi-book-half', 'Ayat & Rohani'],
       'couple' => ['bi-heart', 'Mempelai'],
       'event' => ['bi-calendar-event', 'Acara & Lokasi'],
       'story' => ['bi-journal-bookmark', 'Our Story'],
@@ -122,6 +123,137 @@
         </div>
       </form>
     </div>
+  @endif
+
+  {{-- TAB 1B: AYAT & ROHANI (TEPAT SETELAH UMUM & TEMA) --}}
+  @if ($activeTab === 'spiritual')
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="dash-card p-4">
+          <h2 class="h6 fw-semibold mb-1"><i class="bi bi-book-half me-1" style="color:var(--clay)"></i> Section Rohani &amp; Ayat Kitab Suci</h2>
+          <p class="small text-muted mb-3">
+            Tampilkan ayat suci Al-Qur'an lengkap dengan tulisan Arab, atau ayat dari Alkitab, Weda, Dhammapada, maupun doa universal sesuai keyakinan kedua mempelai.
+          </p>
+
+          <!-- 1-Click Multi-Faith Presets -->
+          <div class="p-3 rounded-4 border mb-3" style="background:#faf8f4;">
+            <div class="small fw-semibold mb-2"><i class="bi bi-magic me-1" style="color:var(--clay)"></i> Pilih Template Cepat (1-Klik Isi Otomatis):</div>
+            <div class="d-flex flex-wrap gap-1.5">
+              @foreach ($spiritualPresets as $pKey => $preset)
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1" style="font-size:0.75rem;" onclick="applySpiritualPreset('{{ $pKey }}')">
+                  {{ $preset['label'] }}
+                </button>
+              @endforeach
+            </div>
+          </div>
+
+          <form method="POST" action="{{ route('dashboard.content.spiritual') }}">
+            @csrf
+            @method('PUT')
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="spiritual_enabled" value="1" id="spiritualEnabled" {{ old('spiritual_enabled', $invitation->spiritual_enabled) ? 'checked' : '' }} />
+              <label class="form-check-label small fw-semibold" for="spiritualEnabled">
+                Tampilkan Section Ayat &amp; Rohani di Halaman Undangan
+              </label>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-medium">Salam Pembuka / Judul Atas (opsional)</label>
+              <input type="text" name="spiritual_title" id="spTitle" value="{{ old('spiritual_title', $invitation->spiritual_title) }}" class="form-control" placeholder="Contoh: بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ / Firman Tuhan / Om Swastyastu" />
+            </div>
+
+            <div class="mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-medium mb-0">Teks Ayat Asli (Bahasa Arab / Aksara Kitab — opsional)</label>
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" name="spiritual_is_rtl" value="1" id="spRtl" {{ old('spiritual_is_rtl', $invitation->spiritual_is_rtl) ? 'checked' : '' }} />
+                  <label class="form-check-label small text-muted" for="spRtl" style="font-size:0.74rem;">Format Arab (Kanan → Kiri)</label>
+                </div>
+              </div>
+              <textarea name="spiritual_script" id="spScript" rows="3" class="form-control" dir="{{ old('spiritual_is_rtl', $invitation->spiritual_is_rtl) ? 'rtl' : 'ltr' }}" style="font-family:'Amiri', Georgia, serif; font-size:1.25rem; line-height:2;" placeholder="Masukkan teks ayat berbahasa Arab (atau kosongkan jika hanya memakai terjemahan)...">{{ old('spiritual_script', $invitation->spiritual_script) }}</textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-medium">Terjemahan / Isi Ayat / Kutipan Doa</label>
+              <textarea name="spiritual_translation" id="spTrans" rows="4" class="form-control" placeholder="Tuliskan terjemahan atau isi ayat suci...">{{ old('spiritual_translation', $invitation->spiritual_translation) }}</textarea>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-medium">Sumber Surat / Pasal / Kitab</label>
+              <input type="text" name="spiritual_source" id="spSource" value="{{ old('spiritual_source', $invitation->spiritual_source) }}" class="form-control" placeholder="Contoh: QS. Ar-Rum : 21 / 1 Korintus 13 : 4–7 / Rgveda X.85.42" />
+            </div>
+
+            <button type="submit" class="btn btn-clay px-4">
+              <i class="bi bi-check2-circle me-1"></i> Simpan Section Ayat &amp; Rohani
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Live Preview -->
+      <div class="col-lg-5">
+        <div class="dash-card p-4 sticky-top text-center" style="top:86px; background:#faf8f4;">
+          <div class="text-uppercase small text-muted mb-3" style="letter-spacing:0.18em; font-size:0.68rem;">Live Preview Tampilan Undangan</div>
+          <div class="p-4 rounded-4 border bg-white">
+            <div id="pvTitle" class="mb-2 fw-semibold" style="color:var(--clay); font-family:'Amiri', 'Cormorant Garamond', serif; font-size:1.2rem;">
+              {{ $invitation->spiritual_title ?: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' }}
+            </div>
+            <div id="pvScript" dir="{{ $invitation->spiritual_is_rtl ? 'rtl' : 'ltr' }}" class="my-3" style="font-family:'Amiri', Georgia, serif; font-size:1.45rem; line-height:2.15; color:#24201d;">
+              {{ $invitation->spiritual_script }}
+            </div>
+            <div style="width:48px; height:1px; background:var(--clay); margin:0.9rem auto; opacity:0.5;"></div>
+            <p id="pvTrans" class="small fst-italic text-muted mb-2" style="line-height:1.8;">
+              "{{ $invitation->spiritual_translation }}"
+            </p>
+            <div id="pvSource" class="small fw-semibold" style="color:var(--clay); letter-spacing:0.08em;">
+              — {{ $invitation->spiritual_source }} —
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @push('scripts')
+    <script>
+      const SPIRITUAL_PRESETS = @json($spiritualPresets);
+      function syncSpiritualPreview() {
+        const title = document.getElementById('spTitle').value.trim();
+        const script = document.getElementById('spScript').value.trim();
+        const trans = document.getElementById('spTrans').value.trim();
+        const src = document.getElementById('spSource').value.trim();
+        const isRtl = document.getElementById('spRtl').checked;
+
+        document.getElementById('spScript').dir = isRtl ? 'rtl' : 'ltr';
+        document.getElementById('pvTitle').textContent = title;
+        document.getElementById('pvTitle').style.display = title ? '' : 'none';
+        const pvScript = document.getElementById('pvScript');
+        pvScript.textContent = script;
+        pvScript.dir = isRtl ? 'rtl' : 'ltr';
+        pvScript.style.display = script ? '' : 'none';
+        document.getElementById('pvTrans').textContent = trans ? `"${trans}"` : '';
+        document.getElementById('pvSource').textContent = src ? `— ${src} —` : '';
+      }
+      function applySpiritualPreset(key) {
+        const p = SPIRITUAL_PRESETS[key];
+        if (!p) return;
+        document.getElementById('spTitle').value = p.title || '';
+        document.getElementById('spScript').value = p.script || '';
+        document.getElementById('spRtl').checked = !!p.is_rtl;
+        document.getElementById('spTrans').value = p.translation || '';
+        document.getElementById('spSource').value = p.source || '';
+        document.getElementById('spiritualEnabled').checked = true;
+        syncSpiritualPreview();
+      }
+      ['spTitle', 'spScript', 'spTrans', 'spSource', 'spRtl'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', syncSpiritualPreview);
+        if (el) el.addEventListener('change', syncSpiritualPreview);
+      });
+      syncSpiritualPreview();
+    </script>
+    @endpush
   @endif
 
   {{-- TAB 2: COUPLE --}}
@@ -264,6 +396,146 @@
         </div>
       </form>
     </div>
+
+    <!-- DRESSCODE ACARA: PILIHAN WARNA & FOTO CONTOH -->
+    @php
+      $dcColors = $invitation->dresscode_colors ?: Invitation::dresscodePalettes()['earth_tone']['colors'];
+      $dcPhotos = array_values($invitation->dresscode_photos ?? []);
+    @endphp
+    <div class="dash-card p-4 mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="h6 fw-semibold mb-0"><i class="bi bi-stars me-1" style="color:var(--clay)"></i> Dresscode Acara (Pilihan Warna &amp; Foto Contoh)</h2>
+          <p class="small text-muted mb-0">Tampil di dalam section <strong>Informasi Acara</strong> pada semua 7 tema undangan.</p>
+        </div>
+      </div>
+
+      <!-- 1-Click Color Palette Presets -->
+      <div class="p-3 rounded-4 border mb-3" style="background:#faf8f4;">
+        <div class="small fw-semibold mb-2"><i class="bi bi-palette2 me-1" style="color:var(--clay)"></i> Preset Palet Warna Cepat (1-Klik):</div>
+        <div class="d-flex flex-wrap gap-1.5">
+          @foreach ($dresscodePalettes as $pKey => $pal)
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1" style="font-size:0.75rem;" onclick="applyDresscodePalette('{{ $pKey }}')">
+              @foreach (array_slice($pal['colors'], 0, 3) as $sw)
+                <span class="rounded-circle border" style="width:10px;height:10px;display:inline-block;background:{{ $sw['hex'] }}"></span>
+              @endforeach
+              <span>{{ $pal['label'] }}</span>
+            </button>
+          @endforeach
+        </div>
+      </div>
+
+      <form method="POST" action="{{ route('dashboard.content.dresscode') }}" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" name="dresscode_enabled" value="1" id="dcEnabled" {{ old('dresscode_enabled', $invitation->dresscode_enabled) ? 'checked' : '' }} />
+          <label class="form-check-label small fw-semibold" for="dcEnabled">Tampilkan Dresscode di Bagian Informasi Acara</label>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-5">
+            <label class="form-label small fw-medium">Judul / Tema Dresscode</label>
+            <input type="text" name="dresscode_title" id="dcTitle" value="{{ old('dresscode_title', $invitation->dresscode_title) }}" class="form-control" placeholder="Earth Tone & Warm Pastel" />
+          </div>
+          <div class="col-md-7">
+            <label class="form-label small fw-medium">Catatan / Arahan Busana</label>
+            <input type="text" name="dresscode_note" id="dcNote" value="{{ old('dresscode_note', $invitation->dresscode_note) }}" class="form-control" placeholder="Mohon mengenakan busana bernuansa Earth Tone / Pastel..." />
+          </div>
+        </div>
+
+        <!-- Dynamic Color Swatches -->
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label small fw-semibold mb-0">Pilihan Warna Dresscode</label>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-0" style="font-size:0.75rem;" onclick="addDresscodeColorRow('#C59B76', 'Warna Baru')">
+              <i class="bi bi-plus-lg"></i> Tambah Warna
+            </button>
+          </div>
+          <div id="dcColorRows" class="row g-2">
+            @foreach ($dcColors as $c)
+              <div class="col-sm-6 col-md-4 dc-color-item">
+                <div class="d-flex align-items-center gap-2 p-2 rounded-3 border bg-light">
+                  <input type="color" name="color_hexes[]" value="{{ $c['hex'] ?? '#E8DCCB' }}" class="form-control form-control-color p-0 border-0" style="width:36px;height:32px;" />
+                  <input type="text" name="color_names[]" value="{{ $c['name'] ?? '' }}" class="form-control form-control-sm" placeholder="Nama warna" />
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="this.closest('.dc-color-item').remove()" title="Hapus warna"><i class="bi bi-x"></i></button>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+
+        <!-- Reference Outfit Photos -->
+        <div class="mb-4 border-top pt-3">
+          <label class="form-label small fw-semibold">Foto Contoh / Inspirasi Dresscode ({{ count($dcPhotos) }} foto)</label>
+          <div class="row g-3 mb-3">
+            @foreach ($dcPhotos as $pIdx => $photo)
+              <div class="col-6 col-md-4 col-lg-3">
+                <div class="border rounded-4 overflow-hidden bg-light h-100 d-flex flex-column">
+                  <div class="position-relative" style="aspect-ratio:3/4; overflow:hidden;">
+                    <img src="{{ Invitation::resolveAsset($photo['path'] ?? '') }}" alt="{{ $photo['caption'] ?? 'Dresscode' }}" class="w-100 h-100 object-fit-cover" />
+                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 py-0 px-1.5" onclick="if(confirm('Hapus foto contoh dresscode ini?')) document.getElementById('delDcPhoto{{ $pIdx }}').submit();" title="Hapus foto">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                  <div class="p-2">
+                    <input type="text" name="photo_captions[{{ $pIdx }}]" value="{{ $photo['caption'] ?? '' }}" class="form-control form-control-sm" style="font-size:0.74rem;" placeholder="Keterangan contoh..." />
+                  </div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+
+          <div class="row g-2 align-items-end p-3 rounded-3 bg-light border">
+            <div class="col-md-6">
+              <label class="form-label small fw-medium mb-1">Upload Tambah Foto Contoh (bisa pilih beberapa foto sekaligus)</label>
+              <input type="file" name="new_dresscode_photos[]" accept="image/*" multiple class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-medium mb-1">Keterangan untuk Foto Baru (opsional)</label>
+              <input type="text" name="new_photo_caption" class="form-control form-control-sm" placeholder="Contoh: Kebaya / Batik Earth Tone" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-clay px-4">
+          <i class="bi bi-check2-circle me-1"></i> Simpan Dresscode &amp; Foto Contoh
+        </button>
+      </form>
+
+      @foreach ($dcPhotos as $pIdx => $photo)
+        <form id="delDcPhoto{{ $pIdx }}" method="POST" action="{{ route('dashboard.content.dresscode.photo.destroy', $pIdx) }}" class="d-none">
+          @csrf
+          @method('DELETE')
+        </form>
+      @endforeach
+    </div>
+
+    @push('scripts')
+    <script>
+      const DRESSCODE_PALETTES = @json($dresscodePalettes);
+      function addDresscodeColorRow(hex, name) {
+        const wrap = document.getElementById('dcColorRows');
+        const col = document.createElement('div');
+        col.className = 'col-sm-6 col-md-4 dc-color-item';
+        col.innerHTML = `<div class="d-flex align-items-center gap-2 p-2 rounded-3 border bg-light"><input type="color" name="color_hexes[]" class="form-control form-control-color p-0 border-0" style="width:36px;height:32px;" /><input type="text" name="color_names[]" class="form-control form-control-sm" placeholder="Nama warna" /><button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="this.closest('.dc-color-item').remove()"><i class="bi bi-x"></i></button></div>`;
+        col.querySelector('input[type="color"]').value = hex || '#E8DCCB';
+        col.querySelector('input[type="text"]').value = name || '';
+        wrap.appendChild(col);
+      }
+      function applyDresscodePalette(key) {
+        const pal = DRESSCODE_PALETTES[key];
+        if (!pal) return;
+        document.getElementById('dcTitle').value = pal.title || '';
+        document.getElementById('dcNote').value = pal.note || '';
+        document.getElementById('dcEnabled').checked = true;
+        const wrap = document.getElementById('dcColorRows');
+        wrap.innerHTML = '';
+        (pal.colors || []).forEach((c) => addDresscodeColorRow(c.hex, c.name));
+      }
+    </script>
+    @endpush
   @endif
 
   {{-- TAB 4: OUR STORY (DYNAMIC BLUR BACKGROUNDS) --}}

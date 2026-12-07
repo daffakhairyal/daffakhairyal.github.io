@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invitation;
+use App\Models\Package;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class LandingController extends Controller
@@ -10,8 +12,20 @@ class LandingController extends Controller
     public function index()
     {
         $themes = Invitation::availableThemes();
+        $packages = Package::activeForDisplay();
+        $bonusEnabled = Setting::bool('first_order_bonus_enabled', true);
+        $freeQuota = $bonusEnabled ? Setting::int('free_couple_quota', 3) : 0;
+        $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
+        $affiliateCommissionPercent = Setting::float('affiliate_commission_percent', 10);
 
-        return view('landing.index', compact('themes'));
+        return view('landing.index', compact(
+            'themes',
+            'packages',
+            'bonusEnabled',
+            'freeQuota',
+            'referralDiscountPercent',
+            'affiliateCommissionPercent'
+        ));
     }
 
     public function demo(Request $request, string $theme = 'japandi')

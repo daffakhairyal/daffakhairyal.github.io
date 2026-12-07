@@ -6,12 +6,36 @@
 @section('content')
   @php use App\Models\Invitation; @endphp
 
-  <!-- Top Header + Create CTA -->
+  <!-- Top Header + Quota Info + Create CTA -->
   <div class="dash-card p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div>
-      <h2 class="h5 fw-semibold mb-1">Kelola Semua Undangan Klien Anda</h2>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h2 class="h5 fw-semibold mb-0">Kelola Semua Undangan Klien Anda</h2>
+        @if ($remainingFree > 0)
+          <span class="badge rounded-pill text-bg-success">
+            <i class="bi bi-gift me-1"></i>Bonus Gratis Aktif: Sisa {{ $remainingFree }} / {{ $freeQuota }} Pasangan
+          </span>
+        @elseif (! $hasReceivedBonus && ! empty($bonusEnabled) && ($bonusQuotaSetting ?? 0) > 0)
+          <span class="badge rounded-pill text-bg-primary">
+            <i class="bi bi-stars me-1"></i>Promo: Gratis {{ $bonusQuotaSetting }} Pasangan Setelah Transaksi Pertama
+          </span>
+        @else
+          <span class="badge rounded-pill text-bg-warning">
+            <i class="bi bi-credit-card me-1"></i>Bayar per Pasangan via DOKU
+          </span>
+        @endif
+      </div>
       <p class="small text-muted mb-0">
-        Satu akun (EO, WO, MUA, maupun pribadi) dapat membuat dan mengelola <strong>lebih dari 1 undangan pasangan</strong> secara terpisah — lengkap dengan tema, galeri, daftar tamu WA, dan rekap RSVP masing-masing.
+        @if ($remainingFree > 0)
+          Anda masih memiliki <strong>{{ $remainingFree }} kuota bonus gratis</strong> dari transaksi pertama Anda. Buat pasangan baru langsung aktif tanpa biaya!
+        @elseif (! $hasReceivedBonus && ! empty($bonusEnabled) && ($bonusQuotaSetting ?? 0) > 0)
+          Isi data pasangan pertama Anda lalu selesaikan pembayaran via <strong>DOKU Checkout</strong> untuk otomatis membuka <strong>bonus gratis {{ $bonusQuotaSetting }} undangan pasangan berikutnya</strong>.
+          @if ($canUseReferralDiscount)
+            <span class="text-success fw-semibold">Diskon referral {{ $referralDiscountPercent }}% aktif otomatis di transaksi pertama ini!</span>
+          @endif
+        @else
+          Isi data pasangan klien terlebih dahulu, lalu lanjutkan pilih paket &amp; pembayaran via <strong>DOKU Checkout</strong>.
+        @endif
       </p>
     </div>
     <button type="button" class="btn btn-clay px-4" data-bs-toggle="collapse" data-bs-target="#createInvitationBox" aria-expanded="{{ $invitations->isEmpty() ? 'true' : 'false' }}">
@@ -63,12 +87,12 @@
             <label class="form-label small fw-medium">Pilih Tema Undangan</label>
             <div class="row g-2">
               @foreach ($themes as $key => $t)
-                <div class="col-6 col-md-4 col-lg">
+                <div class="col-6 col-md-4 col-lg-3">
                   <label class="d-block border rounded-3 p-2 h-100" style="cursor:pointer; background:#faf8f4;">
                     <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-2 mb-1" style="height:76px; object-fit:cover;" />
                     <div class="d-flex align-items-center gap-1">
                       <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $preferredTheme) === $key ? 'checked' : '' }} />
-                      <span style="font-size:0.75rem" class="fw-semibold text-truncate">{{ explode(' ', $t['name'])[0] }}</span>
+                      <span style="font-size:0.75rem" class="fw-semibold text-truncate">{{ $t['short'] ?? explode(' ', $t['name'])[0] }}</span>
                     </div>
                   </label>
                 </div>
@@ -84,7 +108,11 @@
               </label>
             </div>
             <button type="submit" class="btn btn-clay px-4">
-              <i class="bi bi-check2-circle me-1"></i> Simpan &amp; Buka Editor Konten
+              @if ($remainingFree > 0)
+                <i class="bi bi-check2-circle me-1"></i> Simpan Gratis (Sisa {{ $remainingFree }} Kuota)
+              @else
+                <i class="bi bi-credit-card me-1"></i> Simpan &amp; Lanjut Bayar DOKU →
+              @endif
             </button>
           </div>
         </div>
@@ -106,9 +134,15 @@
             <img src="{{ Invitation::resolveAsset($inv->hero_photo) }}" alt="{{ $inv->groom_nickname }} & {{ $inv->bride_nickname }}" class="w-100 h-100 object-fit-cover" />
             <div class="position-absolute inset-0" style="inset:0; background:linear-gradient(180deg, rgba(20,16,12,0.18), rgba(20,16,12,0.78));"></div>
             <div class="position-absolute top-0 start-0 end-0 p-2 d-flex justify-content-between align-items-start gap-1">
-              <span class="badge rounded-pill {{ $inv->is_published ? 'text-bg-success' : 'text-bg-secondary' }}" style="font-size:0.68rem">
-                {{ $inv->is_published ? 'Aktif' : 'Draft' }}
-              </span>
+              @if ($inv->isPendingPayment())
+                <span class="badge rounded-pill text-bg-warning" style="font-size:0.68rem">
+                  <i class="bi bi-hourglass-split me-1"></i>Menunggu Pembayaran
+                </span>
+              @else
+                <span class="badge rounded-pill {{ $inv->is_published ? 'text-bg-success' : 'text-bg-secondary' }}" style="font-size:0.68rem">
+                  {{ $inv->is_published ? ($inv->payment_status === 'paid' ? 'Aktif · Berbayar' : 'Aktif · Promo Gratis') : 'Draft' }}
+                </span>
+              @endif
               <div class="d-flex gap-1">
                 @if ($inv->is_private)
                   <span class="badge rounded-pill text-bg-dark" style="font-size:0.68rem"><i class="bi bi-shield-lock me-1"></i>Privat</span>
@@ -143,20 +177,26 @@
             </div>
 
             <div class="mt-auto d-flex flex-wrap gap-1.5">
-              <form method="POST" action="{{ route('dashboard.invitations.switch', $inv) }}" class="flex-fill">
-                @csrf
-                <input type="hidden" name="redirect" value="content" />
-                <button type="submit" class="btn btn-clay btn-sm w-100">
-                  <i class="bi bi-pencil-square me-1"></i> Konten
-                </button>
-              </form>
-              <form method="POST" action="{{ route('dashboard.invitations.switch', $inv) }}" class="flex-fill">
-                @csrf
-                <input type="hidden" name="redirect" value="guests" />
-                <button type="submit" class="btn btn-wa btn-sm w-100">
-                  <i class="bi bi-people me-1"></i> Tamu WA
-                </button>
-              </form>
+              @if ($inv->isPendingPayment())
+                <a href="{{ route('dashboard.billing.checkout', $inv) }}" class="btn btn-warning btn-sm flex-fill fw-semibold">
+                  <i class="bi bi-credit-card me-1"></i> Bayar via DOKU
+                </a>
+              @else
+                <form method="POST" action="{{ route('dashboard.invitations.switch', $inv) }}" class="flex-fill">
+                  @csrf
+                  <input type="hidden" name="redirect" value="content" />
+                  <button type="submit" class="btn btn-clay btn-sm w-100">
+                    <i class="bi bi-pencil-square me-1"></i> Konten
+                  </button>
+                </form>
+                <form method="POST" action="{{ route('dashboard.invitations.switch', $inv) }}" class="flex-fill">
+                  @csrf
+                  <input type="hidden" name="redirect" value="guests" />
+                  <button type="submit" class="btn btn-wa btn-sm w-100">
+                    <i class="bi bi-people me-1"></i> Tamu WA
+                  </button>
+                </form>
+              @endif
               <a href="{{ $liveUrl }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Lihat Undangan Live">
                 <i class="bi bi-box-arrow-up-right"></i>
               </a>

@@ -11,14 +11,14 @@ class PublicInvitationController extends Controller
 {
     public function show(Request $request, string $slug)
     {
-        $invitation = Invitation::with(['stories', 'galleries', 'gifts', 'rsvps'])
+        $invitation = Invitation::with(['package', 'stories', 'galleries', 'gifts', 'rsvps'])
             ->where('slug', $slug)
             ->firstOrFail();
 
         $isOwner = auth()->check() && auth()->id() === $invitation->user_id;
 
-        if (! $invitation->is_published && ! $isOwner) {
-            abort(404, 'Undangan belum dipublikasikan.');
+        if (($invitation->payment_status === 'pending' || ! $invitation->is_published) && ! $isOwner) {
+            abort(404, 'Undangan belum aktif atau belum dipublikasikan.');
         }
 
         $guestName = $request->query('n', '');
@@ -29,7 +29,7 @@ class PublicInvitationController extends Controller
         $boundGuest = null;
 
         // Mode Undangan Privat: 1 Tamu (1 Link Token) = 1 Perangkat
-        if ($invitation->is_private && ! $isOwner) {
+        if ($invitation->is_private && $invitation->hasFeature('private_mode') && ! $isOwner) {
             if ($guestToken === '') {
                 return response()->view('invitation.blocked', [
                     'invitation' => $invitation,
@@ -123,7 +123,10 @@ class PublicInvitationController extends Controller
 
     public function storeRsvp(Request $request, string $slug)
     {
-        $invitation = Invitation::where('slug', $slug)->firstOrFail();
+        $invitation = Invitation::with('package')->where('slug', $slug)->firstOrFail();
+        if (! $invitation->hasFeature('rsvp')) {
+            return response()->json(['ok' => false, 'message' => 'Fitur RSVP tidak aktif pada undangan ini.'], 403);
+        }
         $isOwner = auth()->check() && auth()->id() === $invitation->user_id;
 
         // 1. Honeypot anti-bot check (bot mengisi field tersembunyi 'website')

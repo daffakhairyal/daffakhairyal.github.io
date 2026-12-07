@@ -22,6 +22,153 @@ class Invitation extends Model
             'event_date' => 'datetime',
             'is_published' => 'boolean',
             'is_private' => 'boolean',
+            'paid_at' => 'datetime',
+            'spiritual_enabled' => 'boolean',
+            'spiritual_is_rtl' => 'boolean',
+            'dresscode_enabled' => 'boolean',
+            'dresscode_colors' => 'array',
+            'dresscode_photos' => 'array',
+        ];
+    }
+
+    /**
+     * Preset color palettes for Dresscode 1-click fill in Dashboard.
+     */
+    public static function dresscodePalettes(): array
+    {
+        return [
+            'earth_tone' => [
+                'label' => 'Earth Tone & Warm Pastel',
+                'title' => 'Earth Tone & Warm Pastel',
+                'note' => 'Kami sangat berbahagia apabila Bapak/Ibu/Saudara/i berkenan mengenakan busana bernuansa Earth Tone atau pastel hangat. Mohon berkenan menghindari warna putih polos.',
+                'colors' => [
+                    ['name' => 'Cream Sand', 'hex' => '#E8DCCB'],
+                    ['name' => 'Warm Taupe', 'hex' => '#B99E85'],
+                    ['name' => 'Terracotta', 'hex' => '#A7654B'],
+                    ['name' => 'Olive Sage', 'hex' => '#7C8B74'],
+                    ['name' => 'Espresso', 'hex' => '#4A382E'],
+                ],
+            ],
+            'botanical_sage' => [
+                'label' => 'Botanical Sage & Ivory',
+                'title' => 'Botanical Sage & Champagne',
+                'note' => 'Nuansa hijau sage lembut, champagne, dan krem hangat untuk suasana taman yang segar dan elegan.',
+                'colors' => [
+                    ['name' => 'Soft Sage', 'hex' => '#A5B494'],
+                    ['name' => 'Eucalyptus', 'hex' => '#6D826B'],
+                    ['name' => 'Champagne', 'hex' => '#E6D7C3'],
+                    ['name' => 'Dusty Rose', 'hex' => '#C99B9B'],
+                    ['name' => 'Forest', 'hex' => '#364A3B'],
+                ],
+            ],
+            'royal_javanese' => [
+                'label' => 'Royal Batik & Gold',
+                'title' => 'Batik Klasik, Sogan & Emas',
+                'note' => 'Busana batik formal, kebaya klasik, atau beskap dengan sentuhan warna cokelat sogan, maroon, dan emas.',
+                'colors' => [
+                    ['name' => 'Krem Emas', 'hex' => '#E5C67E'],
+                    ['name' => 'Sogan', 'hex' => '#7B4F2C'],
+                    ['name' => 'Maroon', 'hex' => '#682124'],
+                    ['name' => 'Hitam Elegan', 'hex' => '#261D1A'],
+                ],
+            ],
+            'midnight_gala' => [
+                'label' => 'Midnight Navy & Silver',
+                'title' => 'Evening Gala · Navy & Gold',
+                'note' => 'Busana formal malam bernuansa biru dongker, emerald, champagne gold, atau abu-abu perak.',
+                'colors' => [
+                    ['name' => 'Midnight Navy', 'hex' => '#142143'],
+                    ['name' => 'Champagne Gold', 'hex' => '#DFC186'],
+                    ['name' => 'Dusty Blue', 'hex' => '#62799E'],
+                    ['name' => 'Silver Mist', 'hex' => '#C9D2E0'],
+                    ['name' => 'Charcoal', 'hex' => '#252A36'],
+                ],
+            ],
+            'pastel_blush' => [
+                'label' => 'Romantic Blush & Mauve',
+                'title' => 'Romantic Pastel & Mauve',
+                'note' => 'Pilihan warna lembut bernuansa blush pink, mauve, dusty lilac, dan krem hangat.',
+                'colors' => [
+                    ['name' => 'Soft Blush', 'hex' => '#EBC7C5'],
+                    ['name' => 'Dusty Mauve', 'hex' => '#B8858E'],
+                    ['name' => 'Warm Cream', 'hex' => '#EFE5D6'],
+                    ['name' => 'Lilac Grey', 'hex' => '#9E93A8'],
+                ],
+            ],
+        ];
+    }
+
+    public static function defaultDresscodePhotos(): array
+    {
+        return [
+            ['path' => 'img/dresscode/women.jpg', 'caption' => 'Wanita · Kebaya / Dress Pastel'],
+            ['path' => 'img/dresscode/men.jpg', 'caption' => 'Pria · Batik / Jas Earth Tone'],
+            ['path' => 'img/dresscode/couple.jpg', 'caption' => 'Pasangan · Serasi Formal Hangat'],
+        ];
+    }
+
+    /**
+     * Multi-faith scripture & spiritual quote presets for 1-click fill in Dashboard.
+     */
+    public static function spiritualPresets(): array
+    {
+        return [
+            'islam_arrum' => [
+                'label' => 'Islam · QS. Ar-Rum : 21',
+                'title' => 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                'script' => 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ',
+                'is_rtl' => true,
+                'translation' => 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.',
+                'source' => 'QS. Ar-Rum : 21',
+            ],
+            'islam_adzdzariyat' => [
+                'label' => 'Islam · QS. Adz-Dzariyat : 49',
+                'title' => 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                'script' => 'وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ لَعَلَّكُمْ تَذَكَّرُونَ',
+                'is_rtl' => true,
+                'translation' => 'Dan segala sesuatu Kami ciptakan berpasang-pasangan supaya kamu mengingat kebesaran Allah.',
+                'source' => 'QS. Adz-Dzariyat : 49',
+            ],
+            'kristen_korintus' => [
+                'label' => 'Kristen · 1 Korintus 13 : 4–7',
+                'title' => 'Firman Tuhan',
+                'script' => '',
+                'is_rtl' => false,
+                'translation' => 'Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong. Ia menutupi segala sesuatu, percaya segala sesuatu, mengharapkan segala sesuatu, sabar menanggung segala sesuatu.',
+                'source' => '1 Korintus 13 : 4–7',
+            ],
+            'katolik_matius' => [
+                'label' => 'Katolik · Matius 19 : 6',
+                'title' => 'Sabda Kasih',
+                'script' => '',
+                'is_rtl' => false,
+                'translation' => 'Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.',
+                'source' => 'Matius 19 : 6',
+            ],
+            'hindu_rgveda' => [
+                'label' => 'Hindu · Rgveda X.85.42',
+                'title' => 'Om Swastyastu',
+                'script' => 'Ihaiva stam ma vi yaustam, visvam ayur vyasnutam. Kridantau putrair naptrbhih, modamanau sve grhe.',
+                'is_rtl' => false,
+                'translation' => 'Wahai pasangan suami-istri, semoga kalian tetap bersatu dan tidak pernah terpisahkan. Semoga kalian mencapai hidup penuh kebahagiaan, tinggal di rumah yang penuh kegembiraan bersama seluruh keturunanmu.',
+                'source' => 'Rgveda X.85.42',
+            ],
+            'buddha_dhammapada' => [
+                'label' => 'Buddha · Sabda Kebajikan',
+                'title' => 'Namo Buddhaya',
+                'script' => 'Sabbe Satta Bhavantu Sukhitatta',
+                'is_rtl' => false,
+                'translation' => 'Semoga semua makhluk berbahagia. Bila pasangan hidup saling menghormati, penuh cinta kasih, setia, dan saling mendukung dalam kebajikan, maka kebahagiaan dan keharmonisan akan selalu menyertai rumah tangga mereka.',
+                'source' => 'Dhammapada & Sigalovada Sutta',
+            ],
+            'universal' => [
+                'label' => 'Universal · Doa Pernikahan',
+                'title' => 'Doa & Harapan',
+                'script' => '',
+                'is_rtl' => false,
+                'translation' => 'Cinta sejati bukan hanya tentang saling memandang, melainkan melangkah bersama menuju satu tujuan dengan penuh kesabaran, rasa syukur, dan saling menjaga hingga akhir waktu.',
+                'source' => 'Doa Kedua Mempelai',
+            ],
         ];
     }
 
@@ -180,6 +327,68 @@ class Invitation extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(Package::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->latest();
+    }
+
+    public function isPendingPayment(): bool
+    {
+        return $this->payment_status === 'pending';
+    }
+
+    /**
+     * Check whether a feature is unlocked for this invitation's package.
+     * Promo free starter invitations (no package attached) & demos have all features enabled.
+     */
+    public function hasFeature(string $key): bool
+    {
+        if (! $this->package_id) {
+            return true;
+        }
+
+        $pkg = $this->relationLoaded('package') ? $this->package : $this->package()->first();
+
+        return $pkg ? $pkg->hasFeature($key) : true;
+    }
+
+    public function guestLimit(): ?int
+    {
+        if (! $this->package_id) {
+            return null;
+        }
+
+        $pkg = $this->relationLoaded('package') ? $this->package : $this->package()->first();
+
+        return $pkg?->max_guests ?: null;
+    }
+
+    public function galleryLimit(): ?int
+    {
+        if (! $this->package_id) {
+            return null;
+        }
+
+        $pkg = $this->relationLoaded('package') ? $this->package : $this->package()->first();
+
+        return $pkg?->max_galleries ?: null;
+    }
+
+    public function allowedThemes(): array
+    {
+        $all = self::availableThemes();
+        if ($this->hasFeature('all_themes')) {
+            return $all;
+        }
+
+        return array_intersect_key($all, array_flip(['japandi', 'botanical']));
+    }
+
     public function stories(): HasMany
     {
         return $this->hasMany(InvitationStory::class)->orderBy('sort_order')->orderBy('id');
@@ -285,6 +494,12 @@ class Invitation extends Model
             'hero_photo' => $heroByTheme[$theme] ?? 'img/japandi-hero.jpg',
             'music_path' => 'audio/safe and sound.mp3',
             'opening_quote' => 'Oleh karena itu, dengan segala hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.',
+            'spiritual_enabled' => true,
+            'spiritual_title' => self::spiritualPresets()['islam_arrum']['title'],
+            'spiritual_script' => self::spiritualPresets()['islam_arrum']['script'],
+            'spiritual_is_rtl' => true,
+            'spiritual_translation' => self::spiritualPresets()['islam_arrum']['translation'],
+            'spiritual_source' => self::spiritualPresets()['islam_arrum']['source'],
             'event_date' => $eventDate,
             'event_city' => $overrides['event_city'] ?? 'Jakarta, Indonesia',
             'groom_nickname' => $groomNick,
@@ -309,12 +524,20 @@ class Invitation extends Model
             'maps_url' => 'https://maps.app.goo.gl/DQMUKZZAC42QeweW7',
             'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15853.456677345708!2d106.8067991!3d-6.6015853!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5c5287d2ae7%3A0x9edb391e7c74be19!2sBotani%20Square%20Mall%20Bogor!5e0!3m2!1sen!2sid!4v1701796115168!5m2!1sen!2sid',
             'info_bg_photo' => $infoByTheme[$theme] ?? 'img/rings-bouquet.jpg',
+            'dresscode_enabled' => true,
+            'dresscode_title' => self::dresscodePalettes()['earth_tone']['title'],
+            'dresscode_note' => self::dresscodePalettes()['earth_tone']['note'],
+            'dresscode_colors' => self::dresscodePalettes()['earth_tone']['colors'],
+            'dresscode_photos' => self::defaultDresscodePhotos(),
             'video_title' => 'Our Moments in Motion',
             'video_youtube_id' => 'ysz5S6PUM-U',
             'video_poster_photo' => 'img/hands-sunset.jpg',
             'video_caption' => 'Potongan singkat cerita hangat kami yang terekam dalam bingkai pre-wedding film.',
             'wa_message_template' => self::defaultWaTemplate(),
-            'is_published' => true,
+            'package_id' => $overrides['package_id'] ?? null,
+            'is_published' => array_key_exists('is_published', $overrides) ? (bool) $overrides['is_published'] : true,
+            'payment_status' => $overrides['payment_status'] ?? 'free',
+            'paid_at' => $overrides['paid_at'] ?? null,
             'is_private' => (bool) ($overrides['is_private'] ?? false),
         ]);
 
@@ -399,6 +622,12 @@ class Invitation extends Model
             'hero_photo' => $heroByTheme[$theme],
             'music_path' => 'audio/safe and sound.mp3',
             'opening_quote' => 'Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.',
+            'spiritual_enabled' => true,
+            'spiritual_title' => self::spiritualPresets()['islam_arrum']['title'],
+            'spiritual_script' => self::spiritualPresets()['islam_arrum']['script'],
+            'spiritual_is_rtl' => true,
+            'spiritual_translation' => self::spiritualPresets()['islam_arrum']['translation'],
+            'spiritual_source' => self::spiritualPresets()['islam_arrum']['source'],
             'event_date' => now()->addDays(42)->setTime(8, 0),
             'event_city' => 'Jakarta, Indonesia',
             'groom_nickname' => 'Daffa',
@@ -423,6 +652,11 @@ class Invitation extends Model
             'maps_url' => 'https://maps.app.goo.gl/DQMUKZZAC42QeweW7',
             'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15853.456677345708!2d106.8067991!3d-6.6015853!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5c5287d2ae7%3A0x9edb391e7c74be19!2sBotani%20Square%20Mall%20Bogor!5e0!3m2!1sen!2sid!4v1701796115168!5m2!1sen!2sid',
             'info_bg_photo' => $infoByTheme[$theme],
+            'dresscode_enabled' => true,
+            'dresscode_title' => self::dresscodePalettes()['earth_tone']['title'],
+            'dresscode_note' => self::dresscodePalettes()['earth_tone']['note'],
+            'dresscode_colors' => self::dresscodePalettes()['earth_tone']['colors'],
+            'dresscode_photos' => self::defaultDresscodePhotos(),
             'video_title' => 'Our Moments in Motion',
             'video_youtube_id' => 'ysz5S6PUM-U',
             'video_poster_photo' => 'img/hands-sunset.jpg',

@@ -131,6 +131,23 @@
             <span><i class="bi bi-collection me-2"></i>Daftar Undangan</span>
             <span class="badge rounded-pill {{ request()->routeIs('dashboard.invitations*') ? 'bg-white text-dark' : 'text-bg-light border' }}">{{ $allUserInvitations->count() }}</span>
           </a>
+          <a href="{{ route('dashboard.billing') }}" class="dash-nav-link {{ request()->routeIs('dashboard.billing*') ? 'is-active' : '' }}">
+            <span><i class="bi bi-credit-card me-2"></i>Tagihan &amp; DOKU</span>
+            @php $pendingCnt = $allUserInvitations->where('payment_status', 'pending')->count(); @endphp
+            @if ($pendingCnt > 0)
+              <span class="badge rounded-pill text-bg-warning">{{ $pendingCnt }}</span>
+            @endif
+          </a>
+          <a href="{{ route('dashboard.affiliate') }}" class="dash-nav-link {{ request()->routeIs('dashboard.affiliate*') ? 'is-active' : '' }}">
+            <span><i class="bi bi-gift me-2"></i>Affiliate (Komisi)</span>
+          </a>
+
+          @if (auth()->user()->is_superadmin)
+            <a href="{{ route('admin.dashboard') }}" class="dash-nav-link mt-1" style="background:#1b1715; color:#f2dec5;">
+              <span><i class="bi bi-shield-check me-2"></i>Panel Superadmin</span>
+              <i class="bi bi-arrow-right-short"></i>
+            </a>
+          @endif
 
           @if ($userInvitation)
             <div class="px-2 pt-3 pb-1 text-muted text-uppercase fw-semibold" style="font-size:0.65rem; letter-spacing:0.12em;">
@@ -195,6 +212,11 @@
           </div>
 
           <div class="d-flex align-items-center gap-2">
+            @if ($userInvitation && $userInvitation->isPendingPayment())
+              <a href="{{ route('dashboard.billing.checkout', $userInvitation) }}" class="btn btn-warning btn-sm px-3 fw-semibold">
+                <i class="bi bi-credit-card me-1"></i> Bayar DOKU
+              </a>
+            @endif
             @if ($userInvitation)
               <a href="{{ route('invitation.show', $userInvitation->slug) }}" target="_blank" class="btn btn-clay btn-sm px-3">
                 <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Undangan
@@ -239,6 +261,17 @@
         <a href="{{ route('dashboard.invitations') }}" class="dash-nav-link {{ request()->routeIs('dashboard.invitations*') ? 'is-active' : '' }}">
           <span><i class="bi bi-collection me-2"></i>Daftar Undangan ({{ $allUserInvitations->count() }})</span>
         </a>
+        <a href="{{ route('dashboard.billing') }}" class="dash-nav-link {{ request()->routeIs('dashboard.billing*') ? 'is-active' : '' }}">
+          <span><i class="bi bi-credit-card me-2"></i>Tagihan &amp; DOKU</span>
+        </a>
+        <a href="{{ route('dashboard.affiliate') }}" class="dash-nav-link {{ request()->routeIs('dashboard.affiliate*') ? 'is-active' : '' }}">
+          <span><i class="bi bi-gift me-2"></i>Affiliate &amp; Referral</span>
+        </a>
+        @if (auth()->user()->is_superadmin)
+          <a href="{{ route('admin.dashboard') }}" class="dash-nav-link" style="background:#1b1715; color:#f2dec5;">
+            <span><i class="bi bi-shield-check me-2"></i>Panel Superadmin</span>
+          </a>
+        @endif
         @if ($userInvitation)
           <div class="px-2 pt-2 pb-1 text-muted small">Aktif: <strong>{{ $userInvitation->groom_nickname }} &amp; {{ $userInvitation->bride_nickname }}</strong></div>
           <a href="{{ route('dashboard.index') }}" class="dash-nav-link {{ request()->routeIs('dashboard.index') ? 'is-active' : '' }}"><span><i class="bi bi-grid me-2"></i>Ringkasan</span></a>

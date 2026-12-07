@@ -304,61 +304,48 @@
       </div>
     </section>
 
-    <!-- Paket Komersial (Tanpa Payment Gateway) -->
+    <!-- Paket & Harga Dinamis (Dikelola Superadmin + Pembayaran DOKU) -->
     <section id="harga" class="section-pad">
       <div class="container">
         <div class="text-center mb-5">
-          <span class="eyebrow">Paket &amp; Penawaran</span>
-          <h2 class="display-6 fst-italic mt-1">Pilih Paket Sesuai Kebutuhan Acaramu</h2>
-          <p class="small mx-auto" style="color:var(--muted); max-width:520px">Semua fitur dapat langsung dicoba melalui dashboard. Aktivasi paket atau custom domain dapat dilakukan langsung bersama tim kami.</p>
+          <span class="eyebrow">Paket &amp; Penawaran per Pasangan</span>
+          @if (! empty($bonusEnabled) && ($freeQuota ?? 0) > 0)
+            <h2 class="display-6 fst-italic mt-1">Promo Gratis {{ $freeQuota }} Pasangan Setelah Transaksi Pertama</h2>
+            <p class="small mx-auto" style="color:var(--muted); max-width:600px">
+              Pilih paket di bawah &amp; bayar praktis per pasangan lewat <strong>DOKU Checkout</strong> (QRIS &amp; Virtual Account). Setelah transaksi pertama Anda lunas, otomatis dapat <strong>bonus gratis {{ $freeQuota }} undangan pasangan berikutnya</strong>! Daftar pakai kode referral dapat <strong>diskon {{ $referralDiscountPercent ?? 10 }}%</strong>, dan pemberi referral dapat <strong>komisi {{ $affiliateCommissionPercent ?? 10 }}%</strong>.
+            </p>
+          @else
+            <h2 class="display-6 fst-italic mt-1">Pilih Paket Sesuai Kebutuhan Acaramu</h2>
+            <p class="small mx-auto" style="color:var(--muted); max-width:600px">
+              Bayar praktis per pasangan lewat <strong>DOKU Checkout</strong> (QRIS &amp; Virtual Account). Daftar pakai kode referral dapat <strong>diskon {{ $referralDiscountPercent ?? 10 }}%</strong>, dan pemberi referral dapat <strong>komisi {{ $affiliateCommissionPercent ?? 10 }}%</strong>.
+            </p>
+          @endif
         </div>
 
         <div class="row g-4 justify-content-center">
-          <div class="col-md-4">
-            <div class="price-card p-4 h-100 d-flex flex-column">
-              <span class="eyebrow">Starter</span>
-              <h3 class="display-6 fw-semibold my-2">Gratis</h3>
-              <p class="small" style="color:var(--muted)">Cocok untuk mencoba membuat &amp; meninjau undangan digitalmu.</p>
-              <ul class="list-unstyled small d-flex flex-column gap-2 my-3 flex-grow-1">
-                <li><i class="bi bi-check2 text-success me-2"></i>Akses Dashboard Editor Lengkap</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>5 Pilihan Tema Premium</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Daftar Tamu &amp; Kirim WA Personal</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Buku Tamu &amp; Rekap RSVP</li>
-              </ul>
-              <a href="{{ route('register') }}" class="btn btn-outline-clay w-100">Coba Sekarang</a>
+          @foreach ($packages as $pkg)
+            <div class="col-md-4">
+              <div class="price-card {{ $pkg->is_featured ? 'price-featured' : '' }} p-4 h-100 d-flex flex-column position-relative">
+                @if ($pkg->badge)
+                  <span class="badge rounded-pill position-absolute top-0 end-0 m-3" style="background:var(--clay); color:#fff">{{ $pkg->badge }}</span>
+                @endif
+                <span class="eyebrow">{{ $pkg->name }}</span>
+                <h3 class="display-6 fw-semibold my-2">{{ $pkg->formattedPrice() }}</h3>
+                <div class="small text-muted mb-2">per pasangan · bayar 1x aktif selamanya</div>
+                <p class="small" style="color:var(--muted)">{{ $pkg->description }}</p>
+                <ul class="list-unstyled small d-flex flex-column gap-2 my-3 flex-grow-1">
+                  @foreach ($pkg->displayFeatures() as $feat)
+                    <li class="{{ $feat['enabled'] ? '' : 'text-muted text-decoration-line-through opacity-50' }}">
+                      <i class="bi {{ $feat['enabled'] ? 'bi-check2 text-success' : 'bi-x text-muted' }} me-2"></i>{{ $feat['label'] }}
+                    </li>
+                  @endforeach
+                </ul>
+                <a href="{{ route('register') }}" class="btn {{ $pkg->is_featured ? 'btn-clay' : 'btn-outline-clay' }} w-100">
+                  Pilih Paket {{ $pkg->name }}
+                </a>
+              </div>
             </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="price-card price-featured p-4 h-100 d-flex flex-column position-relative">
-              <span class="badge rounded-pill position-absolute top-0 end-0 m-3" style="background:var(--clay); color:#fff">Paling Diminati</span>
-              <span class="eyebrow">Signature</span>
-              <h3 class="display-6 fw-semibold my-2">Rp 149rb</h3>
-              <p class="small" style="color:var(--muted)">Paket lengkap untuk hari pernikahan tanpa batas tamu.</p>
-              <ul class="list-unstyled small d-flex flex-column gap-2 my-3 flex-grow-1">
-                <li><i class="bi bi-check2 text-success me-2"></i>Semua Fitur Starter</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Unlimited Tamu &amp; Import Massal</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Video Pre-Wedding &amp; Galeri HD</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Custom Musik MP3 &amp; Amplop Digital</li>
-              </ul>
-              <a href="{{ route('register') }}" class="btn btn-clay w-100">Mulai Paket Signature</a>
-            </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="price-card p-4 h-100 d-flex flex-column">
-              <span class="eyebrow">Exclusive</span>
-              <h3 class="display-6 fw-semibold my-2">Rp 299rb</h3>
-              <p class="small" style="color:var(--muted)">Terima beres dibantu setup penuh &amp; custom domain sendiri.</p>
-              <ul class="list-unstyled small d-flex flex-column gap-2 my-3 flex-grow-1">
-                <li><i class="bi bi-check2 text-success me-2"></i>Semua Fitur Signature</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Bantuan Input Data &amp; Foto Penuh</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Prioritas Custom Warna / Font</li>
-                <li><i class="bi bi-check2 text-success me-2"></i>Dukungan Teknis Hingga Hari H</li>
-              </ul>
-              <a href="{{ route('register') }}" class="btn btn-outline-clay w-100">Daftar &amp; Konsultasi</a>
-            </div>
-          </div>
+          @endforeach
         </div>
       </div>
     </section>

@@ -22,7 +22,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="{{ asset('css/theme-netflix.css') }}?v={{ filemtime(public_path('css/theme-netflix.css')) }}" />
   </head>
@@ -122,15 +122,17 @@
           <nav class="nf-nav-links" aria-label="Navigasi Undangan">
             <a class="nf-nav-link" href="#billboard">Beranda</a>
             <a class="nf-nav-link" href="#cast">Pemeran</a>
-            @if ($stories->count())
+            @if ($stories->count() && $invitation->hasFeature('story'))
               <a class="nf-nav-link" href="#episodes">Episode</a>
             @endif
             <a class="nf-nav-link" href="#schedule">Jadwal</a>
-            @if ($galleries->count())
+            @if ($galleries->count() && $invitation->hasFeature('gallery'))
               <a class="nf-nav-link" href="#gallery">Top {{ $galleries->count() }}</a>
             @endif
-            <a class="nf-nav-link" href="#rsvp">RSVP</a>
-            @if ($invitation->gifts->count())
+            @if ($invitation->hasFeature('rsvp'))
+              <a class="nf-nav-link" href="#rsvp">RSVP</a>
+            @endif
+            @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
               <a class="nf-nav-link" href="#gifts">Hadiah</a>
             @endif
           </nav>
@@ -196,6 +198,32 @@
       </div>
     </section>
 
+    <!-- 1B. AYAT SUCI & ROHANI -->
+    @if ($invitation->spiritual_enabled && ($invitation->spiritual_script || $invitation->spiritual_translation))
+      <section id="spiritual" class="nf-section pb-2">
+        <div class="container">
+          <div class="nf-panel text-center p-4 p-md-5" style="border-left: 4px solid var(--nf-red);" data-reveal>
+            @if ($invitation->spiritual_title)
+              <div class="mb-2 fw-bold" style="color:var(--nf-red); font-family:'Amiri', serif; font-size:1.35rem;">{{ $invitation->spiritual_title }}</div>
+            @endif
+            @if ($invitation->spiritual_script)
+              <p class="my-3" dir="{{ $invitation->spiritual_is_rtl ? 'rtl' : 'ltr' }}" style="font-family:'Amiri', serif; font-size:clamp(1.35rem, 3.4vw, 1.95rem); line-height:2.2; color:#fff;">
+                {{ $invitation->spiritual_script }}
+              </p>
+            @endif
+            @if ($invitation->spiritual_translation)
+              <p class="small fst-italic mx-auto mb-2" style="color:var(--nf-muted); max-width:740px; line-height:1.8;">
+                “{{ $invitation->spiritual_translation }}”
+              </p>
+            @endif
+            @if ($invitation->spiritual_source)
+              <div class="small fw-semibold text-uppercase" style="color:#e5e5e5; letter-spacing:0.16em;">— {{ $invitation->spiritual_source }} —</div>
+            @endif
+          </div>
+        </div>
+      </section>
+    @endif
+
     <!-- 2. PEMERAN UTAMA (MEMPELAI) -->
     <section id="cast" class="nf-section">
       <div class="container">
@@ -240,7 +268,7 @@
     </section>
 
     <!-- 3. EPISODE KISAH CINTA (OUR STORY) -->
-    @if ($stories->count())
+    @if ($stories->count() && $invitation->hasFeature('story'))
       <section id="episodes" class="nf-section">
         <div class="container">
           <div class="nf-section-head" data-reveal>
@@ -279,7 +307,7 @@
     @endif
 
     <!-- 4. TRAILER PRE-WEDDING (VIDEO) -->
-    @if ($invitation->video_youtube_id)
+    @if ($invitation->video_youtube_id && $invitation->hasFeature('video'))
       <section id="trailer" class="nf-section">
         <div class="container">
           <div class="nf-section-head" data-reveal>
@@ -353,7 +381,44 @@
           </div>
         </div>
 
-        @if ($invitation->maps_embed_url || $invitation->maps_url)
+        @if ($invitation->dresscode_enabled && (! empty($invitation->dresscode_colors) || ! empty($invitation->dresscode_photos)))
+          <div class="nf-panel mt-4 text-center" data-reveal>
+            <span class="nf-section-kicker">Wardrobe Guide</span>
+            <h3 class="h4 fw-bold mb-2">{{ $invitation->dresscode_title ?: 'Dress Code Acara' }}</h3>
+            @if ($invitation->dresscode_note)
+              <p class="small mx-auto mb-3" style="color:var(--nf-muted); max-width:600px;">{{ $invitation->dresscode_note }}</p>
+            @endif
+
+            @if (! empty($invitation->dresscode_colors))
+              <div class="d-flex flex-wrap justify-content-center gap-3 my-3">
+                @foreach ($invitation->dresscode_colors as $c)
+                  <div class="d-flex flex-column align-items-center gap-1" style="min-width:64px;">
+                    <span class="rounded-circle d-inline-block" style="width:44px; height:44px; background:{{ $c['hex'] ?? '#E8DCCB' }}; border:2px solid rgba(255,255,255,0.45); box-shadow:0 8px 20px rgba(0,0,0,0.45);"></span>
+                    <span style="font-size:0.72rem; color:var(--nf-muted);">{{ $c['name'] ?? ($c['hex'] ?? '') }}</span>
+                  </div>
+                @endforeach
+              </div>
+            @endif
+
+            @if (! empty($invitation->dresscode_photos))
+              <div class="row row-cols-2 row-cols-md-3 g-3 justify-content-center mt-2">
+                @foreach ($invitation->dresscode_photos as $dcPhoto)
+                  @php $dcUrl = Invitation::resolveAsset($dcPhoto['path'] ?? ''); @endphp
+                  <div class="col">
+                    <a href="{{ $dcUrl }}" data-toggle="lightbox" data-caption="{{ $dcPhoto['caption'] ?? 'Contoh Dresscode' }}" data-gallery="nf-dresscode" class="d-block position-relative rounded-3 overflow-hidden text-decoration-none" style="aspect-ratio:3/4; border:1px solid var(--nf-border);">
+                      <img src="{{ $dcUrl }}" alt="{{ $dcPhoto['caption'] ?? 'Dresscode' }}" class="w-100 h-100 object-fit-cover" loading="lazy" />
+                      @if (! empty($dcPhoto['caption']))
+                        <span class="position-absolute start-0 end-0 bottom-0 px-2 pb-2 pt-4 text-white small fw-medium" style="background:linear-gradient(180deg, transparent, rgba(0,0,0,0.85)); font-size:0.72rem;">{{ $dcPhoto['caption'] }}</span>
+                      @endif
+                    </a>
+                  </div>
+                @endforeach
+              </div>
+            @endif
+          </div>
+        @endif
+
+        @if ($invitation->hasFeature('maps') && ($invitation->maps_embed_url || $invitation->maps_url))
           <div class="nf-map-card mt-4" data-reveal>
             @if ($invitation->maps_embed_url)
               <iframe src="{{ $invitation->maps_embed_url }}" width="100%" height="260" style="border:0; filter:invert(90%) hue-rotate(180deg) contrast(0.95);" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi Acara"></iframe>
@@ -374,7 +439,7 @@
     </section>
 
     <!-- 6. TOP 10 MOMEN PRE-WEDDING (GALLERY) -->
-    @if ($galleries->count())
+    @if ($galleries->count() && $invitation->hasFeature('gallery'))
       <section id="gallery" class="nf-section">
         <div class="container">
           <div class="nf-section-head" data-reveal>
@@ -399,6 +464,7 @@
       </section>
     @endif
 
+    @if ($invitation->hasFeature('rsvp'))
     <!-- 7. RSVP & ULASAN PENONTON (GUESTBOOK) -->
     <section id="rsvp" class="nf-section">
       <div class="container">
@@ -504,9 +570,10 @@
         </div>
       </div>
     </section>
+    @endif
 
     <!-- 8. KIRIM HADIAH (DIGITAL GIFTS) -->
-    @if ($invitation->gifts->count())
+    @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
       <section id="gifts" class="nf-section">
         <div class="container">
           <div class="nf-section-head" data-reveal>

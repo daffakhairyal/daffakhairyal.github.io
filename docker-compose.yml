@@ -1,27 +1,19 @@
 services:
   app:
     build:
-      context: .
+      context: ./wedding-saas
       dockerfile: Dockerfile
     container_name: undanganku-app
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
-      - ./:/var/www/html
+      - ./wedding-saas:/var/www/html
+    env_file:
+      - ./wedding-saas/.env
     environment:
-      APP_NAME: "UndanganKu"
-      APP_ENV: ${APP_ENV:-local}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_URL: ${APP_URL:-http://localhost:8080}
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-undanganku}
-      DB_USERNAME: ${DB_USERNAME:-undanganku}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      SESSION_DRIVER: file
-      CACHE_STORE: file
-      QUEUE_CONNECTION: sync
       AUTO_SEED: ${AUTO_SEED:-true}
     depends_on:
       db:
@@ -36,8 +28,8 @@ services:
     ports:
       - "${APP_PORT:-8080}:80"
     volumes:
-      - ./:/var/www/html
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./wedding-saas:/var/www/html
+      - ./wedding-saas/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - app
     networks:
@@ -68,6 +60,8 @@ services:
     image: phpmyadmin:latest
     container_name: undanganku-pma
     restart: unless-stopped
+    profiles:
+      - tools
     ports:
       - "${PMA_PORT:-8081}:80"
     environment:

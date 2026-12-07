@@ -23,9 +23,19 @@
               Undangan<span style="color:#9a5a42">Ku</span>
             </a>
             <p class="small text-muted mt-1">1 akun untuk EO, WO, MUA, maupun pribadi — bebas buat banyak undangan pasangan klien</p>
+            @if (! empty($bonusEnabled) && ($freeQuota ?? 0) > 0)
+              <div class="d-inline-block mt-1 px-3 py-1 rounded-pill small fw-semibold" style="background:#eadcd2; color:#7d4530;">
+                Promo Akun Baru: Gratis {{ $freeQuota }} Pasangan Setelah Transaksi Pertama!
+              </div>
+            @endif
           </div>
 
           <div class="auth-card">
+            @if (! empty($referrer))
+              <div class="alert alert-success py-2 small rounded-3">
+                Diundang oleh <strong>{{ $referrer->name }}</strong> — Anda mendapat <strong>diskon {{ $referralDiscountPercent ?? 10 }}%</strong> untuk transaksi berbayar pertama!
+              </div>
+            @endif
             @if ($errors->any())
               <div class="alert alert-danger py-2 small">
                 <ul class="mb-0 ps-3">
@@ -49,7 +59,7 @@
                 <label class="form-label small fw-medium">Email</label>
                 <input type="email" name="email" value="{{ old('email') }}" class="form-control rounded-3" placeholder="nama@email.com" required />
               </div>
-              <div class="row g-2 mb-4">
+              <div class="row g-2 mb-3">
                 <div class="col-6">
                   <label class="form-label small fw-medium">Password</label>
                   <input type="password" name="password" class="form-control rounded-3" placeholder="Min. 6 karakter" required />
@@ -58,6 +68,10 @@
                   <label class="form-label small fw-medium">Konfirmasi Password</label>
                   <input type="password" name="password_confirmation" class="form-control rounded-3" placeholder="Ulangi password" required />
                 </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label small fw-medium">Kode Referral (Opsional)</label>
+                <input type="text" name="referral_code" value="{{ old('referral_code', $refCode ?? '') }}" class="form-control rounded-3 text-uppercase" placeholder="Masukkan kode referral untuk dapat diskon {{ $referralDiscountPercent ?? 10 }}%" />
               </div>
               <button type="submit" class="btn btn-clay w-100">Daftar Akun Sekarang</button>
             </form>

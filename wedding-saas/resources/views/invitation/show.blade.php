@@ -51,7 +51,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('countdown/simplyCountdown.theme.default.css') }}" />
     <script src="{{ asset('countdown/simplyCountdown.min.js') }}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" />
@@ -207,17 +207,19 @@
             <div class="navbar-nav ms-auto gap-md-2">
               <a class="nav-link" href="#home">Home</a>
               <a class="nav-link" href="#info">Info</a>
-              @if ($storiesPayload->count())
+              @if ($storiesPayload->count() && $invitation->hasFeature('story'))
                 <a class="nav-link" href="#story">Story</a>
               @endif
-              @if ($invitation->video_youtube_id)
+              @if ($invitation->video_youtube_id && $invitation->hasFeature('video'))
                 <a class="nav-link" href="#video">Video</a>
               @endif
-              @if ($invitation->galleries->count())
+              @if ($invitation->galleries->count() && $invitation->hasFeature('gallery'))
                 <a class="nav-link" href="#gallery">Gallery</a>
               @endif
-              <a class="nav-link" href="#rsvp">RSVP</a>
-              @if ($invitation->gifts->count())
+              @if ($invitation->hasFeature('rsvp'))
+                <a class="nav-link" href="#rsvp">RSVP</a>
+              @endif
+              @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
                 <a class="nav-link" href="#gifts">Gift</a>
               @endif
             </div>
@@ -225,6 +227,35 @@
         </div>
       </div>
     </nav>
+
+    <!-- ================= 1C. SECTION ROHANI & AYAT SUCI ================= -->
+    @if ($invitation->spiritual_enabled && ($invitation->spiritual_script || $invitation->spiritual_translation))
+      <section id="spiritual" class="spiritual-section">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-9 col-md-11" data-reveal="fade-up">
+              <div class="spiritual-card text-center">
+                @if ($invitation->spiritual_title)
+                  <div class="spiritual-title">{{ $invitation->spiritual_title }}</div>
+                @endif
+                @if ($invitation->spiritual_script)
+                  <p class="spiritual-script {{ $invitation->spiritual_is_rtl ? 'is-rtl' : '' }}" dir="{{ $invitation->spiritual_is_rtl ? 'rtl' : 'ltr' }}">
+                    {{ $invitation->spiritual_script }}
+                  </p>
+                @endif
+                <div class="japandi-divider mx-auto my-3"></div>
+                @if ($invitation->spiritual_translation)
+                  <p class="spiritual-translation">“{{ $invitation->spiritual_translation }}”</p>
+                @endif
+                @if ($invitation->spiritual_source)
+                  <div class="spiritual-source">— {{ $invitation->spiritual_source }} —</div>
+                @endif
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    @endif
 
     <!-- ================= 2. HOME & MEMPELAI ================= -->
     <section id="home" class="home">
@@ -318,7 +349,48 @@
           </div>
         </div>
 
-        @if ($invitation->maps_embed_url || $invitation->maps_url)
+        @if ($invitation->dresscode_enabled && (! empty($invitation->dresscode_colors) || ! empty($invitation->dresscode_photos)))
+          <div class="row justify-content-center mt-5">
+            <div class="col-lg-10 col-11" data-reveal="fade-up" data-delay="120">
+              <div class="dresscode-card text-center">
+                <span class="event-badge mb-2">Dress Code</span>
+                <h3 class="dresscode-title">{{ $invitation->dresscode_title ?: 'Dress Code Acara' }}</h3>
+                @if ($invitation->dresscode_note)
+                  <p class="dresscode-note mx-auto">{{ $invitation->dresscode_note }}</p>
+                @endif
+
+                @if (! empty($invitation->dresscode_colors))
+                  <div class="dresscode-swatches justify-content-center my-4">
+                    @foreach ($invitation->dresscode_colors as $c)
+                      <div class="dresscode-swatch-item">
+                        <span class="dresscode-swatch-circle" style="background-color: {{ $c['hex'] ?? '#E8DCCB' }};"></span>
+                        <span class="dresscode-swatch-name">{{ $c['name'] ?? ($c['hex'] ?? '') }}</span>
+                      </div>
+                    @endforeach
+                  </div>
+                @endif
+
+                @if (! empty($invitation->dresscode_photos))
+                  <div class="row row-cols-2 row-cols-md-3 g-3 justify-content-center mt-2">
+                    @foreach ($invitation->dresscode_photos as $dcPhoto)
+                      @php $dcUrl = Invitation::resolveAsset($dcPhoto['path'] ?? ''); @endphp
+                      <div class="col">
+                        <a href="{{ $dcUrl }}" data-toggle="lightbox" data-caption="{{ $dcPhoto['caption'] ?? 'Contoh Dresscode' }}" data-gallery="dresscode-gallery" class="dresscode-photo-tile">
+                          <img src="{{ $dcUrl }}" alt="{{ $dcPhoto['caption'] ?? 'Dresscode' }}" loading="lazy" />
+                          @if (! empty($dcPhoto['caption']))
+                            <span class="dresscode-photo-cap">{{ $dcPhoto['caption'] }}</span>
+                          @endif
+                        </a>
+                      </div>
+                    @endforeach
+                  </div>
+                @endif
+              </div>
+            </div>
+          </div>
+        @endif
+
+        @if ($invitation->hasFeature('maps') && ($invitation->maps_embed_url || $invitation->maps_url))
           <div class="row justify-content-center mt-5">
             <div class="col-lg-10 col-11" data-reveal="fade-up" data-delay="150">
               <div class="map-frame-card">
@@ -341,7 +413,7 @@
     </section>
 
     <!-- ================= 4. OUR STORY (INTERACTIVE DYNAMIC BLUR BACKDROP) ================= -->
-    @if ($storiesPayload->count())
+    @if ($storiesPayload->count() && $invitation->hasFeature('story'))
       <section id="story" class="story-interactive">
         <div class="story-bg-layer is-active" id="storyBgA" aria-hidden="true"></div>
         <div class="story-bg-layer" id="storyBgB" aria-hidden="true"></div>
@@ -405,7 +477,7 @@
     @endif
 
     <!-- ================= 5. VIDEO PRE-WEDDING ================= -->
-    @if ($invitation->video_youtube_id)
+    @if ($invitation->video_youtube_id && $invitation->hasFeature('video'))
       <section id="video" class="video-section">
         <div class="container">
           <div class="row justify-content-center">
@@ -444,7 +516,7 @@
     @endif
 
     <!-- ================= 6. GALLERY PREWED ================= -->
-    @if ($invitation->galleries->count())
+    @if ($invitation->galleries->count() && $invitation->hasFeature('gallery'))
       <section id="gallery" class="gallery">
         <div class="container">
           <div class="row justify-content-center">
@@ -473,6 +545,7 @@
       </section>
     @endif
 
+    @if ($invitation->hasFeature('rsvp'))
     <!-- ================= 7. RSVP & UCAPAN DOA ================= -->
     <section id="rsvp" class="rsvp">
       <img src="{{ $rsvpBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.16" style="filter: brightness(0.75);" aria-hidden="true" />
@@ -590,9 +663,10 @@
         </div>
       </div>
     </section>
+    @endif
 
     <!-- ================= 8. KIRIM HADIAH ================= -->
-    @if ($invitation->gifts->count())
+    @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
       <section id="gifts" class="gifts">
         <div class="container">
           <div class="row justify-content-center">

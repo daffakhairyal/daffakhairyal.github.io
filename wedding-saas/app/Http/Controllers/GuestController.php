@@ -66,6 +66,10 @@ class GuestController extends Controller
     public function store(Request $request)
     {
         $invitation = $this->getInvitation();
+        $limit = $invitation->guestLimit();
+        if ($limit !== null && $invitation->guests()->count() >= $limit) {
+            return back()->withErrors(['name' => "Batas maksimal {$limit} tamu pada paket ini sudah tercapai."]);
+        }
 
         $validated = $request->validate([
             'salutation' => ['required', 'string', 'max:40'],
@@ -207,6 +211,9 @@ class GuestController extends Controller
     public function togglePrivacy()
     {
         $invitation = $this->getInvitation();
+        if (! $invitation->hasFeature('private_mode')) {
+            return back()->withErrors(['privacy' => 'Fitur Mode Privat (1 Undangan = 1 Perangkat) tidak aktif pada paket undangan ini.']);
+        }
         $next = ! $invitation->is_private;
         $invitation->update(['is_private' => $next]);
 
@@ -236,6 +243,9 @@ class GuestController extends Controller
     public function bulkImport(Request $request)
     {
         $invitation = $this->getInvitation();
+        if (! $invitation->hasFeature('wa_blast')) {
+            return back()->withErrors(['bulk_lines' => 'Fitur Bulk Import & Kirim WA tidak aktif pada paket undangan ini.']);
+        }
 
         $validated = $request->validate([
             'bulk_lines' => ['required', 'string', 'max:10000'],
@@ -247,8 +257,13 @@ class GuestController extends Controller
         $lines = preg_split('/\r\n|\r|\n/', trim($validated['bulk_lines']));
         $added = 0;
         $lockOneDevice = $request->boolean('default_lock_one_device', true);
+        $limit = $invitation->guestLimit();
+        $currentCount = $invitation->guests()->count();
 
         foreach ($lines as $line) {
+            if ($limit !== null && ($currentCount + $added) >= $limit) {
+                break;
+            }
             $line = trim($line);
             if ($line === '') {
                 continue;

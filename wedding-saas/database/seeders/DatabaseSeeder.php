@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Discount;
 use App\Models\Invitation;
+use App\Models\Package;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -11,13 +14,55 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1. Default System Settings
+        foreach (Setting::DEFAULTS as $key => $val) {
+            Setting::firstOrCreate(['key' => $key], ['value' => $val]);
+        }
+
+        // 2. Default Pricing Packages
+        foreach (Package::defaultSeedData() as $pkg) {
+            Package::firstOrCreate(['slug' => $pkg['slug']], $pkg);
+        }
+
+        // 3. Sample Promo Voucher
+        Discount::firstOrCreate(
+            ['code' => 'HEMAT20'],
+            [
+                'name' => 'Promo Launching Diskon 20%',
+                'type' => 'percent',
+                'value' => 20,
+                'max_discount' => 50000,
+                'min_amount' => 40000,
+                'max_uses' => 200,
+                'is_active' => true,
+            ]
+        );
+
+        // 4. Superadmin Account
+        User::firstOrCreate(
+            ['email' => 'admin@undanganku.id'],
+            [
+                'name' => 'Superadmin UndanganKu',
+                'password' => Hash::make('admin123'),
+                'is_superadmin' => true,
+                'free_quota' => 999,
+                'free_used' => 0,
+                'referral_code' => 'ADMIN2026',
+            ]
+        );
+
+        // 5. Demo EO/WO Account (2 couple invitations created -> 1 free quota slot remaining!)
         $user = User::firstOrCreate(
             ['email' => 'demo@undanganku.id'],
             [
                 'name' => 'Elegan Wedding Organizer',
                 'password' => Hash::make('password'),
+                'free_quota' => 3,
+                'free_used' => 2,
+                'referral_code' => 'ELEGANWO',
             ]
         );
+        $user->ensureReferralCode();
 
         if ($user->invitations()->count() === 0) {
             // Klien 1: Daffa & Diva (Tema Japandi)
@@ -30,6 +75,7 @@ class DatabaseSeeder extends Seeder
                 'bride_full_name' => 'Diva Monica, S.Mat',
                 'event_city' => 'Jakarta, Indonesia',
                 'is_private' => false,
+                'payment_status' => 'free',
             ]);
 
             $inv1->guests()->createMany([
@@ -91,6 +137,7 @@ class DatabaseSeeder extends Seeder
                 'bride_full_name' => 'Nadia Kusuma, S.Psi',
                 'event_city' => 'Yogyakarta, Indonesia',
                 'is_private' => true,
+                'payment_status' => 'free',
             ]);
 
             $inv2->guests()->create([
@@ -103,6 +150,8 @@ class DatabaseSeeder extends Seeder
                 'lock_one_device' => true,
                 'is_sent' => false,
             ]);
+
+            $user->update(['free_used' => 2]);
         }
     }
 }
