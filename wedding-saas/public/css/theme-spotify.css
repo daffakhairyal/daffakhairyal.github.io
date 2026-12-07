@@ -1,0 +1,1052 @@
+/* =========================================================
+   THEME: WEDDING PLAYLIST (ALA SPOTIFY)
+   Dynamic album-accent header, Now Playing cover gate,
+   locked full-screen spinning vinyl parallax stage,
+   tracklist acara, interactive lyrics Our Story & bottom player.
+   ========================================================= */
+:root {
+  --sp-bg: #121212;
+  --sp-surface: #181818;
+  --sp-elevated: #242424;
+  --sp-hover: #2a2a2a;
+  --sp-green: #1db954;
+  --sp-green-bright: #1ed760;
+  --sp-accent: #7b4a55;
+  --sp-text: #ffffff;
+  --sp-muted: #b3b3b3;
+  --sp-dim: #7a7a7a;
+  --sp-border: rgba(255, 255, 255, 0.1);
+  --ease-sp: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--sp-bg);
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+body.theme-spotify {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--sp-bg);
+  color: var(--sp-text);
+  line-height: 1.6;
+  padding-bottom: 86px; /* room for persistent bottom Now-Playing bar */
+  overflow-x: hidden;
+}
+
+body.theme-spotify.has-demo-bar {
+  padding-top: 44px;
+}
+
+/* Shared Toast & Owner Pill */
+.inv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5rem;
+  transform: translate(-50%, 16px);
+  background: var(--sp-green);
+  color: #000;
+  padding: 0.68rem 1.4rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1095;
+  transition: opacity 0.25s ease, transform 0.3s var(--ease-sp);
+}
+.inv-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.owner-preview-pill {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1085;
+  background: rgba(18, 18, 18, 0.92);
+  border: 1px solid rgba(29, 185, 84, 0.55);
+  color: #fff;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   STAGE 0: SPOTIFY "NOW PLAYING" COVER GATE
+   ========================================================= */
+.sp-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: linear-gradient(180deg, var(--sp-accent) 0%, #1d181a 56%, #121212 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  overflow-y: auto;
+  transition: opacity 0.75s var(--ease-sp), transform 0.75s var(--ease-sp);
+}
+
+body.has-demo-bar .sp-gate {
+  padding-top: 4.3rem;
+}
+
+.sp-gate.is-opening {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+.sp-gate.is-dismissed {
+  display: none !important;
+}
+
+.sp-gate-card {
+  width: 100%;
+  max-width: 390px;
+  margin: auto;
+}
+
+.sp-gate-top {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 1.15rem;
+}
+
+.sp-gate-cover {
+  width: min(72vw, 276px);
+  height: min(72vw, 276px);
+  margin: 0 auto 1.4rem;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sp-gate-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-gate-title {
+  font-size: clamp(1.55rem, 5.5vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.2rem;
+}
+
+.sp-gate-guest {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.82);
+  margin-bottom: 1.1rem;
+}
+
+.sp-gate-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  margin-bottom: 0.45rem;
+}
+
+.sp-gate-bar span {
+  display: block;
+  width: 36%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+.sp-gate-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 1.35rem;
+}
+
+.sp-gate-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: var(--sp-green);
+  color: #000000;
+  border: 0;
+  padding: 0.85rem 2.2rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.94rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(29, 185, 84, 0.42);
+  transition: transform 0.22s ease, background-color 0.2s ease;
+}
+
+.sp-gate-play-btn:hover {
+  background: var(--sp-green-bright);
+  transform: scale(1.04);
+}
+
+/* =========================================================
+   STAGE 1: LOCKED FULL-SCREEN SPINNING VINYL PARALLAX INTRO
+   ========================================================= */
+.sp-vinyl-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1045;
+  background: radial-gradient(circle at 50% 42%, var(--sp-accent) 0%, #161415 58%, #0c0c0c 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  touch-action: none;
+  overscroll-behavior: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-sp);
+}
+
+.sp-vinyl-stage.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sp-vinyl-stage.is-completed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sp-vinyl-stage.is-dismissed {
+  display: none !important;
+}
+
+.sp-stage-glow {
+  position: absolute;
+  width: 78vmin;
+  height: 78vmin;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(29, 185, 84, 0.28) 0%, transparent 68%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+.sp-stage-head {
+  position: relative;
+  z-index: 4;
+  padding: clamp(4.2rem, 10vh, 6rem) 1.25rem 0;
+  will-change: transform, opacity;
+}
+
+body.has-demo-bar .sp-stage-head {
+  padding-top: clamp(5rem, 11vh, 6.8rem);
+}
+
+.sp-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sp-green-bright);
+  margin-bottom: 0.4rem;
+}
+
+.sp-stage-title {
+  font-size: clamp(2.1rem, 7vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 0.35rem;
+}
+
+/* Vinyl + Album Sleeve Duo */
+.sp-vinyl-rig {
+  position: relative;
+  z-index: 3;
+  width: clamp(240px, 56vw, 340px);
+  height: clamp(240px, 56vw, 340px);
+  margin: auto;
+}
+
+.sp-vinyl-disc-wrap {
+  position: absolute;
+  inset: 2%;
+  z-index: 2;
+  will-change: transform;
+}
+
+.sp-vinyl-spinner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  animation: spSpin 10s linear infinite;
+}
+
+.sp-vinyl-disc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.78));
+}
+
+.sp-vinyl-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.sp-vinyl-label img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-vinyl-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #121212;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.sp-album-sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  will-change: transform, opacity;
+}
+
+.sp-album-sleeve img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes spSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sp-stage-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #121212;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sp-stage-hint {
+  position: relative;
+  z-index: 6;
+  margin-bottom: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(18, 18, 18, 0.82);
+  border: 1px solid rgba(29, 185, 84, 0.65);
+  color: #fff;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: spFloat 2.4s ease-in-out infinite;
+}
+
+.sp-stage-hint:hover {
+  background: var(--sp-green);
+  color: #000;
+}
+
+.sp-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  z-index: 7;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sp-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--sp-green);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@keyframes spFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* =========================================================
+   STAGE 2: SPOTIFY PLAYLIST INTERFACE
+   ========================================================= */
+.sp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgba(18, 18, 18, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.65rem 0;
+}
+
+body.has-demo-bar .sp-topbar {
+  top: 44px;
+}
+
+.sp-brand-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sp-green);
+  color: #000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.sp-nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sp-nav-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-pill:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Dynamic Gradient Playlist Hero */
+.sp-hero {
+  background: linear-gradient(180deg, var(--sp-accent) 0%, rgba(18, 18, 18, 0.92) 82%, #121212 100%);
+  padding: 3rem 0 2rem;
+}
+
+.sp-hero-cover {
+  width: clamp(190px, 24vw, 240px);
+  height: clamp(190px, 24vw, 240px);
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62);
+}
+
+.sp-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-hero-type {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sp-hero-title {
+  font-size: clamp(2.5rem, 6.5vw, 4.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0.35rem 0 0.7rem;
+}
+
+.sp-countdown-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.sp-cd-chip {
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  min-width: 64px;
+  text-align: center;
+}
+
+.sp-cd-chip strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--sp-green-bright);
+  line-height: 1.1;
+}
+
+.sp-cd-chip span {
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp-muted);
+}
+
+/* Action Row */
+.sp-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.4rem 0 1.2rem;
+}
+
+.sp-play-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--sp-green);
+  color: #000;
+  border: 0;
+  font-size: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(29, 185, 84, 0.36);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.sp-play-circle:hover {
+  transform: scale(1.06);
+  background: var(--sp-green-bright);
+}
+
+.sp-icon-btn {
+  background: transparent;
+  border: 0;
+  color: var(--sp-muted);
+  font-size: 1.55rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.sp-icon-btn:hover,
+.sp-icon-btn.is-liked {
+  color: var(--sp-green);
+  transform: scale(1.1);
+}
+
+.sp-btn-green {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--sp-green);
+  color: #000;
+  border: 0;
+  padding: 0.68rem 1.55rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.sp-btn-green:hover {
+  background: var(--sp-green-bright);
+  color: #000;
+  transform: scale(1.02);
+}
+
+.sp-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sp-btn-outline:hover {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* Sections */
+.sp-section {
+  padding: 2.5rem 0;
+  overflow-x: hidden;
+}
+
+.sp-section-title {
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.15rem;
+}
+
+/* Tracklist Table (Akad & Resepsi) */
+.sp-track-head {
+  display: grid;
+  grid-template-columns: 36px 2.2fr 1.6fr 1fr;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--sp-border);
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sp-track-row {
+  display: grid;
+  grid-template-columns: 36px 2.2fr 1.6fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sp-track-row:hover,
+.sp-track-row.is-active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sp-track-row.is-active .sp-track-name,
+.sp-track-row.is-active .sp-track-idx {
+  color: var(--sp-green-bright);
+}
+
+.sp-track-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sp-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 15px;
+}
+
+.sp-eq span {
+  width: 3px;
+  background: var(--sp-green-bright);
+  border-radius: 2px;
+  animation: spEq 0.9s ease-in-out infinite alternate;
+}
+
+.sp-eq span:nth-child(2) { animation-delay: 0.25s; }
+.sp-eq span:nth-child(3) { animation-delay: 0.5s; }
+
+@keyframes spEq {
+  from { height: 4px; }
+  to { height: 15px; }
+}
+
+/* Artist Cards (Mempelai) */
+.sp-artist-card {
+  background: var(--sp-surface);
+  border-radius: 14px;
+  padding: 1.5rem;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.sp-artist-card:hover {
+  background: var(--sp-elevated);
+  transform: translateY(-3px);
+}
+
+.sp-artist-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+}
+
+/* Spotify Lyrics Card (Our Story) */
+.sp-lyrics-box {
+  background: linear-gradient(155deg, var(--sp-accent) 0%, #241920 100%);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+.sp-lyric-line {
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  padding: 0.65rem 0;
+  color: rgba(255, 255, 255, 0.46);
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.sp-lyric-line:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.sp-lyric-line.is-active {
+  color: #ffffff;
+  transform: translateX(6px);
+}
+
+.sp-lyric-title {
+  font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.sp-lyric-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s ease;
+}
+
+/* Video Canvas */
+.sp-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--sp-border);
+}
+
+.sp-video-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.sp-video-poster.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sp-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.58);
+}
+
+.sp-video-mount,
+.sp-video-mount iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.sp-video-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  background: rgba(18, 18, 18, 0.88);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* Gallery Discography */
+.sp-album-card {
+  display: block;
+  background: var(--sp-surface);
+  border-radius: 10px;
+  padding: 0.85rem;
+  text-decoration: none;
+  color: #fff;
+  transition: background-color 0.25s ease;
+}
+
+.sp-album-card:hover {
+  background: var(--sp-hover);
+  color: #fff;
+}
+
+.sp-album-art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.sp-album-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s var(--ease-sp);
+}
+
+.sp-album-card:hover .sp-album-art img {
+  transform: scale(1.06);
+}
+
+.sp-album-fab {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--sp-green);
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+}
+
+.sp-album-card:hover .sp-album-fab {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Panels, RSVP & Scrollable Guestbook */
+.sp-card {
+  background: var(--sp-surface);
+  border-radius: 14px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sp-input {
+  background: #2a2a2a !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+  font-size: 0.9rem;
+  padding: 0.62rem 0.9rem;
+}
+
+.sp-input::placeholder {
+  color: #8c8c8c;
+}
+
+.sp-input:focus {
+  border-color: var(--sp-green) !important;
+  box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.25) !important;
+}
+
+.sp-wishes-scroll {
+  max-height: 390px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(29, 185, 84, 0.55) transparent;
+}
+
+.sp-wish-card {
+  background: #232323;
+  border-radius: 10px;
+  padding: 0.95rem 1.1rem;
+}
+
+.sp-gift-qr {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+/* Persistent Sticky Spotify Bottom Now-Playing Bar */
+.sp-player-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  background: rgba(18, 18, 18, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.55rem 0.9rem;
+}
+
+.sp-player-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 0.8fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sp-mini-art {
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sp-mini-play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.sp-seek-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.sp-seek-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--sp-green-bright);
+  border-radius: 999px;
+}
+
+/* Reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s var(--ease-sp), transform 0.7s var(--ease-sp);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sp-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2.5rem 0 2rem;
+  color: var(--sp-dim);
+  text-align: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .sp-hero-cover { width: 176px; height: 176px; margin: 0 auto; }
+  .sp-track-head { display: none; }
+  .sp-track-row { grid-template-columns: 28px 1fr; gap: 0.7rem; }
+  .sp-track-loc, .sp-track-time { display: none; }
+  .sp-lyrics-box { padding: 1.35rem; }
+  .sp-player-inner { grid-template-columns: 1fr auto; }
+  .sp-player-center { display: none; }
+  .sp-player-right-desktop { display: none !important; }
+}

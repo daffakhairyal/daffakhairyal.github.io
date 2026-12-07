@@ -75,7 +75,7 @@
                 href="{{ route('demo.show', ['theme' => $key, 'p' => $guestSalutation, 'n' => $guestName]) }}"
                 class="demo-theme-pill {{ $invitation->theme === $key ? 'is-active' : '' }}"
               >
-                {{ explode(' ', $meta['name'])[0] }}
+                {{ $meta['short'] ?? explode(' ', $meta['name'])[0] }}
               </a>
             @endforeach
           </div>

@@ -1,0 +1,1269 @@
+/* =========================================================
+   THEME: CINEMA STREAM (ALA NETFLIX)
+   Authentic dark streaming UI, "Siapa yang menonton?" cover,
+   locked full-screen cinema parallax intro, Top 10 gallery & episodes.
+   ========================================================= */
+:root {
+  --nf-bg: #141414;
+  --nf-surface: #181818;
+  --nf-card: #222222;
+  --nf-card-hover: #2b2b2b;
+  --nf-red: #e50914;
+  --nf-red-dark: #b20710;
+  --nf-green: #46d369;
+  --nf-text: #ffffff;
+  --nf-muted: #b3b3b3;
+  --nf-dim: #808080;
+  --nf-border: rgba(255, 255, 255, 0.14);
+  --ease-nf: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--nf-bg);
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+body.theme-netflix {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--nf-bg);
+  color: var(--nf-text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body.theme-netflix.has-demo-bar {
+  padding-top: 44px;
+}
+
+.nf-display {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* Shared Toast & Owner Pill */
+.inv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.8rem;
+  transform: translate(-50%, 16px);
+  background: rgba(229, 9, 20, 0.96);
+  color: #fff;
+  padding: 0.72rem 1.4rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1095;
+  transition: opacity 0.25s ease, transform 0.3s var(--ease-nf);
+}
+.inv-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.owner-preview-pill {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1085;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(229, 9, 20, 0.55);
+  color: #fff;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   STAGE 0: "SIAPA YANG MENONTON?" PROFILE GATE
+   ========================================================= */
+.nf-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: radial-gradient(circle at 50% 25%, #241012 0%, #141414 55%, #0a0a0a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  overflow-y: auto;
+  transition: opacity 0.75s var(--ease-nf), transform 0.75s var(--ease-nf);
+}
+
+body.has-demo-bar .nf-gate {
+  padding-top: 4.5rem;
+}
+
+.nf-gate.is-opening {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.nf-gate.is-dismissed {
+  display: none !important;
+}
+
+.nf-gate-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  letter-spacing: 0.12em;
+  color: var(--nf-red);
+  margin-bottom: 1.25rem;
+  text-shadow: 0 4px 24px rgba(229, 9, 20, 0.45);
+}
+
+.nf-gate-heading {
+  font-size: clamp(1.55rem, 4.5vw, 2.6rem);
+  font-weight: 500;
+  margin-bottom: 0.45rem;
+}
+
+.nf-gate-sub {
+  color: var(--nf-muted);
+  font-size: 0.92rem;
+  max-width: 480px;
+  margin-bottom: 2.2rem;
+}
+
+.nf-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 2.2rem;
+}
+
+.nf-profile-btn {
+  background: transparent;
+  border: 0;
+  color: var(--nf-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0;
+  width: 142px;
+  transition: transform 0.28s var(--ease-nf), color 0.25s ease;
+}
+
+.nf-profile-btn:hover,
+.nf-profile-btn:focus-visible {
+  transform: translateY(-6px) scale(1.04);
+  color: #ffffff;
+  outline: none;
+}
+
+.nf-avatar {
+  width: 126px;
+  height: 126px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid transparent;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nf-profile-btn:hover .nf-avatar,
+.nf-profile-btn.is-primary .nf-avatar {
+  border-color: #ffffff;
+  box-shadow: 0 22px 46px rgba(229, 9, 20, 0.32);
+}
+
+.nf-avatar-guest {
+  background: linear-gradient(135deg, #e50914 0%, #831010 100%);
+}
+
+.nf-avatar-smile {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.nf-avatar-eyes {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 10px;
+}
+
+.nf-avatar-eyes span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.nf-avatar-curve {
+  width: 44px;
+  height: 18px;
+  border-bottom: 4px solid #fff;
+  border-radius: 0 0 40px 40px;
+}
+
+.nf-avatar-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.14rem 0.42rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.nf-avatar-couple img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nf-profile-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 148px;
+  word-wrap: break-word;
+}
+
+.nf-gate-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--nf-red);
+  color: #fff;
+  border: 0;
+  padding: 0.8rem 2rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(229, 9, 20, 0.4);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.nf-gate-cta:hover {
+  background: #f40612;
+  transform: translateY(-2px);
+}
+
+.nf-gate-meta {
+  margin-top: 1.5rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nf-dim);
+}
+
+/* =========================================================
+   STAGE 1: LOCKED FULL-SCREEN CINEMA PARALLAX INTRO
+   ========================================================= */
+.nf-cinema-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1045;
+  background: #080808;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  touch-action: none;
+  overscroll-behavior: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-nf);
+}
+
+.nf-cinema-stage.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nf-cinema-stage.is-completed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nf-cinema-stage.is-dismissed {
+  display: none !important;
+}
+
+.nf-stage-bg {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: brightness(0.45) contrast(1.08);
+  will-change: transform;
+  z-index: 1;
+}
+
+.nf-stage-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at center, transparent 15%, rgba(8, 8, 8, 0.85) 85%),
+    linear-gradient(180deg, rgba(8, 8, 8, 0.8) 0%, rgba(8, 8, 8, 0.15) 45%, rgba(8, 8, 8, 0.92) 100%);
+}
+
+/* Iconic crimson light-beam ribbons parting left & right during scroll */
+.nf-curtain-left,
+.nf-curtain-right {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 54%;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.nf-curtain-left {
+  left: -4%;
+  background: linear-gradient(90deg, #090909 0%, #3b0408 55%, rgba(229, 9, 20, 0.58) 92%, transparent 100%);
+}
+
+.nf-curtain-right {
+  right: -4%;
+  background: linear-gradient(270deg, #090909 0%, #3b0408 55%, rgba(229, 9, 20, 0.58) 92%, transparent 100%);
+}
+
+/* Floating cinema film frames on left & right that sweep outward */
+.nf-film-left,
+.nf-film-right {
+  position: absolute;
+  bottom: 14%;
+  width: clamp(130px, 19vw, 240px);
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75);
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.nf-film-left {
+  left: 5%;
+  transform: rotate(-5deg);
+}
+
+.nf-film-right {
+  right: 5%;
+  transform: rotate(5deg);
+}
+
+.nf-film-left img,
+.nf-film-right img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Center Poster Card that zooms deeply into the screen */
+.nf-stage-center {
+  position: relative;
+  z-index: 5;
+  margin: auto;
+  padding: 1.5rem;
+  max-width: 720px;
+  will-change: transform, opacity;
+}
+
+.nf-stage-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--nf-muted);
+  margin-bottom: 0.65rem;
+}
+
+.nf-stage-kicker strong {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
+  color: var(--nf-red);
+  line-height: 1;
+}
+
+.nf-stage-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.3rem, 11vw, 6.8rem);
+  line-height: 0.94;
+  letter-spacing: 0.05em;
+  color: #fff;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+  margin-bottom: 0.75rem;
+}
+
+.nf-stage-title span {
+  color: var(--nf-red);
+}
+
+.nf-stage-tagline {
+  font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nf-stage-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #141414;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nf-stage-hint {
+  position: relative;
+  z-index: 7;
+  margin-bottom: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(20, 20, 20, 0.82);
+  border: 1px solid rgba(229, 9, 20, 0.65);
+  color: #fff;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: nfFloat 2.4s ease-in-out infinite;
+}
+
+.nf-stage-hint:hover {
+  background: var(--nf-red);
+}
+
+.nf-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  z-index: 8;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.nf-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--nf-red);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@keyframes nfFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* =========================================================
+   STAGE 2: NETFLIX STREAMING INTERFACE
+   ========================================================= */
+.nf-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: linear-gradient(180deg, rgba(12, 12, 12, 0.95) 0%, rgba(20, 20, 20, 0.84) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.65rem 0;
+}
+
+body.has-demo-bar .nf-nav {
+  top: 44px;
+}
+
+.nf-nav-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.75rem;
+  letter-spacing: 0.08em;
+  color: var(--nf-red) !important;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.nf-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nf-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.nf-nav-link {
+  color: #e5e5e5;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.nf-nav-link:hover {
+  color: #ffffff;
+}
+
+.nf-nav-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  background: var(--nf-red);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Hero Billboard */
+.nf-billboard {
+  position: relative;
+  min-height: 82vh;
+  display: flex;
+  align-items: flex-end;
+  padding: 5.5rem 0 4rem;
+  overflow: hidden;
+}
+
+.nf-billboard-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  z-index: 0;
+  animation: nfKenBurns 24s ease-in-out infinite alternate;
+}
+
+@keyframes nfKenBurns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.nf-billboard-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(20, 20, 20, 0.94) 0%, rgba(20, 20, 20, 0.62) 48%, rgba(20, 20, 20, 0.22) 100%),
+    linear-gradient(180deg, rgba(20, 20, 20, 0.45) 0%, transparent 35%, rgba(20, 20, 20, 0.85) 82%, #141414 100%);
+}
+
+.nf-series-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #e5e5e5;
+  margin-bottom: 0.4rem;
+}
+
+.nf-series-badge span {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.9rem;
+  letter-spacing: 0;
+  color: var(--nf-red);
+  line-height: 1;
+}
+
+.nf-billboard-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.4rem, 9vw, 6.2rem);
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.85rem;
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.6);
+}
+
+.nf-top10-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.nf-top10-box {
+  background: var(--nf-red);
+  color: #fff;
+  border-radius: 3px;
+  padding: 0.15rem 0.36rem;
+  line-height: 1;
+  text-align: center;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.nf-top10-box strong {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 0.95;
+}
+
+.nf-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.86rem;
+  color: var(--nf-muted);
+  margin-bottom: 1rem;
+}
+
+.nf-match {
+  color: var(--nf-green);
+  font-weight: 700;
+}
+
+.nf-tag-box {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 0.05rem 0.42rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  color: #fff;
+}
+
+.nf-synopsis {
+  max-width: 560px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.94rem;
+  margin-bottom: 1.35rem;
+}
+
+.nf-countdown-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+}
+
+.nf-cd-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  min-width: 68px;
+  text-align: center;
+}
+
+.nf-cd-pill strong {
+  display: block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.65rem;
+  line-height: 1;
+  color: #fff;
+}
+
+.nf-cd-pill span {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--nf-muted);
+}
+
+.nf-btn-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  color: #000000;
+  border: 0;
+  padding: 0.72rem 1.7rem;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.nf-btn-play:hover {
+  background: rgba(255, 255, 255, 0.84);
+  color: #000;
+}
+
+.nf-btn-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(109, 109, 110, 0.65);
+  color: #ffffff;
+  border: 0;
+  padding: 0.72rem 1.55rem;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease;
+}
+
+.nf-btn-info:hover {
+  background: rgba(109, 109, 110, 0.45);
+  color: #fff;
+}
+
+.nf-btn-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--nf-red);
+  color: #fff;
+  border: 0;
+  padding: 0.68rem 1.45rem;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.nf-btn-red:hover {
+  background: #f40612;
+  color: #fff;
+}
+
+.nf-maturity-pill {
+  position: absolute;
+  right: 0;
+  bottom: 4rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(34, 34, 34, 0.72);
+  border-left: 3px solid #dcdcdc;
+  padding: 0.4rem 1.2rem 0.4rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Sections */
+.nf-section {
+  padding: 3.5rem 0;
+  overflow-x: hidden;
+}
+
+.nf-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.nf-section-title {
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 700;
+  margin: 0;
+}
+
+.nf-section-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--nf-red);
+  margin-bottom: 0.25rem;
+}
+
+/* Cast / Mempelai Cards */
+.nf-cast-card {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-border);
+  border-radius: 12px;
+  padding: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  height: 100%;
+  transition: transform 0.3s var(--ease-nf), border-color 0.3s ease;
+}
+
+.nf-cast-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(229, 9, 20, 0.55);
+}
+
+.nf-cast-photo {
+  width: 112px;
+  height: 138px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+.nf-cast-role {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nf-red);
+}
+
+.nf-cast-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.2rem 0 0.4rem;
+}
+
+/* Episodes (Our Story) */
+.nf-episode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.nf-episode-row {
+  background: var(--nf-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: 36px 168px 1fr;
+  gap: 1.15rem;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.nf-episode-row:hover,
+.nf-episode-row.is-active {
+  background: var(--nf-card);
+  border-color: rgba(229, 9, 20, 0.5);
+}
+
+.nf-ep-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  color: var(--nf-muted);
+  text-align: center;
+}
+
+.nf-episode-row.is-active .nf-ep-num {
+  color: var(--nf-red);
+}
+
+.nf-ep-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+}
+
+.nf-ep-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s var(--ease-nf);
+}
+
+.nf-episode-row:hover .nf-ep-thumb img {
+  transform: scale(1.06);
+}
+
+.nf-ep-play-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 1.8rem;
+}
+
+.nf-ep-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.nf-ep-bar span {
+  display: block;
+  height: 100%;
+  background: var(--nf-red);
+}
+
+/* Video Trailer Frame */
+.nf-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--nf-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.nf-video-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.nf-video-poster.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nf-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6);
+}
+
+.nf-video-play {
+  position: relative;
+  z-index: 2;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(229, 9, 20, 0.92);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  color: #fff;
+  font-size: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.nf-video-play:hover {
+  transform: scale(1.1);
+}
+
+.nf-video-mount,
+.nf-video-mount iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.nf-video-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  background: rgba(20, 20, 20, 0.86);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* Schedule Cards (Akad & Resepsi) */
+.nf-event-card {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.nf-event-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--nf-red);
+}
+
+.nf-map-card {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Top 10 Gallery Posters */
+.nf-top10-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 1.25rem;
+}
+
+.nf-top10-item {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 34px;
+  text-decoration: none;
+  color: #fff;
+}
+
+.nf-top10-rank {
+  position: absolute;
+  left: -4px;
+  bottom: -14px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 6.4rem;
+  line-height: 0.85;
+  color: #141414;
+  -webkit-text-stroke: 2.5px #5c5c5c;
+  z-index: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.nf-top10-poster {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  transition: transform 0.35s var(--ease-nf);
+}
+
+.nf-top10-item:hover .nf-top10-poster {
+  transform: scale(1.05);
+}
+
+.nf-top10-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nf-top10-cap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 1.2rem 0.6rem 0.5rem;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.86));
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* RSVP & Scrollable Guestbook */
+.nf-panel {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-border);
+  border-radius: 12px;
+  padding: 1.6rem;
+}
+
+.nf-input {
+  background: #2b2b2b !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+  border-radius: 6px !important;
+  font-size: 0.9rem;
+  padding: 0.62rem 0.9rem;
+}
+
+.nf-input::placeholder {
+  color: #8c8c8c;
+}
+
+.nf-input:focus {
+  border-color: var(--nf-red) !important;
+  box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.25) !important;
+}
+
+.nf-wishes-scroll {
+  max-height: 390px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(229, 9, 20, 0.6) transparent;
+}
+
+.nf-wish-card {
+  background: #222222;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.95rem 1.1rem;
+}
+
+/* Gifts */
+.nf-gift-card {
+  background: linear-gradient(145deg, #242424 0%, #171717 100%);
+  border: 1px solid var(--nf-border);
+  border-radius: 12px;
+  padding: 1.65rem 1.35rem;
+  text-align: center;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.nf-gift-badge {
+  background: rgba(229, 9, 20, 0.18);
+  color: #ff6b72;
+  border: 1px solid rgba(229, 9, 20, 0.35);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 0.25rem 0.85rem;
+  border-radius: 4px;
+  margin-bottom: 0.8rem;
+}
+
+.nf-gift-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.9rem;
+  letter-spacing: 0.08em;
+}
+
+.nf-gift-qr {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+/* Floating Audio Button */
+.nf-audio-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.4rem;
+  z-index: 1055;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-size: 1.25rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.nf-audio-btn.is-playing {
+  border-color: var(--nf-red);
+  color: var(--nf-red);
+}
+
+/* Reveal Animations */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--ease-nf), transform 0.7s var(--ease-nf);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Footer */
+.nf-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3rem 0 4rem;
+  color: var(--nf-dim);
+  text-align: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .nf-avatar { width: 106px; height: 106px; }
+  .nf-profile-btn { width: 122px; }
+  .nf-film-left, .nf-film-right { width: 112px; bottom: 16%; opacity: 0.85; }
+  .nf-billboard { min-height: 76vh; padding: 3.5rem 0 3rem; }
+  .nf-maturity-pill { display: none; }
+  .nf-cast-card { flex-direction: column; text-align: center; }
+  .nf-episode-row { grid-template-columns: 1fr; gap: 0.75rem; }
+  .nf-ep-num { display: none; }
+  .nf-top10-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .nf-top10-item { padding-left: 26px; }
+  .nf-top10-rank { font-size: 4.8rem; }
+}

@@ -103,7 +103,7 @@ class PublicInvitationController extends Controller
 
         $invitation->increment('views_count');
 
-        $response = response()->view('invitation.show', [
+        $response = response()->view(Invitation::viewForTheme($invitation->theme), [
             'invitation' => $invitation,
             'isDemo' => false,
             'isOwnerPreview' => $isOwner,

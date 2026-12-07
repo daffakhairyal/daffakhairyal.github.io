@@ -60,7 +60,7 @@
           </div>
 
           <div class="col-12">
-            <label class="form-label small fw-medium">Pilih Tema Visual (5 Tema Siap Pakai)</label>
+            <label class="form-label small fw-medium">Pilih Tema Visual ({{ count($themes) }} Tema Siap Pakai)</label>
             <div class="row g-3">
               @foreach ($themes as $key => $t)
                 <div class="col-md-4">

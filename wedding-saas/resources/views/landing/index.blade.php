@@ -178,7 +178,7 @@
             </div>
             <div class="d-flex flex-wrap gap-4 mt-4 pt-3 border-top" style="border-color:var(--hairline)!important">
               <div><strong class="fs-5 font-serif">Multi-Klien</strong><div class="small" style="color:var(--muted)">1 Akun Banyak Pasangan</div></div>
-              <div><strong class="fs-5 font-serif">5 Tema</strong><div class="small" style="color:var(--muted)">Siap Pakai &amp; Ganti 1-Klik</div></div>
+              <div><strong class="fs-5 font-serif">{{ count($themes) }} Tema</strong><div class="small" style="color:var(--muted)">Siap Pakai &amp; Ganti 1-Klik</div></div>
               <div><strong class="fs-5 font-serif">Mode Privat</strong><div class="small" style="color:var(--muted)">Opsi 1 Device / Rombongan</div></div>
             </div>
           </div>
@@ -216,7 +216,7 @@
               ['bi-film', 'Video Pre-Wedding & Galeri Lightbox', 'Sematkan film pre-wedding YouTube (musik latar otomatis jeda saat diputar) serta galeri foto berbingkai lengkung.'],
               ['bi-check2-circle', 'Buku Tamu & RSVP Real-time', 'Tamu bisa konfirmasi hadir/tidak hadir, jumlah tamu, dan mengirim doa langsung masuk ke rekap dashboard Anda.'],
               ['bi-gift', 'Amplop Digital & Salin Rekening', 'Sertakan nomor rekening bank (BCA, Mandiri, dll.) dengan tombol salin cepat serta QRIS / Saweria.'],
-              ['bi-palette', 'Ganti Tema Kapan Saja', 'Pilih 5 tema premium (Japandi, Royal Javanese, Botanical Sage, Bali Sunset, Celestial) tanpa mengisi ulang data.'],
+              ['bi-palette', 'Ganti Tema Kapan Saja', 'Pilih 7 tema premium (Japandi, Royal Javanese, Botanical Sage, Bali Sunset, Celestial, ala Netflix & ala Spotify) tanpa mengisi ulang data.'],
             ];
           @endphp
           @foreach ($features as [$icon, $title, $desc])

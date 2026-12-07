@@ -103,10 +103,9 @@ class DashboardController extends Controller
             $data['hero_photo'] = $request->file('hero_photo')->store('uploads/hero', 'public');
         } elseif ($invitation->theme !== $validated['theme']) {
             // Jika masih memakai foto bawaan tema lama, otomatis sinkronkan ke foto tema baru
-            $themeDefaults = Invitation::availableThemes();
             $isDefaultPhoto = ! $invitation->hero_photo || ! str_starts_with($invitation->hero_photo, 'uploads/');
-            if ($isDefaultPhoto && isset($themeDefaults[$validated['theme']]['preview_image'])) {
-                $data['hero_photo'] = $themeDefaults[$validated['theme']]['preview_image'];
+            if ($isDefaultPhoto) {
+                $data['hero_photo'] = Invitation::defaultHeroFor($validated['theme']);
             }
         }
         if ($request->hasFile('music_file')) {

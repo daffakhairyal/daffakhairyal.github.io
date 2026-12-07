@@ -26,7 +26,7 @@ class LandingController extends Controller
         $guestSalutation = $request->query('p', 'Bapak');
         $withPartner = $request->query('partner', '1') !== '0';
 
-        return view('invitation.show', [
+        return view(Invitation::viewForTheme($theme), [
             'invitation' => $invitation,
             'isDemo' => true,
             'themes' => $themes,

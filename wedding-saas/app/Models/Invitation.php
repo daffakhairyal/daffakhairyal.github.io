@@ -63,7 +63,52 @@ class Invitation extends Model
                 'preview_image' => 'img/celestial-hero.jpg',
                 'swatches' => ['#0B132B', '#182240', '#E8CC96', '#CBD5E1'],
             ],
+            'netflix' => [
+                'name' => 'Cinema Stream (ala Netflix)',
+                'short' => 'Netflix',
+                'layout' => 'netflix',
+                'tagline' => 'Layar "Siapa yang menonton?", intro sinematik, billboard & episode kisah cinta',
+                'badge' => 'Baru · Kekinian',
+                'preview_image' => 'img/themes/netflix-preview.jpg',
+                'default_hero' => 'img/hands-sunset.jpg',
+                'swatches' => ['#141414', '#E50914', '#B3B3B3', '#FFFFFF'],
+            ],
+            'spotify' => [
+                'name' => 'Wedding Playlist (ala Spotify)',
+                'short' => 'Spotify',
+                'layout' => 'spotify',
+                'tagline' => 'Now Playing, piringan vinyl berputar, tracklist acara & lirik kisah cinta',
+                'badge' => 'Baru · Kekinian',
+                'preview_image' => 'img/themes/spotify-preview.jpg',
+                'default_hero' => 'img/floral-couple.jpg',
+                'swatches' => ['#121212', '#1DB954', '#282828', '#FFFFFF'],
+            ],
         ];
+    }
+
+    /**
+     * Blade view that renders a given theme. Classic themes share invitation.show,
+     * app-inspired themes (Netflix / Spotify) have their own full layouts.
+     */
+    public static function viewForTheme(?string $theme): string
+    {
+        $layout = self::availableThemes()[$theme ?? '']['layout'] ?? 'classic';
+
+        return match ($layout) {
+            'netflix' => 'invitation.themes.netflix',
+            'spotify' => 'invitation.themes.spotify',
+            default => 'invitation.show',
+        };
+    }
+
+    /**
+     * Default hero/cover photo for a theme (used when creating or switching themes).
+     */
+    public static function defaultHeroFor(string $theme): string
+    {
+        $meta = self::availableThemes()[$theme] ?? [];
+
+        return $meta['default_hero'] ?? $meta['preview_image'] ?? 'img/japandi-hero.jpg';
     }
 
     /**
@@ -201,6 +246,8 @@ class Invitation extends Model
             'botanical' => 'img/venue-candle.jpg',
             'bali' => 'img/bali-sunset.jpg',
             'celestial' => 'img/celestial-hero.jpg',
+            'netflix' => 'img/hands-sunset.jpg',
+            'spotify' => 'img/floral-couple.jpg',
         ];
 
         $infoByTheme = [
@@ -209,6 +256,8 @@ class Invitation extends Model
             'botanical' => 'img/rings-bouquet.jpg',
             'bali' => 'img/anniversary.jpg',
             'celestial' => 'img/celestial-hero.jpg',
+            'netflix' => 'img/venue-candle.jpg',
+            'spotify' => 'img/rings-bouquet.jpg',
         ];
 
         $requestedSlug = trim((string) ($overrides['slug'] ?? ''));
@@ -329,6 +378,8 @@ class Invitation extends Model
             'botanical' => 'img/venue-candle.jpg',
             'bali' => 'img/bali-sunset.jpg',
             'celestial' => 'img/celestial-hero.jpg',
+            'netflix' => 'img/hands-sunset.jpg',
+            'spotify' => 'img/floral-couple.jpg',
         ];
 
         $infoByTheme = [
@@ -337,6 +388,8 @@ class Invitation extends Model
             'botanical' => 'img/rings-bouquet.jpg',
             'bali' => 'img/anniversary.jpg',
             'celestial' => 'img/celestial-hero.jpg',
+            'netflix' => 'img/venue-candle.jpg',
+            'spotify' => 'img/rings-bouquet.jpg',
         ];
 
         $demo = (new self())->forceFill([
