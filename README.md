@@ -78,10 +78,11 @@ Container `undanganku-app` akan otomatis memasang `vendor` (jika belum ada), mem
 > ```
 
 ### 3. Akses Aplikasi
-- **Landing Page:** http://localhost:8080
-- **Live Demo Tema:** http://localhost:8080/demo/japandi (tersedia: `japandi`, `javanese`, `botanical`, `bali`, `celestial`, `netflix`, `spotify`)
-- **Dashboard User:** http://localhost:8080/login
-- **Panel Superadmin:** http://localhost:8080/admin
+- **Landing Page:** http://localhost:8787
+- **Live Demo Tema:** http://localhost:8787/demo/japandi (tersedia: `japandi`, `javanese`, `botanical`, `bali`, `celestial`, `netflix`, `spotify`)
+- **Dashboard User:** http://localhost:8787/login
+- **Panel Superadmin:** http://localhost:8787/admin
+- **MySQL Forward Port (lokal):** `127.0.0.1:3301`
 - **phpMyAdmin (opsional `--profile tools`):** http://localhost:8081
 
 ### Akun Default Hasil Seeder
@@ -137,7 +138,8 @@ DOKU_PAYMENT_DUE_MINUTES=60
 
 > Untuk mengubah password root MySQL & port yang di-ekspos Docker, buat file `.env` kecil di **root** (sebelah `docker-compose.yml`):
 > ```env
-> APP_PORT=8080
+> APP_PORT=8787
+> DB_FORWARD_PORT=3301
 > DB_DATABASE=undanganku
 > DB_USERNAME=undanganku
 > DB_PASSWORD=GANTI_PASSWORD_KUAT_DISINI
@@ -167,7 +169,7 @@ server {
     client_max_body_size 25M;
 
     location / {
-        proxy_pass http://127.0.0.1:8080;
+        proxy_pass http://127.0.0.1:8787;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
