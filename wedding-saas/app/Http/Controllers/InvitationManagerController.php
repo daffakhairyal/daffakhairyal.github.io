@@ -20,7 +20,9 @@ class InvitationManagerController extends Controller
 
         $activeInvitation = $user->activeInvitation();
         $themes = Invitation::availableThemes();
+        $eventTypes = Invitation::eventTypes();
         $preferredTheme = session('preferred_theme', 'japandi');
+        $preferredEventType = $themes[$preferredTheme]['category'] ?? 'wedding';
         $packages = Package::activeForDisplay();
         $remainingFree = $user->remainingFreeQuota();
         $freeQuota = (int) $user->free_quota;
@@ -34,7 +36,9 @@ class InvitationManagerController extends Controller
             'invitations',
             'activeInvitation',
             'themes',
+            'eventTypes',
             'preferredTheme',
+            'preferredEventType',
             'packages',
             'remainingFree',
             'freeQuota',
@@ -49,13 +53,25 @@ class InvitationManagerController extends Controller
     public function store(Request $request)
     {
         $themes = array_keys(Invitation::availableThemes());
+        $eventTypes = array_keys(Invitation::eventTypes());
         $user = auth()->user();
 
+        $eventType = (string) $request->input('event_type', 'wedding');
+        if (! in_array($eventType, $eventTypes, true)) {
+            $eventType = 'wedding';
+        }
+        $isWedding = $eventType === 'wedding';
+
         $validated = $request->validate([
-            'groom_nickname' => ['required', 'string', 'max:60'],
-            'groom_full_name' => ['required', 'string', 'max:120'],
-            'bride_nickname' => ['required', 'string', 'max:60'],
-            'bride_full_name' => ['required', 'string', 'max:120'],
+            'event_type' => ['required', Rule::in($eventTypes)],
+            'title' => [$isWedding ? 'nullable' : 'required', 'string', 'max:140'],
+            'event_subtitle' => ['nullable', 'string', 'max:180'],
+            'host_name' => [$isWedding ? 'nullable' : 'required', 'string', 'max:140'],
+            'host_role' => ['nullable', 'string', 'max:140'],
+            'groom_nickname' => [$isWedding ? 'required' : 'nullable', 'string', 'max:60'],
+            'groom_full_name' => [$isWedding ? 'required' : 'nullable', 'string', 'max:120'],
+            'bride_nickname' => [$isWedding ? 'required' : 'nullable', 'string', 'max:60'],
+            'bride_full_name' => [$isWedding ? 'required' : 'nullable', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:80', 'regex:/^[a-z0-9\-]+$/', 'unique:invitations,slug'],
             'theme' => ['required', Rule::in($themes)],
             'event_date' => ['nullable', 'date'],
@@ -67,11 +83,8 @@ class InvitationManagerController extends Controller
         // Gunakan kuota bonus gratis jika sudah dimiliki (didapat setelah transaksi berbayar pertama)
         $useFreeSlot = $user->hasFreeQuota();
 
-        $invitation = Invitation::createStarterForUser($user, [
-            'groom_nickname' => $validated['groom_nickname'],
-            'groom_full_name' => $validated['groom_full_name'],
-            'bride_nickname' => $validated['bride_nickname'],
-            'bride_full_name' => $validated['bride_full_name'],
+        $overrides = [
+            'event_type' => $eventType,
             'slug' => $validated['slug'] ?? '',
             'theme' => $validated['theme'],
             'event_date' => $validated['event_date'] ?? null,
@@ -80,10 +93,33 @@ class InvitationManagerController extends Controller
             'package_id' => $useFreeSlot ? null : ($validated['package_id'] ?? null),
             'payment_status' => $useFreeSlot ? 'free' : 'pending',
             'is_published' => $useFreeSlot,
-        ]);
+        ];
+
+        if ($isWedding) {
+            $overrides['groom_nickname'] = $validated['groom_nickname'];
+            $overrides['groom_full_name'] = $validated['groom_full_name'];
+            $overrides['bride_nickname'] = $validated['bride_nickname'];
+            $overrides['bride_full_name'] = $validated['bride_full_name'];
+            if (! empty($validated['title'])) {
+                $overrides['title'] = $validated['title'];
+            }
+        } else {
+            $overrides['title'] = $validated['title'];
+            $overrides['event_subtitle'] = $validated['event_subtitle'] ?? '';
+            $overrides['host_name'] = $validated['host_name'];
+            $overrides['host_role'] = $validated['host_role'] ?? '';
+            $overrides['groom_nickname'] = \Illuminate\Support\Str::limit($validated['host_name'], 55, '');
+            $overrides['groom_full_name'] = $validated['host_name'];
+            $overrides['bride_nickname'] = Invitation::eventTypes()[$eventType]['short'];
+            $overrides['bride_full_name'] = $validated['title'];
+        }
+
+        $invitation = Invitation::createStarterForUser($user, $overrides);
 
         session(['active_invitation_id' => $invitation->id]);
         session()->forget('preferred_theme');
+
+        $label = $invitation->displayName();
 
         if ($useFreeSlot) {
             $user->increment('free_used');
@@ -91,16 +127,16 @@ class InvitationManagerController extends Controller
 
             return redirect()
                 ->route('dashboard.content')
-                ->with('success', "Undangan {$invitation->groom_nickname} & {$invitation->bride_nickname} berhasil dibuat GRATIS dari kuota bonus! Sisa kuota gratis Anda: {$left} pasangan.");
+                ->with('success', "Undangan {$label} berhasil dibuat GRATIS dari kuota bonus! Sisa kuota gratis Anda: {$left} undangan.");
         }
 
         $bonusHint = ! $user->hasReceivedBonusQuota()
-            ? ' Setelah transaksi pertama ini lunas, Anda otomatis mendapat bonus gratis ' . Setting::int('free_couple_quota', 3) . ' pasangan berikutnya!'
+            ? ' Setelah transaksi pertama ini lunas, Anda otomatis mendapat bonus gratis ' . Setting::int('free_couple_quota', 3) . ' undangan berikutnya!'
             : '';
 
         return redirect()
             ->route('dashboard.billing.checkout', $invitation)
-            ->with('success', "Data pasangan {$invitation->groom_nickname} & {$invitation->bride_nickname} tersimpan! Silakan pilih paket & bayar via DOKU.{$bonusHint}");
+            ->with('success', "Data undangan {$label} tersimpan! Silakan pilih paket & bayar via DOKU.{$bonusHint}");
     }
 
     public function switch(Request $request, Invitation $invitation)
@@ -120,14 +156,14 @@ class InvitationManagerController extends Controller
 
         return redirect()
             ->route($routeName)
-            ->with('success', "Beralih mengelola undangan {$invitation->groom_nickname} & {$invitation->bride_nickname}.");
+            ->with('success', "Beralih mengelola undangan {$invitation->displayName()}.");
     }
 
     public function destroy(Invitation $invitation)
     {
         abort_unless($invitation->user_id === auth()->id(), 403);
 
-        $pairName = "{$invitation->groom_nickname} & {$invitation->bride_nickname}";
+        $pairName = $invitation->displayName();
         $wasActive = session('active_invitation_id') == $invitation->id;
         $invitation->delete();
 
@@ -138,6 +174,6 @@ class InvitationManagerController extends Controller
 
         return redirect()
             ->route('dashboard.invitations')
-            ->with('success', "Undangan pasangan {$pairName} berhasil dihapus.");
+            ->with('success', "Undangan {$pairName} berhasil dihapus.");
     }
 }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" fill="none">
+  <defs>
+    <linearGradient id="qdGold" x1="8" y1="6" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DFC0"/>
+      <stop offset="100%" stop-color="#C88D55"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2, 2)">
+    <path d="M4 25C4 12.2 12.8 3.5 24 3.5C35.2 3.5 44 12.2 44 25V43C44 45.76 41.76 48 39 48H9C6.24 48 4 45.76 4 43V25Z" fill="#2B231F" stroke="url(#qdGold)" stroke-width="1.5"/>
+    <circle cx="23.6" cy="25.2" r="9.4" stroke="url(#qdGold)" stroke-width="2.8"/>
+    <path d="M26.9 31C29.3 33.2 31.6 35.9 34.9 36.5" stroke="url(#qdGold)" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M24 10.6L25 12.9L27.3 13.9L25 14.9L24 17.2L23 14.9L20.7 13.9L23 12.9L24 10.6Z" fill="#F6DFC0"/>
+  </g>
+  <text x="58" y="38" font-family="'Cormorant Garamond', Georgia, serif" font-size="35" font-style="italic" font-weight="600" letter-spacing="0.5" fill="#FAF6EE">Qav<tspan fill="#DFB887">ya</tspan></text>
+</svg>

@@ -12,8 +12,8 @@ class Package extends Model
 {
     public const FEATURE_CATALOG = [
         'all_themes' => [
-            'label' => 'Semua 7 Tema Premium (termasuk Netflix & Spotify)',
-            'short' => 'Semua 7 Tema Premium',
+            'label' => 'Semua 10 Tema Premium (Pernikahan, Resmi, Pesta & Syukuran)',
+            'short' => 'Semua 10 Tema Multi-Acara',
             'icon' => 'bi-palette',
         ],
         'private_mode' => [
@@ -32,18 +32,18 @@ class Package extends Model
             'icon' => 'bi-chat-heart',
         ],
         'story' => [
-            'label' => 'Section Kisah Cinta (Our Story)',
-            'short' => 'Kisah Cinta (Our Story)',
+            'label' => 'Section Kisah / Highlight & Rundown Acara',
+            'short' => 'Kisah, Highlight & Rundown',
             'icon' => 'bi-book-half',
         ],
         'gallery' => [
-            'label' => 'Galeri Foto Pre-Wedding HD',
-            'short' => 'Galeri Foto Pre-Wedding',
+            'label' => 'Galeri Foto Acara HD',
+            'short' => 'Galeri Foto Acara',
             'icon' => 'bi-images',
         ],
         'video' => [
-            'label' => 'Video Pre-Wedding (YouTube Cinema)',
-            'short' => 'Video Pre-Wedding',
+            'label' => 'Video Teaser / Highlight (YouTube Cinema)',
+            'short' => 'Video Teaser Acara',
             'icon' => 'bi-play-btn',
         ],
         'gifts' => [

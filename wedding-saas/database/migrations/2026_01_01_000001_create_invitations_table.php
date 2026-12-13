@@ -21,16 +21,16 @@ return new class extends Migration
             $table->string('event_city')->nullable();
 
             // Mempelai Pria
-            $table->string('groom_nickname')->default('Daffa');
-            $table->string('groom_full_name')->default('Daffa Khairy Almayrizq, S.Pt');
+            $table->string('groom_nickname')->default('Fulan');
+            $table->string('groom_full_name')->default('Fulan, S.T');
             $table->text('groom_bio')->nullable();
             $table->string('groom_parents')->nullable();
             $table->string('groom_photo')->nullable();
             $table->string('groom_instagram')->nullable();
 
             // Mempelai Wanita
-            $table->string('bride_nickname')->default('Diva');
-            $table->string('bride_full_name')->default('Diva Monica, S.Mat');
+            $table->string('bride_nickname')->default('Fulanah');
+            $table->string('bride_full_name')->default('Fulanah, S.Pd');
             $table->text('bride_bio')->nullable();
             $table->string('bride_parents')->nullable();
             $table->string('bride_photo')->nullable();

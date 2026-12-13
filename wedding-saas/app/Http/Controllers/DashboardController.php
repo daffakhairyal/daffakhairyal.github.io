@@ -59,11 +59,12 @@ class DashboardController extends Controller
 
         $invitation->load(['stories', 'galleries', 'gifts']);
         $themes = Invitation::availableThemes();
+        $eventTypes = Invitation::eventTypes();
         $spiritualPresets = Invitation::spiritualPresets();
         $dresscodePalettes = Invitation::dresscodePalettes();
         $activeTab = $request->query('tab', 'general');
 
-        return view('dashboard.content', compact('invitation', 'themes', 'spiritualPresets', 'dresscodePalettes', 'activeTab'));
+        return view('dashboard.content', compact('invitation', 'themes', 'eventTypes', 'spiritualPresets', 'dresscodePalettes', 'activeTab'));
     }
 
     public function updateSpiritual(Request $request)
@@ -97,8 +98,10 @@ class DashboardController extends Controller
     {
         $invitation = $this->getOrCreateInvitation();
         $allowedThemes = array_keys($invitation->allowedThemes());
+        $eventTypes = array_keys(Invitation::eventTypes());
 
         $validated = $request->validate([
+            'event_type' => ['nullable', Rule::in($eventTypes)],
             'slug' => [
                 'required',
                 'string',
@@ -107,7 +110,10 @@ class DashboardController extends Controller
                 Rule::unique('invitations', 'slug')->ignore($invitation->id),
             ],
             'theme' => ['required', Rule::in($allowedThemes)],
-            'title' => ['required', 'string', 'max:120'],
+            'title' => ['required', 'string', 'max:140'],
+            'event_subtitle' => ['nullable', 'string', 'max:180'],
+            'host_name' => ['nullable', 'string', 'max:140'],
+            'host_role' => ['nullable', 'string', 'max:140'],
             'event_date' => ['nullable', 'date'],
             'event_city' => ['nullable', 'string', 'max:120'],
             'opening_quote' => ['nullable', 'string', 'max:1000'],
@@ -118,9 +124,13 @@ class DashboardController extends Controller
         ]);
 
         $data = [
+            'event_type' => $validated['event_type'] ?? ($invitation->event_type ?: 'wedding'),
             'slug' => Str::slug($validated['slug']),
             'theme' => $validated['theme'],
             'title' => $validated['title'],
+            'event_subtitle' => $validated['event_subtitle'] ?? $invitation->event_subtitle,
+            'host_name' => $validated['host_name'] ?? $invitation->host_name,
+            'host_role' => $validated['host_role'] ?? $invitation->host_role,
             'event_date' => $validated['event_date'] ?? null,
             'event_city' => $validated['event_city'] ?? null,
             'opening_quote' => $validated['opening_quote'] ?? null,
@@ -155,16 +165,20 @@ class DashboardController extends Controller
     {
         $invitation = $this->getOrCreateInvitation();
 
+        $isWedding = $invitation->isWedding();
+
         $validated = $request->validate([
-            'groom_nickname' => ['required', 'string', 'max:60'],
-            'groom_full_name' => ['required', 'string', 'max:120'],
+            'host_name' => ['nullable', 'string', 'max:140'],
+            'host_role' => ['nullable', 'string', 'max:140'],
+            'groom_nickname' => [$isWedding ? 'required' : 'nullable', 'string', 'max:60'],
+            'groom_full_name' => [$isWedding ? 'required' : 'nullable', 'string', 'max:120'],
             'groom_bio' => ['nullable', 'string', 'max:600'],
             'groom_parents' => ['nullable', 'string', 'max:200'],
             'groom_instagram' => ['nullable', 'string', 'max:80'],
             'groom_photo' => ['nullable', 'image', 'max:4096'],
 
-            'bride_nickname' => ['required', 'string', 'max:60'],
-            'bride_full_name' => ['required', 'string', 'max:120'],
+            'bride_nickname' => [$isWedding ? 'required' : 'nullable', 'string', 'max:60'],
+            'bride_full_name' => [$isWedding ? 'required' : 'nullable', 'string', 'max:120'],
             'bride_bio' => ['nullable', 'string', 'max:600'],
             'bride_parents' => ['nullable', 'string', 'max:200'],
             'bride_instagram' => ['nullable', 'string', 'max:80'],
@@ -172,6 +186,13 @@ class DashboardController extends Controller
         ]);
 
         unset($validated['groom_photo'], $validated['bride_photo']);
+
+        if (! $isWedding) {
+            $validated['groom_nickname'] = $validated['groom_nickname'] ?: Str::limit((string) ($validated['host_name'] ?? $invitation->host_name ?? 'Host'), 55, '');
+            $validated['groom_full_name'] = $validated['groom_full_name'] ?: ($validated['host_name'] ?? $invitation->host_name ?? 'Host');
+            $validated['bride_nickname'] = $validated['bride_nickname'] ?: $invitation->bride_nickname;
+            $validated['bride_full_name'] = $validated['bride_full_name'] ?: $invitation->bride_full_name;
+        }
 
         if ($request->hasFile('groom_photo')) {
             $validated['groom_photo'] = $request->file('groom_photo')->store('uploads/couple', 'public');
@@ -184,7 +205,7 @@ class DashboardController extends Controller
 
         return redirect()
             ->route('dashboard.content', ['tab' => 'couple'])
-            ->with('success', 'Data mempelai pria & wanita berhasil diperbarui.');
+            ->with('success', $isWedding ? 'Data mempelai pria & wanita berhasil diperbarui.' : 'Profil acara & penyelenggara berhasil diperbarui.');
     }
 
     public function updateEvent(Request $request)
@@ -204,9 +225,46 @@ class DashboardController extends Controller
             'maps_url' => ['nullable', 'url', 'max:500'],
             'maps_embed_url' => ['nullable', 'string', 'max:1500'],
             'info_bg_photo' => ['nullable', 'image', 'max:4096'],
+            'agenda_times' => ['nullable', 'array'],
+            'agenda_times.*' => ['nullable', 'string', 'max:80'],
+            'agenda_titles' => ['nullable', 'array'],
+            'agenda_titles.*' => ['nullable', 'string', 'max:160'],
+            'agenda_speakers' => ['nullable', 'array'],
+            'agenda_speakers.*' => ['nullable', 'string', 'max:140'],
+            'agenda_notes' => ['nullable', 'array'],
+            'agenda_notes.*' => ['nullable', 'string', 'max:250'],
         ]);
 
-        unset($validated['info_bg_photo']);
+        $agenda = [];
+        $times = $validated['agenda_times'] ?? [];
+        $titles = $validated['agenda_titles'] ?? [];
+        $speakers = $validated['agenda_speakers'] ?? [];
+        $notes = $validated['agenda_notes'] ?? [];
+        $maxRows = max(count($times), count($titles));
+        for ($i = 0; $i < $maxRows; $i++) {
+            $t = trim((string) ($times[$i] ?? ''));
+            $title = trim((string) ($titles[$i] ?? ''));
+            $spk = trim((string) ($speakers[$i] ?? ''));
+            $note = trim((string) ($notes[$i] ?? ''));
+            if ($t === '' && $title === '') {
+                continue;
+            }
+            $agenda[] = [
+                'time' => $t,
+                'title' => $title,
+                'speaker' => $spk,
+                'note' => $note,
+            ];
+        }
+
+        unset(
+            $validated['info_bg_photo'],
+            $validated['agenda_times'],
+            $validated['agenda_titles'],
+            $validated['agenda_speakers'],
+            $validated['agenda_notes']
+        );
+        $validated['event_agenda'] = $agenda;
 
         // Extract src="..." if user pasted a full <iframe> snippet
         if (! empty($validated['maps_embed_url']) && str_contains($validated['maps_embed_url'], '<iframe')) {

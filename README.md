@@ -1,12 +1,13 @@
-# UndanganKu — Platform SaaS Undangan Pernikahan Digital (Laravel 11 + DOKU)
+# Qavya — Platform SaaS Undangan Digital Multi-Acara (Laravel 11 + DOKU)
 
-Platform SaaS undangan pernikahan digital siap komersialisasi untuk **EO, WO, MUA, vendor pernikahan, maupun pasangan langsung** — lengkap dengan 7 tema interaktif (termasuk tema ala Netflix & Spotify), efek parallax mobile & desktop, pembayaran **DOKU Checkout**, panel **Superadmin**, promo **bonus gratis pasangan setelah transaksi pertama**, voucher diskon, dan program **Affiliate Referral (komisi 10%)**.
+Platform SaaS undangan digital siap komersialisasi untuk **EO, WO, MUA, korporat, maupun personal** yang mendukung **Pernikahan, Acara Resmi/Korporat (Summit/Gala/Seminar), Pesta & Ulang Tahun, hingga Aqiqah & Syukuran** — lengkap dengan **10 tema interaktif** (termasuk tema ala Netflix, Spotify, Executive Summit, Neon Soirée, & Serene Syukuran), efek parallax mobile & desktop, pembayaran **DOKU Checkout**, panel **Superadmin**, promo **bonus gratis setelah transaksi pertama**, voucher diskon, dan program **Affiliate Referral (komisi 10%)**.
 
 ---
 
 ## Fitur Utama
 
-### 1. 7 Tema Undangan Siap Pakai (Ganti 1-Klik)
+### 1. 10 Tema Undangan Multi-Acara Siap Pakai (Ganti 1-Klik)
+**Kategori Pernikahan (7 Tema):**
 - **Japandi Arch & Warm Sun** — Parallax 5-layer taman & paviliun travertine
 - **Royal Javanese Heritage** — Parallax Pendopo Joglo, Merapi senja & pohon kamboja
 - **Botanical Sage Garden** — Parallax gerbang bunga mawar putih terbuka
@@ -15,8 +16,13 @@ Platform SaaS undangan pernikahan digital siap komersialisasi untuk **EO, WO, MU
 - **Cinema Stream (ala Netflix)** — Layar *"Siapa yang menonton?"*, intro tirai sinematik, billboard Top 10 & episode kisah cinta
 - **Wedding Playlist (ala Spotify)** — Cover *Now Playing*, intro piringan vinyl berputar, tracklist acara, lirik kisah cinta & pemutar musik lengket di bawah layar
 
-### 2. Fitur Undangan & Dashboard User (Multi-Pasangan)
-- **1 Akun = Banyak Pasangan Klien** — Cocok untuk EO, WO, MUA (pindah kelola pasangan langsung dari sidebar).
+**Kategori Non-Pernikahan (3 Tema Baru):**
+- **Executive Summit & Formal Gala (`corporate`)** — Undangan resmi korporat, seminar, pelantikan, & gala dinner bernuansa Navy & Champagne Gold dengan **Rundown Timeline** & konfirmasi delegasi
+- **Neon Soirée & Birthday Bash (`party`)** — Cover **VIP Digital Party Pass** bernuansa Midnight Neon & Magenta untuk ulang tahun, Sweet 17, anniversary, & rooftop gathering
+- **Serene Aqiqah & Syukuran (`syukuran`)** — Desain lengkung Pearl & Emerald Sage lengkap dengan **Ayat Suci & Doa Aqiqah (Arab Amiri)**, susunan acara tasyakuran, & doa restu
+
+### 2. Fitur Undangan & Dashboard User (Multi-Acara & Multi-Klien)
+- **1 Akun = Banyak Undangan & Jenis Acara** — Cocok untuk EO, WO, MUA, & Korporat (pindah kelola undangan langsung dari sidebar; form otomatis menyesuaikan Pernikahan vs Non-Pernikahan).
 - **Section Ayat & Rohani Lintas Agama** — Tepat setelah tab Umum & Tema, lengkap dengan preset cepat (Islam QS. Ar-Rum:21 & Adz-Dzariyat:49 dengan tulisan Arab font *Amiri*, Kristen, Katolik, Hindu, Buddha, Universal) & live preview.
 - **Informasi Acara + Dresscode** — Akad, Resepsi, Google Maps, plus **Dresscode** (pilihan beberapa warna + preset palet + upload beberapa foto contoh busana dengan Lightbox zoom).
 - **Our Story, Video Pre-Wedding, Galeri HD, Amplop Digital & QRIS**.
@@ -79,7 +85,7 @@ Container `undanganku-app` akan otomatis memasang `vendor` (jika belum ada), mem
 
 ### 3. Akses Aplikasi
 - **Landing Page:** http://localhost:8787
-- **Live Demo Tema:** http://localhost:8787/demo/japandi (tersedia: `japandi`, `javanese`, `botanical`, `bali`, `celestial`, `netflix`, `spotify`)
+- **Live Demo Tema:** http://localhost:8787/demo/japandi (tersedia 10 tema: `japandi`, `javanese`, `botanical`, `bali`, `celestial`, `netflix`, `spotify`, `corporate`, `party`, `syukuran`)
 - **Dashboard User:** http://localhost:8787/login
 - **Panel Superadmin:** http://localhost:8787/admin
 - **MySQL Forward Port (lokal):** `127.0.0.1:3301`
@@ -107,7 +113,7 @@ nano wedding-saas/.env
 
 Ubah variabel penting berikut di `wedding-saas/.env`:
 ```env
-APP_NAME="UndanganKu"
+APP_NAME="Qavya"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://domainanda.com

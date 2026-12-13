@@ -124,13 +124,13 @@ class Guest extends Model
      */
     public function whatsappMessage(Invitation $invitation): string
     {
-        $template = $invitation->wa_message_template ?: Invitation::defaultWaTemplate();
-        $couple = trim($invitation->groom_nickname . ' & ' . $invitation->bride_nickname);
+        $template = $invitation->wa_message_template ?: Invitation::defaultWaTemplate($invitation->event_type ?: 'wedding');
+        $eventLabel = $invitation->displayName();
         $link = $this->invitationLink($invitation);
 
         return str_replace(
-            ['{sapaan}', '{nama}', '{mempelai}', '{link}'],
-            [$this->salutation ?: 'Bapak/Ibu', $this->name, $couple, $link],
+            ['{sapaan}', '{nama}', '{mempelai}', '{acara}', '{link}'],
+            [$this->salutation ?: 'Bapak/Ibu', $this->name, $eventLabel, $eventLabel, $link],
             $template
         );
     }

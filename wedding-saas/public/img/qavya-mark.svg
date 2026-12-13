@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="qavyaBg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A5A42"/>
+      <stop offset="100%" stop-color="#6B3A28"/>
+    </linearGradient>
+    <linearGradient id="qavyaGold" x1="16" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7E6CE"/>
+      <stop offset="100%" stop-color="#DFB887"/>
+    </linearGradient>
+  </defs>
+  <!-- Architectural Wedding Arch Emblem -->
+  <path d="M8 32C8 16.536 18.745 6 32 6C45.255 6 56 16.536 56 32V52C56 55.314 53.314 58 50 58H14C10.686 58 8 55.314 8 52V32Z" fill="url(#qavyaBg)"/>
+  <path d="M12.5 32.5C12.5 19.6 21.1 10.5 32 10.5C42.9 10.5 51.5 19.6 51.5 32.5V51.2C51.5 52.47 50.47 53.5 49.2 53.5H14.8C13.53 53.5 12.5 52.47 12.5 51.2V32.5Z" stroke="url(#qavyaGold)" stroke-opacity="0.55" stroke-width="1.2"/>
+  <!-- Refined Serif Q Monogram -->
+  <circle cx="31.5" cy="31.5" r="11.5" stroke="url(#qavyaGold)" stroke-width="3.4"/>
+  <path d="M35.5 38.5C38.4 41.2 41.2 44.5 45.2 45.2" stroke="url(#qavyaGold)" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Delicate Diamond Sparkle -->
+  <path d="M32 14.2L33.2 17L36 18.2L33.2 19.4L32 22.2L30.8 19.4L28 18.2L30.8 17L32 14.2Z" fill="#F7E6CE"/>
+</svg>

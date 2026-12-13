@@ -37,6 +37,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }} — {{ $invitation->title }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/qavya-mark.svg') }}" />
     <script>
       if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
@@ -281,7 +282,7 @@
               <p class="couple-bio">{{ $invitation->groom_bio }}</p>
               <div class="couple-parents">
                 <span>Putra dari</span>
-                <strong>{{ $invitation->groom_parents }}</strong>
+                <strong>{{ $invitation->groomParentsLine() }}</strong>
               </div>
             </div>
           </div>
@@ -300,7 +301,7 @@
               <p class="couple-bio">{{ $invitation->bride_bio }}</p>
               <div class="couple-parents">
                 <span>Putri dari</span>
-                <strong>{{ $invitation->bride_parents }}</strong>
+                <strong>{{ $invitation->brideParentsLine() }}</strong>
               </div>
             </div>
           </div>
@@ -709,7 +710,7 @@
         <span class="footer-thanks">Terima Kasih Atas Doa &amp; Kehadiran Anda</span>
         <div class="footer-monogram">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</div>
         <small class="d-block opacity-75">
-          Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none" style="color:var(--cream-accent)">{{ config('app.name', 'UndanganKu') }}</a>
+          Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none" style="color:var(--cream-accent)">{{ config('app.name', 'Qavya') }}</a>
         </small>
       </div>
     </footer>

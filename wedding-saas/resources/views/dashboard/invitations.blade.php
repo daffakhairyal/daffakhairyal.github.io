@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Daftar Undangan Klien')
-@section('heading', 'Daftar Undangan Pasangan')
+@section('title', 'Daftar Undangan')
+@section('heading', 'Daftar Undangan Acara & Klien')
 
 @section('content')
   @php use App\Models\Invitation; @endphp
@@ -10,61 +10,109 @@
   <div class="dash-card p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div>
       <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-        <h2 class="h5 fw-semibold mb-0">Kelola Semua Undangan Klien Anda</h2>
+        <h2 class="h5 fw-semibold mb-0">Kelola Semua Undangan Digital Anda</h2>
         @if ($remainingFree > 0)
           <span class="badge rounded-pill text-bg-success">
-            <i class="bi bi-gift me-1"></i>Bonus Gratis Aktif: Sisa {{ $remainingFree }} / {{ $freeQuota }} Pasangan
+            <i class="bi bi-gift me-1"></i>Bonus Gratis Aktif: Sisa {{ $remainingFree }} / {{ $freeQuota }} Undangan
           </span>
         @elseif (! $hasReceivedBonus && ! empty($bonusEnabled) && ($bonusQuotaSetting ?? 0) > 0)
           <span class="badge rounded-pill text-bg-primary">
-            <i class="bi bi-stars me-1"></i>Promo: Gratis {{ $bonusQuotaSetting }} Pasangan Setelah Transaksi Pertama
+            <i class="bi bi-stars me-1"></i>Promo: Gratis {{ $bonusQuotaSetting }} Undangan Setelah Transaksi Pertama
           </span>
         @else
           <span class="badge rounded-pill text-bg-warning">
-            <i class="bi bi-credit-card me-1"></i>Bayar per Pasangan via DOKU
+            <i class="bi bi-credit-card me-1"></i>Bayar per Undangan via DOKU
           </span>
         @endif
       </div>
       <p class="small text-muted mb-0">
         @if ($remainingFree > 0)
-          Anda masih memiliki <strong>{{ $remainingFree }} kuota bonus gratis</strong> dari transaksi pertama Anda. Buat pasangan baru langsung aktif tanpa biaya!
+          Buat undangan Pernikahan, Acara Resmi/Korporat, Pesta, maupun Aqiqah &amp; Syukuran. Anda memiliki <strong>{{ $remainingFree }} kuota bonus gratis</strong> siap pakai!
         @elseif (! $hasReceivedBonus && ! empty($bonusEnabled) && ($bonusQuotaSetting ?? 0) > 0)
-          Isi data pasangan pertama Anda lalu selesaikan pembayaran via <strong>DOKU Checkout</strong> untuk otomatis membuka <strong>bonus gratis {{ $bonusQuotaSetting }} undangan pasangan berikutnya</strong>.
+          Isi data acara pertama Anda (Pernikahan, Resmi, Pesta, atau Syukuran) lalu selesaikan pembayaran via <strong>DOKU Checkout</strong> untuk otomatis membuka <strong>bonus gratis {{ $bonusQuotaSetting }} undangan berikutnya</strong>.
           @if ($canUseReferralDiscount)
             <span class="text-success fw-semibold">Diskon referral {{ $referralDiscountPercent }}% aktif otomatis di transaksi pertama ini!</span>
           @endif
         @else
-          Isi data pasangan klien terlebih dahulu, lalu lanjutkan pilih paket &amp; pembayaran via <strong>DOKU Checkout</strong>.
+          Buat undangan untuk berbagai acara (Pernikahan, Resmi, Pesta, Syukuran), lalu lanjutkan pilih paket &amp; pembayaran via <strong>DOKU Checkout</strong>.
         @endif
       </p>
     </div>
     <button type="button" class="btn btn-clay px-4" data-bs-toggle="collapse" data-bs-target="#createInvitationBox" aria-expanded="{{ $invitations->isEmpty() ? 'true' : 'false' }}">
-      <i class="bi bi-plus-lg me-1"></i> Buat Undangan Pasangan Baru
+      <i class="bi bi-plus-lg me-1"></i> Buat Undangan Baru
     </button>
   </div>
 
-  <!-- Create New Couple Invitation Form (Open automatically if 0 invitations) -->
+  <!-- Create New Multi-Event Invitation Form -->
   <div class="collapse {{ $invitations->isEmpty() ? 'show' : '' }} mb-4" id="createInvitationBox">
     <div class="dash-card p-4" style="border-color: var(--clay);">
-      <h3 class="h6 fw-semibold mb-3"><i class="bi bi-heart me-1" style="color:var(--clay)"></i> Buat Undangan Pasangan Baru</h3>
-      <form method="POST" action="{{ route('dashboard.invitations.store') }}">
+      <h3 class="h6 fw-semibold mb-3"><i class="bi bi-sparkles me-1" style="color:var(--clay)"></i> Buat Undangan Digital Baru (Multi-Acara)</h3>
+      <form method="POST" action="{{ route('dashboard.invitations.store') }}" id="createInvitationForm">
         @csrf
         <div class="row g-3">
-          <div class="col-md-3 col-6">
-            <label class="form-label small fw-medium">Panggilan Pria <span class="text-danger">*</span></label>
-            <input type="text" name="groom_nickname" value="{{ old('groom_nickname') }}" class="form-control" placeholder="Contoh: Daffa" required />
+          <!-- Step 1: Event Type Selector -->
+          <div class="col-12">
+            <label class="form-label small fw-semibold">1. Pilih Jenis Acara <span class="text-danger">*</span></label>
+            <div class="row g-2">
+              @foreach ($eventTypes as $etKey => $et)
+                <div class="col-6 col-lg-3">
+                  <label class="d-block border rounded-3 p-2.5 h-100 event-type-card" data-event-card="{{ $etKey }}" style="cursor:pointer; background:#faf8f4;">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <input type="radio" name="event_type" value="{{ $etKey }}" class="event-type-radio"
+                        data-default-theme="{{ $et['default_theme'] }}"
+                        {{ old('event_type', $preferredEventType ?? 'wedding') === $etKey ? 'checked' : '' }} />
+                      <i class="bi {{ $et['icon'] }}" style="color:{{ $et['color'] }}"></i>
+                      <span class="small fw-semibold">{{ $et['short'] }}</span>
+                    </div>
+                    <div class="text-muted" style="font-size:0.72rem; line-height:1.35;">{{ $et['description'] }}</div>
+                  </label>
+                </div>
+              @endforeach
+            </div>
           </div>
-          <div class="col-md-3 col-6">
-            <label class="form-label small fw-medium">Nama Lengkap Pria <span class="text-danger">*</span></label>
-            <input type="text" name="groom_full_name" value="{{ old('groom_full_name') }}" class="form-control" placeholder="Daffa Khairy Almayrizq, S.Pt" required />
+
+          <!-- Wedding Fields -->
+          <div class="col-12" id="weddingFieldsWrap">
+            <div class="row g-3">
+              <div class="col-md-3 col-6">
+                <label class="form-label small fw-medium">Panggilan Pria <span class="text-danger">*</span></label>
+                <input type="text" name="groom_nickname" value="{{ old('groom_nickname') }}" class="form-control wedding-req" placeholder="Contoh: Fulan" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small fw-medium">Nama Lengkap Pria <span class="text-danger">*</span></label>
+                <input type="text" name="groom_full_name" value="{{ old('groom_full_name') }}" class="form-control wedding-req" placeholder="Fulan, S.T" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small fw-medium">Panggilan Wanita <span class="text-danger">*</span></label>
+                <input type="text" name="bride_nickname" value="{{ old('bride_nickname') }}" class="form-control wedding-req" placeholder="Contoh: Fulanah" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small fw-medium">Nama Lengkap Wanita <span class="text-danger">*</span></label>
+                <input type="text" name="bride_full_name" value="{{ old('bride_full_name') }}" class="form-control wedding-req" placeholder="Fulanah, S.Pd" />
+              </div>
+            </div>
           </div>
-          <div class="col-md-3 col-6">
-            <label class="form-label small fw-medium">Panggilan Wanita <span class="text-danger">*</span></label>
-            <input type="text" name="bride_nickname" value="{{ old('bride_nickname') }}" class="form-control" placeholder="Contoh: Diva" required />
-          </div>
-          <div class="col-md-3 col-6">
-            <label class="form-label small fw-medium">Nama Lengkap Wanita <span class="text-danger">*</span></label>
-            <input type="text" name="bride_full_name" value="{{ old('bride_full_name') }}" class="form-control" placeholder="Diva Monica, S.Mat" required />
+
+          <!-- Non-Wedding Event Fields -->
+          <div class="col-12 d-none" id="nonWeddingFieldsWrap">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Judul Acara <span class="text-danger">*</span></label>
+                <input type="text" name="title" value="{{ old('title') }}" class="form-control nonwedding-req" id="nonWeddingTitle" placeholder="Contoh: Annual Summit 2026 / Ulang Tahun ke-25 Nadia / Aqiqah Al-Fatih" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Penyelenggara / Host / Nama Ananda <span class="text-danger">*</span></label>
+                <input type="text" name="host_name" value="{{ old('host_name') }}" class="form-control nonwedding-req" id="nonWeddingHost" placeholder="Contoh: PT Nusantara Tbk / Nadia Putri / Muhammad Al-Fatih" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Subjudul / Tema Singkat (opsional)</label>
+                <input type="text" name="event_subtitle" value="{{ old('event_subtitle') }}" class="form-control" placeholder="Contoh: Keynote Forum & Executive Gala Dinner" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Keterangan Host / Orang Tua (opsional)</label>
+                <input type="text" name="host_role" value="{{ old('host_role') }}" class="form-control" placeholder="Contoh: Dewan Direksi / Putra dari Bpk. Fulan & Ibu Fulanah" />
+              </div>
+            </div>
           </div>
 
           <div class="col-md-4">
@@ -84,15 +132,18 @@
           </div>
 
           <div class="col-12">
-            <label class="form-label small fw-medium">Pilih Tema Undangan</label>
+            <label class="form-label small fw-semibold">2. Pilih Tema Undangan ({{ count($themes) }} Tema Multi-Acara)</label>
             <div class="row g-2">
               @foreach ($themes as $key => $t)
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-3 theme-pick-col" data-theme-cat="{{ $t['category'] ?? 'wedding' }}">
                   <label class="d-block border rounded-3 p-2 h-100" style="cursor:pointer; background:#faf8f4;">
                     <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-2 mb-1" style="height:76px; object-fit:cover;" />
-                    <div class="d-flex align-items-center gap-1">
-                      <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $preferredTheme) === $key ? 'checked' : '' }} />
-                      <span style="font-size:0.75rem" class="fw-semibold text-truncate">{{ $t['short'] ?? explode(' ', $t['name'])[0] }}</span>
+                    <div class="d-flex align-items-center justify-content-between gap-1">
+                      <div class="d-flex align-items-center gap-1 min-w-0">
+                        <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $preferredTheme) === $key ? 'checked' : '' }} />
+                        <span style="font-size:0.75rem" class="fw-semibold text-truncate">{{ $t['short'] ?? explode(' ', $t['name'])[0] }}</span>
+                      </div>
+                      <span class="badge text-bg-light border" style="font-size:0.62rem;">{{ $eventTypes[$t['category'] ?? 'wedding']['short'] ?? 'Acara' }}</span>
                     </div>
                   </label>
                 </div>
@@ -153,8 +204,17 @@
               </div>
             </div>
             <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white">
-              <div class="font-serif fst-italic fs-3 lh-1">{{ $inv->groom_nickname }} &amp; {{ $inv->bride_nickname }}</div>
-              <div class="small opacity-75 text-truncate">{{ $inv->groom_full_name }} &amp; {{ $inv->bride_full_name }}</div>
+              <span class="badge rounded-pill mb-1" style="background:{{ $inv->eventTypeMeta()['color'] }}; font-size:0.64rem;">
+                <i class="bi {{ $inv->eventTypeMeta()['icon'] }} me-1"></i>{{ $inv->eventTypeMeta()['short'] }}
+              </span>
+              <div class="font-serif fst-italic fs-4 lh-1 text-truncate">{{ $inv->displayName() }}</div>
+              <div class="small opacity-75 text-truncate">
+                @if ($inv->isWedding())
+                  {{ $inv->groom_full_name }} &amp; {{ $inv->bride_full_name }}
+                @else
+                  {{ $inv->host_name ?: $inv->event_subtitle ?: $inv->event_city }}
+                @endif
+              </div>
             </div>
           </div>
 
@@ -200,7 +260,7 @@
               <a href="{{ $liveUrl }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Lihat Undangan Live">
                 <i class="bi bi-box-arrow-up-right"></i>
               </a>
-              <form method="POST" action="{{ route('dashboard.invitations.destroy', $inv) }}" onsubmit="return confirm('Hapus undangan {{ $inv->groom_nickname }} & {{ $inv->bride_nickname }} beserta seluruh tamu dan RSVP-nya?')">
+              <form method="POST" action="{{ route('dashboard.invitations.destroy', $inv) }}" onsubmit="return confirm('Hapus undangan {{ addslashes($inv->displayName()) }} beserta seluruh tamu dan RSVP-nya?')">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus Undangan"><i class="bi bi-trash"></i></button>
@@ -213,10 +273,53 @@
       <div class="col-12">
         <div class="dash-card p-5 text-center text-muted">
           <i class="bi bi-envelope-heart fs-1 d-block mb-2" style="color:var(--clay)"></i>
-          <div class="fw-semibold text-dark mb-1">Belum Ada Undangan Pasangan</div>
-          <p class="small mb-0">Isi formulir di atas untuk membuat undangan pasangan pertama Anda.</p>
+          <div class="fw-semibold text-dark mb-1">Belum Ada Undangan</div>
+          <p class="small mb-0">Isi formulir di atas untuk membuat undangan pertama Anda (Pernikahan, Resmi, Pesta, atau Syukuran).</p>
         </div>
       </div>
     @endforelse
   </div>
+
+  @push('scripts')
+  <script>
+    (function () {
+      const radios = document.querySelectorAll('.event-type-radio');
+      const weddingWrap = document.getElementById('weddingFieldsWrap');
+      const nonWeddingWrap = document.getElementById('nonWeddingFieldsWrap');
+      const weddingReqs = document.querySelectorAll('.wedding-req');
+      const nonWeddingReqs = document.querySelectorAll('.nonwedding-req');
+
+      function syncEventType(autoSelectTheme) {
+        const checked = document.querySelector('.event-type-radio:checked');
+        const type = checked ? checked.value : 'wedding';
+        const isWedding = type === 'wedding';
+
+        if (weddingWrap) weddingWrap.classList.toggle('d-none', !isWedding);
+        if (nonWeddingWrap) nonWeddingWrap.classList.toggle('d-none', isWedding);
+
+        weddingReqs.forEach((el) => { el.required = isWedding; });
+        nonWeddingReqs.forEach((el) => { el.required = !isWedding; });
+
+        document.querySelectorAll('.event-type-card').forEach((card) => {
+          const active = card.dataset.eventCard === type;
+          card.style.borderColor = active ? 'var(--clay)' : '';
+          card.style.background = active ? 'var(--clay-soft)' : '#faf8f4';
+        });
+
+        document.querySelectorAll('.theme-pick-col').forEach((col) => {
+          const match = col.dataset.themeCat === type;
+          col.style.opacity = match ? '1' : '0.62';
+        });
+
+        if (autoSelectTheme && checked && checked.dataset.defaultTheme) {
+          const targetRadio = document.querySelector('input[name="theme"][value="' + checked.dataset.defaultTheme + '"]');
+          if (targetRadio) targetRadio.checked = true;
+        }
+      }
+
+      radios.forEach((r) => r.addEventListener('change', () => syncEventType(true)));
+      syncEventType(false);
+    })();
+  </script>
+  @endpush
 @endsection

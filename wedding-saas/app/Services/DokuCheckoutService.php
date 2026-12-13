@@ -78,7 +78,7 @@ class DokuCheckoutService
 
         $dueMinutes = max(15, (int) config('services.doku.payment_due_minutes', 60));
         $pairName = $order->invitation
-            ? "{$order->invitation->groom_nickname} dan {$order->invitation->bride_nickname}"
+            ? $order->invitation->displayName()
             : 'Undangan Baru';
         $pkgName = $order->package?->name ?? 'Paket Undangan';
 
@@ -109,7 +109,7 @@ class DokuCheckoutService
             'customer' => [
                 'id' => 'USR-' . $order->user_id,
                 'name' => $customerName,
-                'email' => trim((string) ($order->user->email ?? 'customer@undanganku.id')),
+                'email' => trim((string) ($order->user->email ?? 'customer@qavya.id')),
             ],
         ];
 

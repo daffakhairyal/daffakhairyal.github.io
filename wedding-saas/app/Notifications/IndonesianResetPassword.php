@@ -17,7 +17,7 @@ class IndonesianResetPassword extends ResetPassword
         $expire = config('auth.passwords.' . config('auth.defaults.passwords') . '.expire', 60);
 
         return (new MailMessage)
-            ->subject('Reset Password Akun ' . config('app.name', 'UndanganKu'))
+            ->subject('Reset Password Akun ' . config('app.name', 'Qavya'))
             ->greeting('Halo ' . ($notifiable->name ?? 'Pengguna') . ',')
             ->line('Kami menerima permintaan untuk mengatur ulang password akun Anda.')
             ->action('Atur Ulang Password', $url)

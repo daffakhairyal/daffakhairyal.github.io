@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@yield('title', 'Superadmin') — {{ config('app.name', 'UndanganKu') }}</title>
+    <title>@yield('title', 'Superadmin') — {{ config('app.name', 'Qavya') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/qavya-mark.svg') }}" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" />
@@ -39,8 +40,8 @@
     <div class="adm-shell">
       <aside class="adm-sidebar p-3">
         <div class="px-2 py-2 mb-3 border-bottom" style="border-color:rgba(255,255,255,0.12)!important;">
-          <a href="{{ route('admin.dashboard') }}" class="text-decoration-none font-serif fst-italic fs-3 fw-semibold text-white">
-            Undangan<span style="color:var(--adm-accent)">Ku</span>
+          <a href="{{ route('admin.dashboard') }}" class="text-decoration-none d-inline-block mb-1">
+            @include('partials.qavya-brand', ['variant' => 'dark', 'size' => 34, 'textClass' => 'fs-3'])
           </a>
           <div class="small" style="color:var(--adm-accent); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;">
             <i class="bi bi-shield-check me-1"></i>Superadmin Panel

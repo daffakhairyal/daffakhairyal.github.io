@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ config('app.name', 'UndanganKu') }} — Platform Undangan Pernikahan Digital Estetik</title>
+    <title>{{ config('app.name', 'Qavya') }} — Platform Undangan Digital Multi-Acara Estetik</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/qavya-mark.svg') }}" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -122,6 +123,23 @@
         font-weight: 600;
       }
       .section-pad { padding: 5rem 0; }
+      .theme-filter-btn {
+        border: 1px solid var(--hairline);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 0.48rem 1.05rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .theme-filter-btn:hover,
+      .theme-filter-btn.is-active {
+        background: var(--clay);
+        border-color: var(--clay);
+        color: #fff;
+      }
       .price-featured {
         border: 2px solid var(--clay);
         background: #fffdf9;
@@ -133,8 +151,8 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg sticky-top nav-glass py-3">
       <div class="container">
-        <a class="navbar-brand font-serif fst-italic fs-3 fw-semibold" href="{{ route('landing') }}" style="color:var(--ink)">
-          Undangan<span style="color:var(--clay)">Ku</span>
+        <a class="navbar-brand d-inline-flex align-items-center" href="{{ route('landing') }}">
+          @include('partials.qavya-brand', ['size' => 34, 'textClass' => 'fs-3'])
         </a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#lpNav">
           <span class="navbar-toggler-icon"></span>
@@ -163,21 +181,21 @@
       <div class="container">
         <div class="row align-items-center g-5">
           <div class="col-lg-6">
-            <span class="eyebrow d-inline-block mb-2">Platform Undangan Digital · Untuk WO, EO, MUA &amp; Pasangan</span>
+            <span class="eyebrow d-inline-block mb-2">Platform Undangan Digital Multi-Acara · EO, WO, Korporat &amp; Personal</span>
             <h1 class="display-4 fw-semibold lh-sm mb-3">
-              Kelola Banyak Undangan <span class="fst-italic" style="color:var(--clay)">Estetik &amp; Interaktif</span> dari 1 Dashboard
+              Satu Platform untuk <span class="fst-italic" style="color:var(--clay)">Segala Jenis Undangan</span> Digital
             </h1>
             <p class="mb-4" style="color:var(--muted); font-size:1.02rem; line-height:1.8;">
-              Dirancang khusus untuk <strong>Wedding Organizer (WO), EO, MUA, Vendor</strong>, maupun pasangan. Satu akun bisa membuat dan mengelola banyak undangan klien—lengkap dengan daftar tamu WA otomatis, mode privat 1 perangkat, video prewed, Our Story berlatar blur, dan rekap RSVP.
+              Buat dan kelola undangan <strong>Pernikahan, Acara Resmi &amp; Korporat (Summit/Gala/Seminar), Pesta &amp; Ulang Tahun, hingga Aqiqah &amp; Syukuran</strong> dari 1 dashboard—lengkap dengan rundown acara, dresscode, daftar tamu WA 1-klik, mode privat 1 perangkat, dan RSVP real-time.
             </p>
             <div class="d-flex flex-wrap gap-3">
               <a href="{{ route('register') }}" class="btn btn-clay">Mulai Buat Sekarang — Gratis</a>
-              <a href="{{ route('demo.show', 'japandi') }}" class="btn btn-outline-clay">
-                <i class="bi bi-play-circle me-1"></i> Lihat Live Demo
+              <a href="#tema" class="btn btn-outline-clay">
+                <i class="bi bi-grid me-1"></i> Jelajahi {{ count($themes) }} Live Demo
               </a>
             </div>
             <div class="d-flex flex-wrap gap-4 mt-4 pt-3 border-top" style="border-color:var(--hairline)!important">
-              <div><strong class="fs-5 font-serif">Multi-Klien</strong><div class="small" style="color:var(--muted)">1 Akun Banyak Pasangan</div></div>
+              <div><strong class="fs-5 font-serif">4 Kategori</strong><div class="small" style="color:var(--muted)">Nikah · Resmi · Pesta · Syukuran</div></div>
               <div><strong class="fs-5 font-serif">{{ count($themes) }} Tema</strong><div class="small" style="color:var(--muted)">Siap Pakai &amp; Ganti 1-Klik</div></div>
               <div><strong class="fs-5 font-serif">Mode Privat</strong><div class="small" style="color:var(--muted)">Opsi 1 Device / Rombongan</div></div>
             </div>
@@ -188,7 +206,7 @@
               <img src="{{ asset('img/japandi-hero.jpg') }}" alt="Preview Japandi Wedding" />
               <div class="hero-phone-overlay">
                 <span class="small text-uppercase" style="letter-spacing:0.22em; color:#f2dec5">Live Theme Preview</span>
-                <h3 class="font-serif fst-italic fs-2 my-1">Daffa &amp; Diva</h3>
+                <h3 class="font-serif fst-italic fs-2 my-1">Fulan &amp; Fulanah</h3>
                 <p class="small opacity-75 mb-3">Kepada Yth. Bapak Budi Santoso dan Pasangan</p>
                 <a href="{{ route('demo.show', 'japandi') }}" class="btn btn-sm rounded-pill px-4 fw-semibold mx-auto" style="background:#faf6ee; color:#24201d;">
                   Buka Live Demo →
@@ -211,12 +229,12 @@
         <div class="row g-4">
           @php
             $features = [
-              ['bi-whatsapp', 'Daftar Tamu & Kirim WA Otomatis', 'Input nama, nomor telepon, dan WhatsApp tamu di dashboard. Kirim undangan personal dengan nama tamu otomatis dalam 1 klik.'],
-              ['bi-images', 'Our Story Berlatar Blur Dinamis', 'Ceritakan kisah cinta dari pertama bertemu hingga lamaran dengan efek pergantian foto background blur yang romantis.'],
-              ['bi-film', 'Video Pre-Wedding & Galeri Lightbox', 'Sematkan film pre-wedding YouTube (musik latar otomatis jeda saat diputar) serta galeri foto berbingkai lengkung.'],
-              ['bi-check2-circle', 'Buku Tamu & RSVP Real-time', 'Tamu bisa konfirmasi hadir/tidak hadir, jumlah tamu, dan mengirim doa langsung masuk ke rekap dashboard Anda.'],
-              ['bi-gift', 'Amplop Digital & Salin Rekening', 'Sertakan nomor rekening bank (BCA, Mandiri, dll.) dengan tombol salin cepat serta QRIS / Saweria.'],
-              ['bi-palette', 'Ganti Tema Kapan Saja', 'Pilih 7 tema premium (Japandi, Royal Javanese, Botanical Sage, Bali Sunset, Celestial, ala Netflix & ala Spotify) tanpa mengisi ulang data.'],
+              ['bi-whatsapp', 'Daftar Tamu & Kirim WA Otomatis', 'Input nama, nomor telepon, dan WhatsApp tamu di dashboard. Kirim undangan personal dengan template sesuai jenis acara dalam 1 klik.'],
+              ['bi-list-check', 'Rundown Acara & Our Story Dinamis', 'Tampilkan susunan acara detail (summit, gala, pesta, aqiqah) atau kisah cinta berlatar blur dinamis untuk undangan pernikahan.'],
+              ['bi-stars', 'Dresscode, Video & Galeri HD', 'Lengkapi undangan dengan palet warna & foto contoh dresscode, video teaser YouTube, serta galeri foto Lightbox.'],
+              ['bi-check2-circle', 'Buku Tamu & RSVP Real-time', 'Tamu bisa konfirmasi kehadiran, jumlah delegasi/pax, dan mengirim ucapan atau doa yang langsung terekap di dashboard.'],
+              ['bi-gift', 'Amplop / Kado Digital & QRIS', 'Sertakan nomor rekening bank (BCA, Mandiri, BSI, dll.) dengan tombol salin cepat serta QRIS sesuai kebutuhan acara.'],
+              ['bi-palette', '10 Tema Multi-Acara Siap Pakai', 'Pilih 7 tema Pernikahan (termasuk ala Netflix & Spotify) ditambah tema Acara Resmi/Korporat, Pesta/Ulang Tahun, dan Aqiqah/Syukuran.'],
             ];
           @endphp
           @foreach ($features as [$icon, $title, $desc])
@@ -233,22 +251,43 @@
     </section>
 
     <!-- Katalog Tema & Preview Demo -->
+    @php $eventTypes = \App\Models\Invitation::eventTypes(); @endphp
     <section id="tema" class="section-pad">
       <div class="container">
-        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-5">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
           <div>
-            <span class="eyebrow">Katalog Tema &amp; Live Demo</span>
-            <h2 class="display-6 fst-italic mt-1 mb-0">Coba Langsung Desain Favoritmu</h2>
+            <span class="eyebrow">Katalog {{ count($themes) }} Tema &amp; Live Demo</span>
+            <h2 class="display-6 fst-italic mt-1 mb-0">Desain untuk Setiap Jenis Acara</h2>
           </div>
-          <p class="small mb-0" style="color:var(--muted); max-width:420px">Klik <strong>Live Demo</strong> untuk merasakan animasi, musik latar, video, dan pergantian background Our Story secara langsung.</p>
+          <p class="small mb-0" style="color:var(--muted); max-width:440px">Pilih kategori acara di bawah dan klik <strong>Live Demo</strong> untuk mencoba pengalaman undangan secara langsung.</p>
         </div>
 
-        <div class="row g-4">
+        <!-- Category Filter Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4" id="themeFilterBar">
+          <button type="button" class="theme-filter-btn is-active" data-filter="all">
+            Semua Tema ({{ count($themes) }})
+          </button>
+          @foreach ($eventTypes as $etKey => $et)
+            @php $catCount = collect($themes)->where('category', $etKey)->count(); @endphp
+            <button type="button" class="theme-filter-btn" data-filter="{{ $etKey }}">
+              <i class="bi {{ $et['icon'] }} me-1"></i>{{ $et['short'] }} ({{ $catCount }})
+            </button>
+          @endforeach
+        </div>
+
+        <div class="row g-4" id="themeCatalogGrid">
           @foreach ($themes as $key => $t)
-            <div class="col-md-6 col-lg-4">
+            @php
+              $cat = $t['category'] ?? 'wedding';
+              $catMeta = $eventTypes[$cat] ?? $eventTypes['wedding'];
+            @endphp
+            <div class="col-md-6 col-lg-4 theme-catalog-item" data-category="{{ $cat }}">
               <div class="theme-card h-100 d-flex flex-column">
                 <div class="theme-thumb">
                   <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" />
+                  <span class="position-absolute top-0 start-0 m-3 badge rounded-pill" style="background:{{ $catMeta['color'] }}; color:#fff;">
+                    <i class="bi {{ $catMeta['icon'] }} me-1"></i>{{ $catMeta['short'] }}
+                  </span>
                   <span class="position-absolute top-0 end-0 m-3 badge rounded-pill" style="background:rgba(24,18,14,0.78); color:#f2dec5;">{{ $t['badge'] }}</span>
                 </div>
                 <div class="p-4 flex-grow-1 d-flex flex-column">
@@ -353,11 +392,27 @@
     <!-- Footer -->
     <footer class="py-4 border-top text-center small" style="border-color:var(--hairline)!important; color:var(--muted)">
       <div class="container">
-        <div class="font-serif fst-italic fs-4 mb-1" style="color:var(--ink)">Undangan<span style="color:var(--clay)">Ku</span></div>
-        <div>&copy; {{ date('Y') }} Platform Undangan Pernikahan Digital.</div>
+        <div class="mb-2">@include('partials.qavya-brand', ['size' => 28, 'textClass' => 'fs-4'])</div>
+        <div>&copy; {{ date('Y') }} Qavya — Platform Undangan Digital Multi-Acara.</div>
       </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function () {
+        const btns = document.querySelectorAll('.theme-filter-btn');
+        const items = document.querySelectorAll('.theme-catalog-item');
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter || 'all';
+            btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+            items.forEach((card) => {
+              const show = filter === 'all' || card.dataset.category === filter;
+              card.classList.toggle('d-none', !show);
+            });
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

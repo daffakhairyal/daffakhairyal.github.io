@@ -11,11 +11,11 @@
     @foreach ([
       'general' => ['bi-palette', 'Umum & Tema'],
       'spiritual' => ['bi-book-half', 'Ayat & Rohani'],
-      'couple' => ['bi-heart', 'Mempelai'],
-      'event' => ['bi-calendar-event', 'Acara & Lokasi'],
-      'story' => ['bi-journal-bookmark', 'Our Story'],
+      'couple' => [$invitation->isWedding() ? 'bi-heart' : 'bi-person-badge', $invitation->isWedding() ? 'Mempelai' : 'Profil Acara & Host'],
+      'event' => ['bi-calendar-event', 'Acara, Rundown & Lokasi'],
+      'story' => ['bi-journal-bookmark', $invitation->isWedding() ? 'Our Story' : 'Highlight Acara'],
       'media' => ['bi-film', 'Video & Galeri'],
-      'gifts' => ['bi-gift', 'Amplop Digital'],
+      'gifts' => ['bi-gift', 'Amplop / Kado Digital'],
     ] as $tabKey => [$icon, $label])
       <li class="nav-item">
         <a href="{{ route('dashboard.content', ['tab' => $tabKey]) }}"
@@ -48,6 +48,27 @@
           <div class="col-md-6">
             <label class="form-label small fw-medium">Judul Cover Undangan</label>
             <input type="text" name="title" value="{{ old('title', $invitation->title) }}" class="form-control" required />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Jenis Acara</label>
+            <select name="event_type" class="form-select">
+              @foreach ($eventTypes as $etKey => $et)
+                <option value="{{ $etKey }}" {{ old('event_type', $invitation->event_type ?: 'wedding') === $etKey ? 'selected' : '' }}>
+                  {{ $et['label'] }}
+                </option>
+              @endforeach
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Penyelenggara / Host / Ananda</label>
+            <input type="text" name="host_name" value="{{ old('host_name', $invitation->host_name) }}" class="form-control" placeholder="PT Nusantara / Nadia / Al-Fatih" />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Subjudul Acara (opsional)</label>
+            <input type="text" name="event_subtitle" value="{{ old('event_subtitle', $invitation->event_subtitle) }}" class="form-control" placeholder="Keynote Forum / Turning 25 / Tasyakuran" />
           </div>
 
           <div class="col-md-6">
@@ -256,11 +277,39 @@
     @endpush
   @endif
 
-  {{-- TAB 2: COUPLE --}}
+  {{-- TAB 2: COUPLE / HOST PROFILE --}}
   @if ($activeTab === 'couple')
     <form method="POST" action="{{ route('dashboard.content.couple') }}" enctype="multipart/form-data">
       @csrf
       @method('PUT')
+      @if (! $invitation->isWedding())
+        <div class="dash-card p-4 mb-4">
+          <h2 class="h6 fw-semibold mb-3"><i class="bi bi-person-badge me-1" style="color:var(--clay)"></i> Profil Penyelenggara / Tuan Rumah / Celebrant</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Nama Penyelenggara / Host / Nama Ananda</label>
+              <input type="text" name="host_name" value="{{ old('host_name', $invitation->host_name) }}" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Jabatan / Peran / Orang Tua</label>
+              <input type="text" name="host_role" value="{{ old('host_role', $invitation->host_role) }}" class="form-control" placeholder="Contoh: Dewan Direksi / Putra Bpk. Fulan & Ibu Fulanah" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Deskripsi / Bio Singkat</label>
+              <textarea name="groom_bio" rows="3" class="form-control">{{ old('groom_bio', $invitation->groom_bio) }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Foto Profil Host / Ananda</label>
+              <input type="file" name="groom_photo" accept="image/*" class="form-control" />
+              <img src="{{ Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg') }}" class="rounded-3 border mt-2" style="height:88px;width:88px;object-fit:cover;" alt="Host" />
+            </div>
+          </div>
+          <input type="hidden" name="groom_nickname" value="{{ $invitation->groom_nickname }}" />
+          <input type="hidden" name="groom_full_name" value="{{ $invitation->groom_full_name }}" />
+          <input type="hidden" name="bride_nickname" value="{{ $invitation->bride_nickname }}" />
+          <input type="hidden" name="bride_full_name" value="{{ $invitation->bride_full_name }}" />
+        </div>
+      @else
       <div class="row g-4">
         <div class="col-lg-6">
           <div class="dash-card p-4 h-100">
@@ -274,8 +323,9 @@
               <input type="text" name="groom_full_name" value="{{ old('groom_full_name', $invitation->groom_full_name) }}" class="form-control" required />
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-medium">Nama Orang Tua</label>
-              <input type="text" name="groom_parents" value="{{ old('groom_parents', $invitation->groom_parents) }}" class="form-control" placeholder="Bpk. ... & Ibu ..." />
+              <label class="form-label small fw-medium">Nama Orang Tua (bin)</label>
+              <input type="text" name="groom_parents" value="{{ old('groom_parents', $invitation->groom_parents) }}" class="form-control" placeholder="Bpk. Fulan &amp; Ibu Fulanah" />
+              <div class="form-text">Akan otomatis ditampilkan sebagai <em>bin {{ $invitation->groom_parents ?: 'Bpk. Fulan & Ibu Fulanah' }}</em>.</div>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-medium">Bio Singkat</label>
@@ -301,8 +351,9 @@
               <input type="text" name="bride_full_name" value="{{ old('bride_full_name', $invitation->bride_full_name) }}" class="form-control" required />
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-medium">Nama Orang Tua</label>
-              <input type="text" name="bride_parents" value="{{ old('bride_parents', $invitation->bride_parents) }}" class="form-control" placeholder="Bpk. ... & Ibu ..." />
+              <label class="form-label small fw-medium">Nama Orang Tua (binti)</label>
+              <input type="text" name="bride_parents" value="{{ old('bride_parents', $invitation->bride_parents) }}" class="form-control" placeholder="Bpk. Fulan &amp; Ibu Fulanah" />
+              <div class="form-text">Akan otomatis ditampilkan sebagai <em>binti {{ $invitation->bride_parents ?: 'Bpk. Fulan & Ibu Fulanah' }}</em>.</div>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-medium">Bio Singkat</label>
@@ -316,8 +367,9 @@
           </div>
         </div>
       </div>
+      @endif
       <div class="mt-4">
-        <button type="submit" class="btn btn-clay px-4">Simpan Data Mempelai</button>
+        <button type="submit" class="btn btn-clay px-4">{{ $invitation->isWedding() ? 'Simpan Data Mempelai' : 'Simpan Profil Acara & Host' }}</button>
       </div>
     </form>
   @endif
@@ -390,12 +442,63 @@
               </div>
             </div>
           </div>
+
+          <!-- RUNDOWN / SUSUNAN ACARA (Tampil di Tema Resmi, Pesta & Syukuran) -->
+          @php $agendaRows = array_values($invitation->event_agenda ?? []); @endphp
+          <div class="col-12 border-top pt-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div>
+                <h3 class="small text-uppercase fw-bold text-muted mb-0">Susunan Acara / Rundown Detail (opsional)</h3>
+                <div class="text-muted" style="font-size:0.75rem;">Tampil rapi sebagai timeline pada tema <strong>Resmi &amp; Korporat</strong>, <strong>Pesta</strong>, dan <strong>Aqiqah &amp; Syukuran</strong>.</div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="addAgendaRow()">
+                <i class="bi bi-plus-lg me-1"></i> Tambah Baris Rundown
+              </button>
+            </div>
+            <div id="agendaRowsWrap" class="d-flex flex-column gap-2">
+              @foreach ($agendaRows as $ag)
+                <div class="row g-2 align-items-center border rounded-3 p-2 bg-light agenda-row">
+                  <div class="col-md-2">
+                    <input type="text" name="agenda_times[]" value="{{ $ag['time'] ?? '' }}" class="form-control form-control-sm" placeholder="19.00 – 20.00 WIB" />
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="agenda_titles[]" value="{{ $ag['title'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul Sesi / Acara" />
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="agenda_speakers[]" value="{{ $ag['speaker'] ?? '' }}" class="form-control form-control-sm" placeholder="Pembicara / Lokasi Ruangan" />
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="agenda_notes[]" value="{{ $ag['note'] ?? '' }}" class="form-control form-control-sm" placeholder="Catatan singkat" />
+                  </div>
+                  <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.agenda-row').remove()" title="Hapus"><i class="bi bi-x-lg"></i></button>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          </div>
         </div>
         <div class="mt-4">
-          <button type="submit" class="btn btn-clay px-4">Simpan Jadwal &amp; Lokasi</button>
+          <button type="submit" class="btn btn-clay px-4">Simpan Jadwal, Rundown &amp; Lokasi</button>
         </div>
       </form>
     </div>
+
+    <script>
+      function addAgendaRow() {
+        const wrap = document.getElementById('agendaRowsWrap');
+        if (!wrap) return;
+        const row = document.createElement('div');
+        row.className = 'row g-2 align-items-center border rounded-3 p-2 bg-light agenda-row';
+        row.innerHTML =
+          '<div class="col-md-2"><input type="text" name="agenda_times[]" class="form-control form-control-sm" placeholder="19.00 – 20.00 WIB" /></div>' +
+          '<div class="col-md-3"><input type="text" name="agenda_titles[]" class="form-control form-control-sm" placeholder="Judul Sesi / Acara" /></div>' +
+          '<div class="col-md-3"><input type="text" name="agenda_speakers[]" class="form-control form-control-sm" placeholder="Pembicara / Lokasi Ruangan" /></div>' +
+          '<div class="col-md-3"><input type="text" name="agenda_notes[]" class="form-control form-control-sm" placeholder="Catatan singkat" /></div>' +
+          '<div class="col-md-1 text-end"><button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest(\'.agenda-row\').remove()" title="Hapus"><i class="bi bi-x-lg"></i></button></div>';
+        wrap.appendChild(row);
+      }
+    </script>
 
     <!-- DRESSCODE ACARA: PILIHAN WARNA & FOTO CONTOH -->
     @php
@@ -406,7 +509,7 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
           <h2 class="h6 fw-semibold mb-0"><i class="bi bi-stars me-1" style="color:var(--clay)"></i> Dresscode Acara (Pilihan Warna &amp; Foto Contoh)</h2>
-          <p class="small text-muted mb-0">Tampil di dalam section <strong>Informasi Acara</strong> pada semua 7 tema undangan.</p>
+          <p class="small text-muted mb-0">Tampil di dalam section <strong>Informasi Acara</strong> pada semua {{ count($themes) }} tema undangan.</p>
         </div>
       </div>
 

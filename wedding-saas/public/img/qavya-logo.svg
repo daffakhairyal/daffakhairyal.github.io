@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" fill="none">
+  <defs>
+    <linearGradient id="qlBg" x1="4" y1="2" x2="46" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A5A42"/>
+      <stop offset="100%" stop-color="#6B3A28"/>
+    </linearGradient>
+    <linearGradient id="qlGold" x1="12" y1="8" x2="42" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7E6CE"/>
+      <stop offset="100%" stop-color="#DFB887"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2, 2)">
+    <path d="M4 25C4 12.2 12.8 3.5 24 3.5C35.2 3.5 44 12.2 44 25V43C44 45.76 41.76 48 39 48H9C6.24 48 4 45.76 4 43V25Z" fill="url(#qlBg)"/>
+    <path d="M7.6 25.4C7.6 14.8 14.9 7.2 24 7.2C33.1 7.2 40.4 14.8 40.4 25.4V42.4C40.4 43.5 39.5 44.4 38.4 44.4H9.6C8.5 44.4 7.6 43.5 7.6 42.4V25.4Z" stroke="url(#qlGold)" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="23.6" cy="25.2" r="9.4" stroke="url(#qlGold)" stroke-width="2.8"/>
+    <path d="M26.9 31C29.3 33.2 31.6 35.9 34.9 36.5" stroke="url(#qlGold)" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M24 10.6L25 12.9L27.3 13.9L25 14.9L24 17.2L23 14.9L20.7 13.9L23 12.9L24 10.6Z" fill="#F7E6CE"/>
+  </g>
+  <text x="58" y="38" font-family="'Cormorant Garamond', Georgia, serif" font-size="35" font-style="italic" font-weight="600" letter-spacing="0.5" fill="#262320">Qav<tspan fill="#9A5A42">ya</tspan></text>
+</svg>

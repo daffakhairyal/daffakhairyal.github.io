@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'admin@undanganku.id'],
             [
-                'name' => 'Superadmin UndanganKu',
+                'name' => 'Superadmin Qavya',
                 'password' => Hash::make('admin123'),
                 'is_superadmin' => true,
                 'free_quota' => 999,
@@ -65,14 +65,16 @@ class DatabaseSeeder extends Seeder
         $user->ensureReferralCode();
 
         if ($user->invitations()->count() === 0) {
-            // Klien 1: Daffa & Diva (Tema Japandi)
+            // Klien 1: Fulan & Fulanah (Tema Japandi)
             $inv1 = Invitation::createStarterForUser($user, [
-                'slug' => 'daffa-diva',
+                'slug' => 'fulan-fulanah',
                 'theme' => 'japandi',
-                'groom_nickname' => 'Daffa',
-                'groom_full_name' => 'Daffa Khairy Almayrizq, S.Pt',
-                'bride_nickname' => 'Diva',
-                'bride_full_name' => 'Diva Monica, S.Mat',
+                'groom_nickname' => 'Fulan',
+                'groom_full_name' => 'Fulan, S.T',
+                'groom_parents' => 'Bpk. Fulan & Ibu Fulanah',
+                'bride_nickname' => 'Fulanah',
+                'bride_full_name' => 'Fulanah, S.Pd',
+                'bride_parents' => 'Bpk. Fulan & Ibu Fulanah',
                 'event_city' => 'Jakarta, Indonesia',
                 'is_private' => false,
                 'payment_status' => 'free',
@@ -117,7 +119,7 @@ class DatabaseSeeder extends Seeder
                     'guest_name' => 'Budi Santoso',
                     'guest_count' => 2,
                     'attendance' => 'hadir',
-                    'message' => 'Selamat menempuh hidup baru Daffa & Diva! Semoga sakinah, mawaddah, warahmah.',
+                    'message' => 'Selamat menempuh hidup baru Fulan & Fulanah! Semoga sakinah, mawaddah, warahmah.',
                 ],
                 [
                     'guest_name' => 'Raka & Dina',

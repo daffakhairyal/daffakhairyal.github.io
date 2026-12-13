@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@yield('title', 'Dashboard') — {{ config('app.name', 'UndanganKu') }}</title>
+    <title>@yield('title', 'Dashboard') — {{ config('app.name', 'Qavya') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/qavya-mark.svg') }}" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" />
@@ -79,21 +80,21 @@
       <!-- Desktop Sidebar -->
       <aside class="dash-sidebar p-3">
         <div class="px-2 py-2 mb-2">
-          <a href="{{ route('landing') }}" class="text-decoration-none font-serif fst-italic fs-3 fw-semibold" style="color:var(--ink)">
-            Undangan<span style="color:var(--clay)">Ku</span>
+          <a href="{{ route('landing') }}" class="text-decoration-none d-inline-block">
+            @include('partials.qavya-brand', ['size' => 34, 'textClass' => 'fs-3'])
           </a>
-          <div class="small text-muted">Workspace EO · WO · MUA</div>
+          <div class="small text-muted mt-1">Workspace EO · WO · MUA</div>
         </div>
 
-        <!-- Active Couple Switcher -->
+        <!-- Active Event Switcher -->
         <div class="switcher-box mb-3">
           <div class="text-muted text-uppercase fw-semibold mb-1" style="font-size:0.64rem; letter-spacing:0.12em;">
-            Undangan Pasangan Aktif
+            Undangan Aktif
           </div>
           @if ($userInvitation)
             <div class="dropdown">
               <button class="btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-1 border-0 fw-semibold" type="button" data-bs-toggle="dropdown" style="color:var(--ink);">
-                <span class="text-truncate">{{ $userInvitation->groom_nickname }} &amp; {{ $userInvitation->bride_nickname }}</span>
+                <span class="text-truncate">{{ $userInvitation->displayName() }}</span>
                 <i class="bi bi-chevron-expand text-muted ms-1"></i>
               </button>
               <ul class="dropdown-menu w-100 shadow-sm rounded-3 p-1 small">
@@ -103,7 +104,7 @@
                       @csrf
                       <input type="hidden" name="redirect" value="{{ request()->routeIs('dashboard.guests*') ? 'guests' : (request()->routeIs('dashboard.content*') ? 'content' : (request()->routeIs('dashboard.rsvps*') ? 'rsvps' : 'index')) }}" />
                       <button type="submit" class="dropdown-item rounded-2 d-flex align-items-center justify-content-between {{ $userInvitation->id === $invItem->id ? 'active' : '' }}" style="{{ $userInvitation->id === $invItem->id ? 'background:var(--clay);' : '' }}">
-                        <span class="text-truncate">{{ $invItem->groom_nickname }} &amp; {{ $invItem->bride_nickname }}</span>
+                        <span class="text-truncate">{{ $invItem->displayName() }}</span>
                         @if ($userInvitation->id === $invItem->id)
                           <i class="bi bi-check2"></i>
                         @endif
@@ -150,8 +151,8 @@
           @endif
 
           @if ($userInvitation)
-            <div class="px-2 pt-3 pb-1 text-muted text-uppercase fw-semibold" style="font-size:0.65rem; letter-spacing:0.12em;">
-              Kelola: {{ $userInvitation->groom_nickname }} &amp; {{ $userInvitation->bride_nickname }}
+            <div class="px-2 pt-3 pb-1 text-muted text-uppercase fw-semibold text-truncate" style="font-size:0.65rem; letter-spacing:0.12em;">
+              Kelola: {{ $userInvitation->displayName() }}
             </div>
             <a href="{{ route('dashboard.index') }}" class="dash-nav-link {{ request()->routeIs('dashboard.index') ? 'is-active' : '' }}">
               <span><i class="bi bi-grid me-2"></i>Ringkasan</span>
@@ -205,7 +206,8 @@
               <h1 class="h5 mb-0 fw-semibold">@yield('heading', 'Dashboard')</h1>
               @if ($userInvitation && ! request()->routeIs('dashboard.invitations*'))
                 <div class="text-muted" style="font-size:0.73rem;">
-                  Pasangan aktif: <strong>{{ $userInvitation->groom_nickname }} &amp; {{ $userInvitation->bride_nickname }}</strong>
+                  Undangan aktif: <strong>{{ $userInvitation->displayName() }}</strong>
+                  <span class="badge rounded-pill text-bg-light border ms-1">{{ $userInvitation->eventTypeMeta()['short'] }}</span>
                 </div>
               @endif
             </div>
@@ -254,7 +256,7 @@
     <!-- Mobile Sidebar Drawer -->
     <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" style="background:#faf8f4; width:280px;">
       <div class="offcanvas-header border-bottom">
-        <span class="font-serif fst-italic fs-4 fw-semibold">Undangan<span style="color:var(--clay)">Ku</span></span>
+        @include('partials.qavya-brand', ['size' => 28, 'textClass' => 'fs-4'])
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
       </div>
       <div class="offcanvas-body d-flex flex-column gap-1">
@@ -273,7 +275,7 @@
           </a>
         @endif
         @if ($userInvitation)
-          <div class="px-2 pt-2 pb-1 text-muted small">Aktif: <strong>{{ $userInvitation->groom_nickname }} &amp; {{ $userInvitation->bride_nickname }}</strong></div>
+          <div class="px-2 pt-2 pb-1 text-muted small">Aktif: <strong>{{ $userInvitation->displayName() }}</strong></div>
           <a href="{{ route('dashboard.index') }}" class="dash-nav-link {{ request()->routeIs('dashboard.index') ? 'is-active' : '' }}"><span><i class="bi bi-grid me-2"></i>Ringkasan</span></a>
           <a href="{{ route('dashboard.content') }}" class="dash-nav-link {{ request()->routeIs('dashboard.content*') ? 'is-active' : '' }}"><span><i class="bi bi-pencil-square me-2"></i>Konten Undangan</span></a>
           <a href="{{ route('dashboard.guests') }}" class="dash-nav-link {{ request()->routeIs('dashboard.guests*') ? 'is-active' : '' }}"><span><i class="bi bi-people me-2"></i>Daftar Tamu &amp; WA</span></a>

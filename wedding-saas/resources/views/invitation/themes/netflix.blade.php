@@ -19,6 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }} — {{ $invitation->title }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/qavya-mark.svg') }}" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -244,7 +245,7 @@
                 <h3 class="nf-cast-name">{{ $invitation->groom_full_name }}</h3>
                 <p class="small mb-2" style="color:var(--nf-muted)">{{ $invitation->groom_bio }}</p>
                 <div class="small" style="color:#e5e5e5">
-                  <span style="color:var(--nf-dim)">Putra dari:</span> {{ $invitation->groom_parents }}
+                  <span style="color:var(--nf-dim)">Putra dari:</span> {{ $invitation->groomParentsLine() }}
                 </div>
               </div>
             </div>
@@ -258,7 +259,7 @@
                 <h3 class="nf-cast-name">{{ $invitation->bride_full_name }}</h3>
                 <p class="small mb-2" style="color:var(--nf-muted)">{{ $invitation->bride_bio }}</p>
                 <div class="small" style="color:#e5e5e5">
-                  <span style="color:var(--nf-dim)">Putri dari:</span> {{ $invitation->bride_parents }}
+                  <span style="color:var(--nf-dim)">Putri dari:</span> {{ $invitation->brideParentsLine() }}
                 </div>
               </div>
             </div>
@@ -611,7 +612,7 @@
       <div class="container">
         <div class="nf-display fs-2 text-danger mb-1">{{ strtoupper($invitation->groom_nickname) }} &amp; {{ strtoupper($invitation->bride_nickname) }}</div>
         <p class="small mb-2" style="color:var(--nf-muted)">Terima kasih telah menjadi bagian dari kisah spesial kami.</p>
-        <small>Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none text-danger">{{ config('app.name', 'UndanganKu') }}</a></small>
+        <small>Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none text-danger">{{ config('app.name', 'Qavya') }}</a></small>
       </div>
     </footer>
 
