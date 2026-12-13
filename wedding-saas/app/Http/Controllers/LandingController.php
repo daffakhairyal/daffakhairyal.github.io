@@ -28,6 +28,18 @@ class LandingController extends Controller
         ));
     }
 
+    public function themes(Request $request)
+    {
+        $themes = Invitation::availableThemes();
+        $eventTypes = Invitation::eventTypes();
+        $initialCategory = (string) $request->query('category', 'all');
+        if ($initialCategory !== 'all' && ! array_key_exists($initialCategory, $eventTypes)) {
+            $initialCategory = 'all';
+        }
+
+        return view('landing.themes', compact('themes', 'eventTypes', 'initialCategory'));
+    }
+
     public function demo(Request $request, string $theme = 'japandi')
     {
         $themes = Invitation::availableThemes();

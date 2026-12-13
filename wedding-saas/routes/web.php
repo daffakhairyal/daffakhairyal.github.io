@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public Commercial Landing Page & Live Multi-Theme Demo
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/tema', [LandingController::class, 'themes'])->name('themes.index');
 Route::get('/demo/{theme?}', [LandingController::class, 'demo'])->name('demo.show');
 
 // Public Customer Wedding Invitation + Native RSVP Endpoint

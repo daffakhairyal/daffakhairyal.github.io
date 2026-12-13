@@ -234,7 +234,7 @@
               ['bi-stars', 'Dresscode, Video & Galeri HD', 'Lengkapi undangan dengan palet warna & foto contoh dresscode, video teaser YouTube, serta galeri foto Lightbox.'],
               ['bi-check2-circle', 'Buku Tamu & RSVP Real-time', 'Tamu bisa konfirmasi kehadiran, jumlah delegasi/pax, dan mengirim ucapan atau doa yang langsung terekap di dashboard.'],
               ['bi-gift', 'Amplop / Kado Digital & QRIS', 'Sertakan nomor rekening bank (BCA, Mandiri, BSI, dll.) dengan tombol salin cepat serta QRIS sesuai kebutuhan acara.'],
-              ['bi-palette', '14 Tema Multi-Acara Siap Pakai', 'Pilih 8 tema Pernikahan (termasuk Vogue Editorial, Netflix & Spotify), 2 tema Resmi/Korporat, 2 tema Pesta/Ultah, dan 2 tema Aqiqah/Syukuran.'],
+              ['bi-palette', count($themes) . ' Tema Multi-Acara Siap Pakai', 'Pilih berbagai tema Pernikahan (termasuk Islami, Rustic, Cat Air, Comic, Minimalis, Editorial, Netflix & Spotify), Resmi/Korporat, Pesta, hingga Syukuran.'],
             ];
           @endphp
           @foreach ($features as [$icon, $title, $desc])
@@ -281,10 +281,10 @@
               $cat = $t['category'] ?? 'wedding';
               $catMeta = $eventTypes[$cat] ?? $eventTypes['wedding'];
             @endphp
-            <div class="col-md-6 col-lg-4 theme-catalog-item" data-category="{{ $cat }}">
+            <div class="col-md-6 col-lg-4 theme-catalog-item {{ $loop->index >= 5 ? 'd-none' : '' }}" data-category="{{ $cat }}">
               <div class="theme-card h-100 d-flex flex-column">
                 <div class="theme-thumb">
-                  <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" />
+                  <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" loading="lazy" />
                   <span class="position-absolute top-0 start-0 m-3 badge rounded-pill" style="background:{{ $catMeta['color'] }}; color:#fff;">
                     <i class="bi {{ $catMeta['icon'] }} me-1"></i>{{ $catMeta['short'] }}
                   </span>
@@ -306,6 +306,12 @@
               </div>
             </div>
           @endforeach
+        </div>
+
+        <div class="text-center mt-5">
+          <a href="{{ route('themes.index') }}" id="seeAllThemesBtn" class="btn btn-clay px-5 py-2.5">
+            <i class="bi bi-grid-3x3-gap me-2"></i>Lihat Semua {{ count($themes) }} Tema &amp; Live Demo →
+          </a>
         </div>
       </div>
     </section>
@@ -402,16 +408,34 @@
       (function () {
         const btns = document.querySelectorAll('.theme-filter-btn');
         const items = document.querySelectorAll('.theme-catalog-item');
+        const seeAllBtn = document.getElementById('seeAllThemesBtn');
+        const baseThemesUrl = @json(route('themes.index'));
+        const MAX_LANDING_THEMES = 5;
+
+        function applyFilter(filter) {
+          let shown = 0;
+          items.forEach((card) => {
+            const matches = filter === 'all' || card.dataset.category === filter;
+            const visible = matches && shown < MAX_LANDING_THEMES;
+            card.classList.toggle('d-none', !visible);
+            if (visible) shown++;
+          });
+          if (seeAllBtn) {
+            seeAllBtn.href = filter === 'all'
+              ? baseThemesUrl
+              : `${baseThemesUrl}?category=${encodeURIComponent(filter)}`;
+          }
+        }
+
         btns.forEach((btn) => {
           btn.addEventListener('click', () => {
             const filter = btn.dataset.filter || 'all';
             btns.forEach((b) => b.classList.toggle('is-active', b === btn));
-            items.forEach((card) => {
-              const show = filter === 'all' || card.dataset.category === filter;
-              card.classList.toggle('d-none', !show);
-            });
+            applyFilter(filter);
           });
         });
+
+        applyFilter('all');
       })();
     </script>
   </body>
