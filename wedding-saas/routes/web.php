@@ -25,6 +25,11 @@ Route::post('/u/{slug}/rsvp', [PublicInvitationController::class, 'storeRsvp'])-
 
 // Official DOKU Checkout HTTP Notification Webhook (CSRF exempted in bootstrap/app.php)
 Route::post('/webhooks/doku', [PaymentWebhookController::class, 'doku'])->name('webhooks.doku');
+Route::get('/webhooks/doku', fn () => response()->json([
+    'ok' => true,
+    'service' => 'Qavya DOKU Webhook Endpoint',
+    'message' => 'Endpoint aktif & siap menerima HTTP POST notification dari DOKU.',
+]))->name('webhooks.doku.health');
 
 // Authentication & Password Reset
 Route::middleware('guest')->group(function () {
