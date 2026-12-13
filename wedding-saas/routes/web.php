@@ -5,6 +5,7 @@ use App\Http\Controllers\AffiliateController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GardenOnlineController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationManagerController;
@@ -22,6 +23,16 @@ Route::get('/demo/{theme?}', [LandingController::class, 'demo'])->name('demo.sho
 // Public Customer Wedding Invitation + Native RSVP Endpoint
 Route::get('/u/{slug}', [PublicInvitationController::class, 'show'])->name('invitation.show');
 Route::post('/u/{slug}/rsvp', [PublicInvitationController::class, 'storeRsvp'])->name('invitation.rsvp');
+
+// Harvest Moon Garden RPG — Online Guest Presence & Interactive Photobooth Sync
+Route::prefix('/garden/{slug}')->name('garden.')->group(function () {
+    Route::post('/sync', [GardenOnlineController::class, 'sync'])->middleware('throttle:120,1')->name('sync');
+    Route::post('/leave', [GardenOnlineController::class, 'leave'])->name('leave');
+    Route::post('/photobooth/session', [GardenOnlineController::class, 'upsertBoothSession'])->middleware('throttle:40,1')->name('booth.upsert');
+    Route::get('/photobooth/session/{code}', [GardenOnlineController::class, 'showBoothSession'])->name('booth.show');
+    Route::post('/photobooth/session/{code}/join', [GardenOnlineController::class, 'joinBoothSession'])->middleware('throttle:40,1')->name('booth.join');
+    Route::post('/photobooth/invite/dismiss', [GardenOnlineController::class, 'dismissInvite'])->name('booth.dismiss');
+});
 
 // Official DOKU Checkout HTTP Notification Webhook (CSRF exempted in bootstrap/app.php)
 Route::post('/webhooks/doku', [PaymentWebhookController::class, 'doku'])->name('webhooks.doku');

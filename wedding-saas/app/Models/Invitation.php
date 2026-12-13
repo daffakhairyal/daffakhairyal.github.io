@@ -538,6 +538,17 @@ class Invitation extends Model
                 'default_hero' => 'img/themes/minimalist-hero.jpg',
                 'swatches' => ['#FAFAFA', '#141414', '#E5E3DC', '#76746E'],
             ],
+            'harvest' => [
+                'name' => 'Garden Wedding RPG · ala Harvest Moon',
+                'short' => 'Game Taman',
+                'category' => 'wedding',
+                'layout' => 'harvest',
+                'tagline' => 'Undangan interaktif ala Harvest Moon! Jelajahi taman pernikahan, pelaminan, kursi tamu, pojok galeri foto, paviliun kado & buku tamu',
+                'badge' => 'Baru · Game RPG',
+                'preview_image' => 'img/themes/harvest-hero.jpg',
+                'default_hero' => 'img/themes/harvest-hero.jpg',
+                'swatches' => ['#76B852', '#FDF7EA', '#D9526B', '#4A2C1A'],
+            ],
             'corporate' => [
                 'name' => 'Executive Summit & Formal Gala',
                 'short' => 'Resmi',
@@ -624,6 +635,7 @@ class Invitation extends Model
             'watercolor' => 'invitation.themes.watercolor',
             'marvel' => 'invitation.themes.marvel',
             'minimalist' => 'invitation.themes.minimalist',
+            'harvest' => 'invitation.themes.harvest',
             'corporate' => 'invitation.themes.corporate',
             'diplomatic' => 'invitation.themes.diplomatic',
             'party' => 'invitation.themes.party',
@@ -776,7 +788,7 @@ class Invitation extends Model
         return preg_match('/^binti\b/i', $raw) ? $raw : 'binti ' . $raw;
     }
 
-    public const STARTER_THEMES = ['japandi', 'botanical', 'corporate', 'party', 'syukuran'];
+    public const STARTER_THEMES = ['japandi', 'botanical', 'harvest', 'corporate', 'party', 'syukuran'];
 
     /**
      * Check whether a feature is unlocked for this invitation's package.
@@ -980,6 +992,7 @@ class Invitation extends Model
             'watercolor' => 'img/themes/watercolor-hero.jpg',
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
+            'harvest' => 'img/themes/harvest-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
@@ -1002,6 +1015,7 @@ class Invitation extends Model
             'watercolor' => 'img/themes/watercolor-hero.jpg',
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
+            'harvest' => 'img/themes/harvest-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
@@ -1295,6 +1309,7 @@ class Invitation extends Model
             'watercolor' => 'img/themes/watercolor-hero.jpg',
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
+            'harvest' => 'img/themes/harvest-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
@@ -1317,6 +1332,7 @@ class Invitation extends Model
             'watercolor' => 'img/themes/watercolor-hero.jpg',
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
+            'harvest' => 'img/themes/harvest-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',

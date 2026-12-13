@@ -67,6 +67,172 @@ class InvitationPresenter
     }
 
     /**
+     * Structured JSON-serializable payload for the Harvest Moon Wedding Garden RPG engine.
+     */
+    public static function gamePayload(
+        Invitation $invitation,
+        ?string $guestSalutation = null,
+        ?string $guestName = null,
+        bool $withPartner = true,
+        bool $isDemo = false,
+        ?string $guestToken = null
+    ): array {
+        $d = self::data($invitation, $guestSalutation, $guestName, $withPartner);
+        $eventDate = $d['eventDate'];
+        $cleanGuest = trim((string) $guestName);
+
+        $dressColors = collect($invitation->dresscode_colors ?? [])
+            ->filter(fn ($c) => ! empty($c['hex']))
+            ->values()
+            ->all();
+
+        $dressPhotos = collect($invitation->dresscode_photos ?? [])
+            ->filter(fn ($ph) => ! empty($ph['path']))
+            ->map(fn ($ph) => [
+                'url' => Invitation::resolveAsset($ph['path']),
+                'caption' => $ph['caption'] ?? '',
+            ])
+            ->values()
+            ->all();
+
+        $gifts = $invitation->gifts->values()->map(fn ($g) => [
+            'bank_name' => $g->bank_name,
+            'account_number' => $g->account_number,
+            'account_holder' => $g->account_holder,
+            'qr_url' => $g->qr_image_path ? Invitation::resolveAsset($g->qr_image_path) : null,
+        ])->all();
+
+        $rsvps = $invitation->rsvps->values()->map(fn ($r) => [
+            'guest_name' => $r->guest_name,
+            'guest_count' => (int) ($r->guest_count ?: 1),
+            'attendance' => $r->attendance,
+            'message' => $r->message,
+            'created_at' => $r->created_at ? $r->created_at->diffForHumans() : '',
+        ])->all();
+
+        $hasSpiritual = (bool) ($invitation->spiritual_enabled ?? false)
+            && (filled($invitation->spiritual_script) || filled($invitation->spiritual_translation));
+
+        // Privacy-safe directory of invited/RSVP guest names for "Ajak Tamu Belum Online" in Photobooth
+        $invitedGuests = [];
+        if ($isDemo) {
+            $invitedGuests = [
+                ['name' => 'Rina Putri', 'avatar' => 'female'],
+                ['name' => 'Budi Santoso', 'avatar' => 'male'],
+                ['name' => 'Siti Rahma', 'avatar' => 'female'],
+                ['name' => 'Dimas Pratama', 'avatar' => 'male'],
+                ['name' => 'Nadia Kusuma', 'avatar' => 'female'],
+                ['name' => 'Fajar Hidayat', 'avatar' => 'male'],
+            ];
+        } else {
+            $seenNames = [];
+            $dbGuests = $invitation->guests()->limit(35)->get(['name', 'salutation']);
+            foreach ($dbGuests as $g) {
+                $nm = trim((string) $g->name);
+                if ($nm === '' || isset($seenNames[strtolower($nm)])) {
+                    continue;
+                }
+                $seenNames[strtolower($nm)] = true;
+                $sal = strtolower((string) $g->salutation);
+                $av = (str_contains($sal, 'ibu') || str_contains($sal, 'sdri') || str_contains($sal, 'mbak') || str_contains($sal, 'ms'))
+                    ? 'female'
+                    : 'male';
+                $invitedGuests[] = ['name' => $nm, 'avatar' => $av];
+            }
+            foreach ($invitation->rsvps->take(20) as $r) {
+                $nm = trim((string) $r->guest_name);
+                if ($nm === '' || isset($seenNames[strtolower($nm)])) {
+                    continue;
+                }
+                $seenNames[strtolower($nm)] = true;
+                $invitedGuests[] = ['name' => $nm, 'avatar' => 'male'];
+            }
+        }
+
+        $roomSlug = $invitation->slug ?: ('demo-' . ($invitation->theme ?: 'harvest'));
+        $shareBaseUrl = $isDemo
+            ? route('demo.show', ['theme' => $invitation->theme ?: 'harvest'])
+            : route('invitation.show', ['slug' => $invitation->slug]);
+        $initialBoothCode = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', (string) request()->query('booth', '')));
+
+        return [
+            'isDemo' => $isDemo,
+            'slug' => $roomSlug,
+            'rsvpAction' => $isDemo ? '' : route('invitation.rsvp', $invitation->slug),
+            'shareBaseUrl' => $shareBaseUrl,
+            'initialBoothCode' => strlen($initialBoothCode) >= 4 && strlen($initialBoothCode) <= 12 ? $initialBoothCode : '',
+            'onlineUrls' => [
+                'sync' => route('garden.sync', ['slug' => $roomSlug]),
+                'leave' => route('garden.leave', ['slug' => $roomSlug]),
+                'boothUpsert' => route('garden.booth.upsert', ['slug' => $roomSlug]),
+                'boothShowBase' => url('/garden/' . rawurlencode($roomSlug) . '/photobooth/session'),
+                'boothDismiss' => route('garden.booth.dismiss', ['slug' => $roomSlug]),
+            ],
+            'invitedGuests' => $invitedGuests,
+            'guestToken' => (string) ($guestToken ?? ''),
+            'guestName' => $cleanGuest,
+            'guestShort' => $cleanGuest !== '' ? $cleanGuest : 'Tamu Undangan',
+            'guestDisplay' => rtrim($d['guestDisplay'], ','),
+            'groomNick' => $invitation->groom_nickname ?: 'Mempelai Pria',
+            'brideNick' => $invitation->bride_nickname ?: 'Mempelai Wanita',
+            'groomFull' => $invitation->groom_full_name ?: $invitation->groom_nickname,
+            'brideFull' => $invitation->bride_full_name ?: $invitation->bride_nickname,
+            'groomBio' => $invitation->groom_bio,
+            'brideBio' => $invitation->bride_bio,
+            'groomParents' => $invitation->groomParentsLine(),
+            'brideParents' => $invitation->brideParentsLine(),
+            'groomPhoto' => $d['groomPhotoUrl'],
+            'bridePhoto' => $d['bridePhotoUrl'],
+            'prewedPhotos' => $invitation->couplePrewedPhotos(),
+            'openingQuote' => $invitation->opening_quote,
+            'eventDateShort' => $eventDate->format('d · m · Y'),
+            'eventTimestampMs' => $d['eventTimestampMs'],
+            'eventCity' => $invitation->event_city ?: 'Indonesia',
+            'akadTitle' => $invitation->akad_title ?: 'Akad Nikah',
+            'akadDate' => $invitation->akad_date ?: $eventDate->translatedFormat('l, d F Y'),
+            'akadTime' => $invitation->akad_time,
+            'akadNote' => $invitation->akad_note,
+            'resepsiTitle' => $invitation->resepsi_title ?: 'Resepsi',
+            'resepsiDate' => $invitation->resepsi_date ?: $eventDate->translatedFormat('l, d F Y'),
+            'resepsiTime' => $invitation->resepsi_time,
+            'resepsiNote' => $invitation->resepsi_note,
+            'venueAddress' => $invitation->venue_address,
+            'hasMaps' => $invitation->hasFeature('maps') && (filled($invitation->maps_embed_url) || filled($invitation->maps_url)),
+            'mapsUrl' => $invitation->maps_url,
+            'mapsEmbedUrl' => $invitation->maps_embed_url,
+            'dresscode' => [
+                'enabled' => (bool) ($invitation->dresscode_enabled ?? false),
+                'title' => $invitation->dresscode_title ?: 'Dress Code Acara',
+                'note' => $invitation->dresscode_note,
+                'colors' => $dressColors,
+                'photos' => $dressPhotos,
+            ],
+            'hasStory' => $d['stories']->count() > 0 && $invitation->hasFeature('story'),
+            'stories' => $d['stories']->all(),
+            'hasGallery' => $d['galleries']->count() > 0 && $invitation->hasFeature('gallery'),
+            'galleries' => $d['galleries']->all(),
+            'hasVideo' => filled($invitation->video_youtube_id) && $invitation->hasFeature('video'),
+            'videoTitle' => $invitation->video_title ?: 'Pre-Wedding Film',
+            'videoCaption' => $invitation->video_caption,
+            'videoYoutubeId' => $invitation->video_youtube_id,
+            'hasGifts' => count($gifts) > 0 && $invitation->hasFeature('gifts'),
+            'gifts' => $gifts,
+            'hasRsvp' => $invitation->hasFeature('rsvp'),
+            'rsvps' => $rsvps,
+            'hasSpiritual' => $hasSpiritual,
+            'spiritual' => [
+                'title' => $invitation->spiritual_title,
+                'script' => $invitation->spiritual_script,
+                'isRtl' => (bool) $invitation->spiritual_is_rtl,
+                'translation' => $invitation->spiritual_translation,
+                'source' => $invitation->spiritual_source,
+            ],
+            'closing' => $d['closing'],
+            'gameAssetsBase' => rtrim(asset('img/game'), '/') . '/',
+        ];
+    }
+
+    /**
      * Spotify-style dominant color extracted from the cover photo, tuned to a rich muted tone.
      */
     public static function accentColor(?string $path, string $fallback = '#7b4a55'): string

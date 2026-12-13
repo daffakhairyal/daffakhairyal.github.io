@@ -218,3 +218,5 @@
     </div>
   </div>
 </footer>
+
+@include('invitation.partials.garden-game-launcher')
