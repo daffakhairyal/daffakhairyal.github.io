@@ -145,16 +145,74 @@ class Package extends Model
      */
     public static function maxActiveBonusCouples(): int
     {
+        return self::activeBonusSummary()['max'];
+    }
+
+    /**
+     * Structured summary of active packages that offer a first-order bonus.
+     *
+     * @return array{max: int, min: int, all_have_bonus: bool, eligible_names: array<int, string>, eligible_label: string}
+     */
+    public static function activeBonusSummary(): array
+    {
         if (! Setting::bool('first_order_bonus_enabled', true)) {
-            return 0;
+            return [
+                'max' => 0,
+                'min' => 0,
+                'all_have_bonus' => false,
+                'eligible_names' => [],
+                'eligible_label' => '',
+            ];
         }
 
         $active = self::activeForDisplay();
         if ($active->isEmpty()) {
-            return max(0, Setting::int('free_couple_quota', 3));
+            $fallback = max(0, Setting::int('free_couple_quota', 3));
+
+            return [
+                'max' => $fallback,
+                'min' => $fallback,
+                'all_have_bonus' => $fallback > 0,
+                'eligible_names' => [],
+                'eligible_label' => '',
+            ];
         }
 
-        return (int) $active->max(fn (self $pkg) => $pkg->effectiveBonusCouples());
+        $eligible = $active->filter(fn (self $pkg) => $pkg->effectiveBonusCouples() > 0);
+        if ($eligible->isEmpty()) {
+            return [
+                'max' => 0,
+                'min' => 0,
+                'all_have_bonus' => false,
+                'eligible_names' => [],
+                'eligible_label' => '',
+            ];
+        }
+
+        $names = $eligible->pluck('name')->values()->all();
+        $max = (int) $eligible->max(fn (self $pkg) => $pkg->effectiveBonusCouples());
+        $min = (int) $eligible->min(fn (self $pkg) => $pkg->effectiveBonusCouples());
+
+        return [
+            'max' => $max,
+            'min' => $min,
+            'all_have_bonus' => $eligible->count() === $active->count(),
+            'eligible_names' => $names,
+            'eligible_label' => implode(' / ', $names),
+        ];
+    }
+
+    public static function resolveActiveBySlugOrId(int|string|null $identifier): ?self
+    {
+        if ($identifier === null || $identifier === '') {
+            return null;
+        }
+
+        $query = self::where('is_active', true);
+
+        return is_numeric($identifier)
+            ? $query->where('id', (int) $identifier)->first()
+            : $query->where('slug', (string) $identifier)->first();
     }
 
     /**

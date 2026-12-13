@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AffiliateCommission;
 use App\Models\Discount;
+use App\Models\Invitation;
 use App\Models\Order;
 use App\Models\Package;
 use App\Models\PaymentEvent;
@@ -140,12 +141,27 @@ class BillingService
                             'amount' => $locked->final_amount,
                         ]);
                     } else {
-                        $invitation->update([
+                        $paidPkg = $locked->package_id ? Package::find($locked->package_id) : null;
+                        $invUpdates = [
                             'package_id' => $locked->package_id,
                             'payment_status' => 'paid',
                             'paid_at' => $now,
                             'is_published' => true,
-                        ]);
+                        ];
+
+                        // Enforce purchased package restrictions immediately upon activation
+                        if ($paidPkg && ! $paidPkg->hasFeature('private_mode')) {
+                            $invUpdates['is_private'] = false;
+                        }
+                        if ($paidPkg && ! $paidPkg->hasFeature('all_themes') && ! in_array($invitation->theme, Invitation::STARTER_THEMES, true)) {
+                            $fallbackTheme = Invitation::defaultStarterThemeFor($invitation->event_type);
+                            $invUpdates['theme'] = $fallbackTheme;
+                            if (! $invitation->hero_photo || ! str_starts_with($invitation->hero_photo, 'uploads/')) {
+                                $invUpdates['hero_photo'] = Invitation::defaultHeroFor($fallbackTheme);
+                            }
+                        }
+
+                        $invitation->update($invUpdates);
 
                         // Cancel any other lingering pending orders for this same invitation
                         Order::where('invitation_id', $invitation->id)
@@ -164,16 +180,21 @@ class BillingService
                 }
             }
 
-            // 3. Grant first-transaction bonus & mark referral discount used
+            // 3. Grant first-transaction bonus (if eligible) & mark first transaction complete
             $buyer = User::where('id', $locked->user_id)->lockForUpdate()->first();
             if ($buyer) {
                 $buyerUpdates = [];
-                if ($buyer->bonus_quota_granted_at === null && Setting::bool('first_order_bonus_enabled', true)) {
-                    $pkg = $locked->package_id ? Package::find($locked->package_id) : null;
-                    $bonusQuota = $pkg ? $pkg->effectiveBonusCouples() : Setting::int('free_couple_quota', 3);
-                    if ($bonusQuota > 0) {
-                        $buyerUpdates['free_quota'] = (int) $buyer->free_quota + $bonusQuota;
-                        $buyerUpdates['bonus_quota_granted_at'] = $now;
+                if ($buyer->bonus_quota_granted_at === null) {
+                    // Always mark first-transaction bonus evaluation complete once the first paid order settles,
+                    // even if the chosen package sets bonus_free_couples = 0.
+                    $buyerUpdates['bonus_quota_granted_at'] = $now;
+
+                    if (Setting::bool('first_order_bonus_enabled', true)) {
+                        $pkg = $locked->package_id ? Package::find($locked->package_id) : null;
+                        $bonusQuota = $pkg ? $pkg->effectiveBonusCouples() : Setting::int('free_couple_quota', 3);
+                        if ($bonusQuota > 0) {
+                            $buyerUpdates['free_quota'] = (int) $buyer->free_quota + $bonusQuota;
+                        }
                     }
                 }
                 if ($buyer->referred_by && $buyer->referral_discount_used_at === null) {

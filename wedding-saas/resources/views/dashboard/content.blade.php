@@ -4,25 +4,42 @@
 @section('heading', 'Editor Konten Undangan')
 
 @section('content')
-  @php use App\Models\Invitation; @endphp
+  @php
+    use App\Models\Invitation;
+    $allowedList = $allowedThemeKeys ?? array_keys($invitation->allowedThemes());
+    $canAllThemes = $invitation->hasFeature('all_themes');
+    $canPrivateMode = $invitation->hasFeature('private_mode');
+    $canCustomMusic = $invitation->hasFeature('custom_music');
+    $canMaps = $invitation->hasFeature('maps');
+    $canStory = $invitation->hasFeature('story');
+    $canVideo = $invitation->hasFeature('video');
+    $canGallery = $invitation->hasFeature('gallery');
+    $canGifts = $invitation->hasFeature('gifts');
+    $galleryLimit = $invitation->galleryLimit();
+    $galleryCount = $invitation->galleries->count();
+    $galleryFull = $galleryLimit !== null && $galleryCount >= $galleryLimit;
+  @endphp
 
   <!-- Tab Navigation -->
   <ul class="nav nav-pills gap-2 mb-4 flex-nowrap overflow-auto pb-1">
     @foreach ([
-      'general' => ['bi-palette', 'Umum & Tema'],
-      'spiritual' => ['bi-book-half', 'Ayat & Rohani'],
-      'couple' => [$invitation->isWedding() ? 'bi-heart' : 'bi-person-badge', $invitation->isWedding() ? 'Mempelai' : 'Profil Acara & Host'],
-      'event' => ['bi-calendar-event', 'Acara, Rundown & Lokasi'],
-      'story' => ['bi-journal-bookmark', $invitation->isWedding() ? 'Our Story' : 'Highlight Acara'],
-      'media' => ['bi-film', 'Video & Galeri'],
-      'gifts' => ['bi-gift', 'Amplop / Kado Digital'],
-      'closing' => ['bi-stars', 'Terima Kasih'],
-    ] as $tabKey => [$icon, $label])
+      'general' => ['bi-palette', 'Umum & Tema', false],
+      'spiritual' => ['bi-book-half', 'Ayat & Rohani', false],
+      'couple' => [$invitation->isWedding() ? 'bi-heart' : 'bi-person-badge', $invitation->isWedding() ? 'Mempelai' : 'Profil Acara & Host', false],
+      'event' => ['bi-calendar-event', 'Acara, Rundown & Lokasi', false],
+      'story' => ['bi-journal-bookmark', $invitation->isWedding() ? 'Our Story' : 'Highlight Acara', ! $canStory],
+      'media' => ['bi-film', 'Video & Galeri', (! $canVideo && ! $canGallery)],
+      'gifts' => ['bi-gift', 'Amplop / Kado Digital', ! $canGifts],
+      'closing' => ['bi-stars', 'Terima Kasih', false],
+    ] as $tabKey => [$icon, $label, $tabLocked])
       <li class="nav-item">
         <a href="{{ route('dashboard.content', ['tab' => $tabKey]) }}"
-           class="nav-link rounded-pill px-3 py-2 small fw-medium text-nowrap {{ $activeTab === $tabKey ? 'active' : 'bg-white border text-dark' }}"
+           class="nav-link rounded-pill px-3 py-2 small fw-medium text-nowrap {{ $activeTab === $tabKey ? 'active' : 'bg-white border text-dark' }} {{ $tabLocked && $activeTab !== $tabKey ? 'opacity-75' : '' }}"
            style="{{ $activeTab === $tabKey ? 'background:var(--clay);' : '' }}">
           <i class="bi {{ $icon }} me-1"></i> {{ $label }}
+          @if ($tabLocked)
+            <i class="bi bi-lock-fill ms-1" style="font-size:0.72rem;" title="Tidak aktif pada paket {{ $invitation->packageName() }}"></i>
+          @endif
         </a>
       </li>
     @endforeach
@@ -83,17 +100,32 @@
           </div>
 
           <div class="col-12">
-            <label class="form-label small fw-medium">Pilih Tema Visual ({{ count($themes) }} Tema Siap Pakai)</label>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <label class="form-label small fw-medium mb-0">
+                Pilih Tema Visual ({{ count($allowedList) }} dari {{ count($themes) }} Tema Aktif di Paket {{ $invitation->packageName() }})
+              </label>
+              @if (! $canAllThemes)
+                <span class="badge rounded-pill text-bg-light border" style="font-size:0.72rem;">
+                  <i class="bi bi-lock-fill me-1 text-muted"></i>Tema terkunci khusus paket dengan fitur Semua Tema
+                </span>
+              @endif
+            </div>
             <div class="row g-3">
               @foreach ($themes as $key => $t)
+                @php $themeUnlocked = in_array($key, $allowedList, true); @endphp
                 <div class="col-md-4">
-                  <label class="d-block border rounded-4 p-2 cursor-pointer h-100 {{ $invitation->theme === $key ? 'border-2' : '' }}" style="cursor:pointer; {{ $invitation->theme === $key ? 'border-color:var(--clay)!important; background:var(--clay-soft);' : 'background:#fff;' }}">
-                    <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-3 mb-2" style="height:105px; object-fit:cover;" />
+                  <label class="d-block border rounded-4 p-2 h-100 position-relative {{ $invitation->theme === $key ? 'border-2' : '' }} {{ $themeUnlocked ? '' : 'opacity-50' }}" style="cursor:{{ $themeUnlocked ? 'pointer' : 'not-allowed' }}; {{ $invitation->theme === $key ? 'border-color:var(--clay)!important; background:var(--clay-soft);' : 'background:#fff;' }}">
+                    @if (! $themeUnlocked)
+                      <span class="badge text-bg-dark position-absolute top-0 end-0 m-3" style="font-size:0.65rem;">
+                        <i class="bi bi-lock-fill me-1"></i>Terkunci
+                      </span>
+                    @endif
+                    <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-3 mb-2" style="height:105px; object-fit:cover; {{ $themeUnlocked ? '' : 'filter:grayscale(0.65);' }}" />
                     <div class="d-flex align-items-center gap-2 px-1">
-                      <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $invitation->theme) === $key ? 'checked' : '' }} />
+                      <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $invitation->theme) === $key ? 'checked' : '' }} {{ $themeUnlocked ? '' : 'disabled' }} />
                       <div>
                         <div class="small fw-semibold">{{ $t['name'] }}</div>
-                        <div class="text-muted" style="font-size:0.72rem">{{ $t['badge'] }}</div>
+                        <div class="text-muted" style="font-size:0.72rem">{{ $themeUnlocked ? $t['badge'] : 'Tidak termasuk di paket ini' }}</div>
                       </div>
                     </div>
                   </label>
@@ -136,8 +168,17 @@
 
           <div class="col-md-6">
             <label class="form-label small fw-medium">Upload Musik Latar (MP3, opsional)</label>
-            <input type="file" name="music_file" accept="audio/*" class="form-control" />
-            <div class="form-text">Saat ini: <code>{{ $invitation->music_path ?: 'audio/safe and sound.mp3' }}</code></div>
+            @if ($canCustomMusic)
+              <input type="file" name="music_file" accept="audio/*" class="form-control" />
+              <div class="form-text">Saat ini: <code>{{ $invitation->music_path ?: 'audio/safe and sound.mp3' }}</code></div>
+            @else
+              @include('dashboard.partials.feature-locked', [
+                'invitation' => $invitation,
+                'compact' => true,
+                'title' => 'Upload Musik Custom MP3 Terkunci',
+                'description' => "Paket {$invitation->packageName()} menggunakan musik latar standar bawaan.",
+              ])
+            @endif
           </div>
 
           <div class="col-12">
@@ -145,17 +186,28 @@
               <input class="form-check-input" type="checkbox" name="is_published" value="1" id="isPublished" {{ $invitation->is_published ? 'checked' : '' }} />
               <label class="form-check-label small fw-medium" for="isPublished">Publikasikan undangan (dapat diakses oleh tamu via link publik)</label>
             </div>
-            <div class="p-3 rounded-4 border mt-2" style="background:var(--clay-soft);">
-              <div class="form-check form-switch mb-1">
-                <input class="form-check-input" type="checkbox" name="is_private" value="1" id="isPrivate" {{ $invitation->is_private ? 'checked' : '' }} />
-                <label class="form-check-label small fw-semibold" for="isPrivate">
-                  <i class="bi bi-shield-lock me-1"></i> Mode Undangan Privat (1 Undangan = 1 Perangkat)
-                </label>
+            @if ($canPrivateMode)
+              <div class="p-3 rounded-4 border mt-2" style="background:var(--clay-soft);">
+                <div class="form-check form-switch mb-1">
+                  <input class="form-check-input" type="checkbox" name="is_private" value="1" id="isPrivate" {{ $invitation->is_private ? 'checked' : '' }} />
+                  <label class="form-check-label small fw-semibold" for="isPrivate">
+                    <i class="bi bi-shield-lock me-1"></i> Mode Undangan Privat (1 Undangan = 1 Perangkat)
+                  </label>
+                </div>
+                <div class="text-muted" style="font-size:0.78rem; padding-left:2.5rem;">
+                  Fitur opsional: nonaktifkan jika undangan dibagikan bebas ke grup/rombongan. Jika diaktifkan, tamu perorangan terkunci pada perangkat pertama, namun Anda tetap bisa menandai tamu tertentu sebagai <strong>Rombongan (Multi-Device)</strong> atau me-reset perangkat di menu <strong>Daftar Tamu &amp; WA</strong>.
+                </div>
               </div>
-              <div class="text-muted" style="font-size:0.78rem; padding-left:2.5rem;">
-                Fitur opsional: nonaktifkan jika undangan dibagikan bebas ke grup/rombongan. Jika diaktifkan, tamu perorangan terkunci pada perangkat pertama, namun Anda tetap bisa menandai tamu tertentu sebagai <strong>Rombongan (Multi-Device)</strong> atau me-reset perangkat di menu <strong>Daftar Tamu &amp; WA</strong>.
+            @else
+              <div class="mt-2">
+                @include('dashboard.partials.feature-locked', [
+                  'invitation' => $invitation,
+                  'compact' => true,
+                  'title' => 'Mode Undangan Privat (1 Perangkat) Terkunci',
+                  'description' => "Fitur kunci 1 undangan = 1 perangkat tidak aktif pada paket {$invitation->packageName()}.",
+                ])
               </div>
-            </div>
+            @endif
           </div>
         </div>
 
@@ -579,59 +631,89 @@
                 <label class="form-label small fw-medium">Alamat Lengkap Gedung / Kediaman</label>
                 <textarea name="venue_address" rows="2" class="form-control">{{ old('venue_address', $invitation->venue_address) }}</textarea>
               </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-medium">Link Tombol Google Maps</label>
-                <input type="url" name="maps_url" value="{{ old('maps_url', $invitation->maps_url) }}" class="form-control" placeholder="https://maps.app.goo.gl/..." />
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-medium">Background Section Informasi Acara</label>
-                <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
-                  <span class="small text-muted">Upload 1 atau banyak foto (animasi fade) di panel bawah halaman ini.</span>
-                  <a href="#section-bg-info" class="btn btn-outline-secondary btn-sm rounded-pill px-3 flex-shrink-0">
-                    <i class="bi bi-images me-1"></i> Kelola ↓
-                  </a>
+              @if ($canMaps)
+                <div class="col-md-6">
+                  <label class="form-label small fw-medium">Link Tombol Google Maps</label>
+                  <input type="url" name="maps_url" value="{{ old('maps_url', $invitation->maps_url) }}" class="form-control" placeholder="https://maps.app.goo.gl/..." />
                 </div>
-              </div>
-              <div class="col-12">
-                <label class="form-label small fw-medium">Google Maps Embed URL (boleh tempel langsung kode &lt;iframe&gt;)</label>
-                <textarea name="maps_embed_url" rows="2" class="form-control">{{ old('maps_embed_url', $invitation->maps_embed_url) }}</textarea>
-              </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-medium">Background Section Informasi Acara</label>
+                  <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
+                    <span class="small text-muted">Upload 1 atau banyak foto (animasi fade) di panel bawah halaman ini.</span>
+                    <a href="#section-bg-info" class="btn btn-outline-secondary btn-sm rounded-pill px-3 flex-shrink-0">
+                      <i class="bi bi-images me-1"></i> Kelola ↓
+                    </a>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-medium">Google Maps Embed URL (boleh tempel langsung kode &lt;iframe&gt;)</label>
+                  <textarea name="maps_embed_url" rows="2" class="form-control">{{ old('maps_embed_url', $invitation->maps_embed_url) }}</textarea>
+                </div>
+              @else
+                <div class="col-md-6">
+                  <label class="form-label small fw-medium">Peta Lokasi &amp; Google Maps</label>
+                  @include('dashboard.partials.feature-locked', [
+                    'invitation' => $invitation,
+                    'compact' => true,
+                    'title' => 'Google Maps & Navigasi Terkunci',
+                    'description' => "Peta interaktif & tombol navigasi Google Maps tidak aktif pada paket {$invitation->packageName()}.",
+                  ])
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-medium">Background Section Informasi Acara</label>
+                  <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
+                    <span class="small text-muted">Upload 1 atau banyak foto (animasi fade) di panel bawah halaman ini.</span>
+                    <a href="#section-bg-info" class="btn btn-outline-secondary btn-sm rounded-pill px-3 flex-shrink-0">
+                      <i class="bi bi-images me-1"></i> Kelola ↓
+                    </a>
+                  </div>
+                </div>
+              @endif
             </div>
           </div>
 
           <!-- RUNDOWN / SUSUNAN ACARA (Tampil di Tema Resmi, Pesta & Syukuran) -->
           @php $agendaRows = array_values($invitation->event_agenda ?? []); @endphp
           <div class="col-12 border-top pt-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-              <div>
-                <h3 class="small text-uppercase fw-bold text-muted mb-0">Susunan Acara / Rundown Detail (opsional)</h3>
-                <div class="text-muted" style="font-size:0.75rem;">Tampil rapi sebagai timeline pada tema <strong>Resmi &amp; Korporat</strong>, <strong>Pesta</strong>, dan <strong>Aqiqah &amp; Syukuran</strong>.</div>
-              </div>
-              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="addAgendaRow()">
-                <i class="bi bi-plus-lg me-1"></i> Tambah Baris Rundown
-              </button>
-            </div>
-            <div id="agendaRowsWrap" class="d-flex flex-column gap-2">
-              @foreach ($agendaRows as $ag)
-                <div class="row g-2 align-items-center border rounded-3 p-2 bg-light agenda-row">
-                  <div class="col-md-2">
-                    <input type="text" name="agenda_times[]" value="{{ $ag['time'] ?? '' }}" class="form-control form-control-sm" placeholder="19.00 – 20.00 WIB" />
-                  </div>
-                  <div class="col-md-3">
-                    <input type="text" name="agenda_titles[]" value="{{ $ag['title'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul Sesi / Acara" />
-                  </div>
-                  <div class="col-md-3">
-                    <input type="text" name="agenda_speakers[]" value="{{ $ag['speaker'] ?? '' }}" class="form-control form-control-sm" placeholder="Pembicara / Lokasi Ruangan" />
-                  </div>
-                  <div class="col-md-3">
-                    <input type="text" name="agenda_notes[]" value="{{ $ag['note'] ?? '' }}" class="form-control form-control-sm" placeholder="Catatan singkat" />
-                  </div>
-                  <div class="col-md-1 text-end">
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.agenda-row').remove()" title="Hapus"><i class="bi bi-x-lg"></i></button>
-                  </div>
+            @if ($canStory)
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <h3 class="small text-uppercase fw-bold text-muted mb-0">Susunan Acara / Rundown Detail (opsional)</h3>
+                  <div class="text-muted" style="font-size:0.75rem;">Tampil rapi sebagai timeline pada tema <strong>Resmi &amp; Korporat</strong>, <strong>Pesta</strong>, dan <strong>Aqiqah &amp; Syukuran</strong>.</div>
                 </div>
-              @endforeach
-            </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="addAgendaRow()">
+                  <i class="bi bi-plus-lg me-1"></i> Tambah Baris Rundown
+                </button>
+              </div>
+              <div id="agendaRowsWrap" class="d-flex flex-column gap-2">
+                @foreach ($agendaRows as $ag)
+                  <div class="row g-2 align-items-center border rounded-3 p-2 bg-light agenda-row">
+                    <div class="col-md-2">
+                      <input type="text" name="agenda_times[]" value="{{ $ag['time'] ?? '' }}" class="form-control form-control-sm" placeholder="19.00 – 20.00 WIB" />
+                    </div>
+                    <div class="col-md-3">
+                      <input type="text" name="agenda_titles[]" value="{{ $ag['title'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul Sesi / Acara" />
+                    </div>
+                    <div class="col-md-3">
+                      <input type="text" name="agenda_speakers[]" value="{{ $ag['speaker'] ?? '' }}" class="form-control form-control-sm" placeholder="Pembicara / Lokasi Ruangan" />
+                    </div>
+                    <div class="col-md-3">
+                      <input type="text" name="agenda_notes[]" value="{{ $ag['note'] ?? '' }}" class="form-control form-control-sm" placeholder="Catatan singkat" />
+                    </div>
+                    <div class="col-md-1 text-end">
+                      <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.agenda-row').remove()" title="Hapus"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            @else
+              @include('dashboard.partials.feature-locked', [
+                'invitation' => $invitation,
+                'compact' => true,
+                'title' => 'Rundown & Highlight Acara Terkunci',
+                'description' => "Fitur Kisah, Highlight & Rundown tidak aktif pada paket {$invitation->packageName()}.",
+              ])
+            @endif
           </div>
         </div>
         <div class="mt-4">
@@ -809,7 +891,14 @@
 
   {{-- TAB 4: OUR STORY (DYNAMIC BLUR BACKGROUNDS) --}}
   @if ($activeTab === 'story')
-    <div class="row g-4">
+    @if (! $canStory)
+      @include('dashboard.partials.feature-locked', [
+        'invitation' => $invitation,
+        'title' => 'Fitur Kisah / Highlight Acara Tidak Aktif',
+        'description' => "Section Our Story / Highlight Acara tidak diaktifkan pada paket {$invitation->packageName()} sesuai pengaturan Harga & Paket.",
+      ])
+    @else
+      <div class="row g-4">
       <div class="col-lg-5">
         <div class="dash-card p-4">
           <h2 class="h6 fw-semibold mb-2">Tambah Bab Our Story</h2>
@@ -886,10 +975,20 @@
         </div>
       </div>
     </div>
+    @endif
   @endif
 
   {{-- TAB 5: VIDEO & GALLERY --}}
   @if ($activeTab === 'media')
+    @if (! $canVideo)
+      <div class="mb-4">
+        @include('dashboard.partials.feature-locked', [
+          'invitation' => $invitation,
+          'title' => 'Fitur Video Teaser / Highlight Tidak Aktif',
+          'description' => "Section Video YouTube tidak diaktifkan pada paket {$invitation->packageName()} sesuai pengaturan Harga & Paket.",
+        ])
+      </div>
+    @else
     <div class="dash-card p-4 mb-4">
       <h2 class="h6 fw-semibold mb-3">Section Video Pre-Wedding (YouTube)</h2>
       <form method="POST" action="{{ route('dashboard.content.video') }}" enctype="multipart/form-data">
@@ -929,23 +1028,44 @@
         @method('DELETE')
       </form>
     </div>
+    @endif
 
+    @if (! $canGallery)
+      @include('dashboard.partials.feature-locked', [
+        'invitation' => $invitation,
+        'title' => 'Fitur Galeri Foto Acara Tidak Aktif',
+        'description' => "Section Galeri Foto tidak diaktifkan pada paket {$invitation->packageName()} sesuai pengaturan Harga & Paket.",
+      ])
+    @else
     <div class="dash-card p-4">
-      <h2 class="h6 fw-semibold mb-3">Galeri Foto Pre-Wedding</h2>
-      <form method="POST" action="{{ route('dashboard.galleries.store') }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-4">
-        @csrf
-        <div class="col-md-5">
-          <label class="form-label small">Upload Foto Baru</label>
-          <input type="file" name="photo" accept="image/*" class="form-control" required />
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h6 fw-semibold mb-0">Galeri Foto Pre-Wedding / Acara</h2>
+        @if ($galleryLimit !== null)
+          <span class="badge rounded-pill {{ $galleryFull ? 'text-bg-warning' : 'text-bg-light border' }}">
+            Kuota Paket: {{ $galleryCount }} / {{ $galleryLimit }} foto
+          </span>
+        @endif
+      </div>
+      @if ($galleryFull)
+        <div class="alert alert-warning small py-2 rounded-3 mb-4">
+          <i class="bi bi-exclamation-triangle me-1"></i> Batas maksimal <strong>{{ $galleryLimit }} foto galeri</strong> pada paket <strong>{{ $invitation->packageName() }}</strong> sudah tercapai. Hapus foto lama jika ingin mengganti.
         </div>
-        <div class="col-md-5">
-          <label class="form-label small">Caption (opsional)</label>
-          <input type="text" name="caption" class="form-control" placeholder="Contoh: Golden Hour" />
-        </div>
-        <div class="col-md-2 d-grid">
-          <button type="submit" class="btn btn-clay">Upload</button>
-        </div>
-      </form>
+      @else
+        <form method="POST" action="{{ route('dashboard.galleries.store') }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-4">
+          @csrf
+          <div class="col-md-5">
+            <label class="form-label small">Upload Foto Baru</label>
+            <input type="file" name="photo" accept="image/*" class="form-control" required />
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small">Caption (opsional)</label>
+            <input type="text" name="caption" class="form-control" placeholder="Contoh: Golden Hour" />
+          </div>
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-clay">Upload</button>
+          </div>
+        </form>
+      @endif
 
       <div class="row g-3">
         @foreach ($invitation->galleries as $item)
@@ -971,10 +1091,18 @@
       'invitation' => $invitation,
       'returnTab' => 'media',
     ])
+    @endif
   @endif
 
   {{-- TAB 6: GIFTS --}}
   @if ($activeTab === 'gifts')
+    @if (! $canGifts)
+      @include('dashboard.partials.feature-locked', [
+        'invitation' => $invitation,
+        'title' => 'Fitur Amplop Digital & QRIS Tidak Aktif',
+        'description' => "Fitur Amplop Digital (Transfer Bank & QRIS) tidak diaktifkan pada paket {$invitation->packageName()} sesuai pengaturan Harga & Paket.",
+      ])
+    @else
     <div class="row g-4">
       <div class="col-lg-5">
         <div class="dash-card p-4">
@@ -1039,6 +1167,7 @@
       'invitation' => $invitation,
       'returnTab' => 'gifts',
     ])
+    @endif
   @endif
 
   {{-- TAB 7: TERIMA KASIH & BACKGROUND MULTI-FOTO (FADE) --}}

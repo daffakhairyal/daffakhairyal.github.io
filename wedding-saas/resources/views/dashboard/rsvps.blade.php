@@ -4,7 +4,14 @@
 @section('heading', 'Rekap RSVP & Ucapan Doa Tamu')
 
 @section('content')
-  <div class="row g-3 mb-4">
+  @if (empty($rsvpEnabled))
+    @include('dashboard.partials.feature-locked', [
+      'invitation' => $invitation,
+      'title' => 'Fitur RSVP & Buku Tamu Tidak Aktif',
+      'description' => "Paket {$invitation->packageName()} tidak mengaktifkan fitur RSVP Konfirmasi Kehadiran & Ucapan Doa. Section RSVP juga otomatis disembunyikan di halaman undangan publik.",
+    ])
+  @else
+    <div class="row g-3 mb-4">
     <div class="col-md-4">
       <div class="dash-card p-3">
         <div class="small text-muted">Konfirmasi Hadir</div>
@@ -83,4 +90,5 @@
     'invitation' => $invitation,
     'returnTab' => 'rsvp',
   ])
+  @endif
 @endsection

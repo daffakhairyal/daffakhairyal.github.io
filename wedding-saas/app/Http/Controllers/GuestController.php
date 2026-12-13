@@ -95,7 +95,7 @@ class GuestController extends Controller
             'whatsapp' => Guest::normalizeWhatsapp($waSource),
             'category' => $validated['category'] ?: 'Umum',
             'with_partner' => $request->boolean('with_partner', true),
-            'lock_one_device' => $request->boolean('lock_one_device', true),
+            'lock_one_device' => $invitation->hasFeature('private_mode') ? $request->boolean('lock_one_device', true) : false,
             'notes' => $validated['notes'] ?? null,
         ]);
 
@@ -121,7 +121,7 @@ class GuestController extends Controller
         ]);
 
         $waSource = $validated['whatsapp'] ?: ($validated['phone'] ?? null);
-        $lockOneDevice = $request->boolean('lock_one_device');
+        $lockOneDevice = $invitation->hasFeature('private_mode') ? $request->boolean('lock_one_device') : false;
 
         $updateData = [
             'salutation' => $validated['salutation'],
@@ -167,6 +167,9 @@ class GuestController extends Controller
         if ($invitation->isPendingPayment()) {
             return back()->withErrors(['guests' => 'Selesaikan pembayaran terlebih dahulu sebelum mengirim undangan ke tamu.']);
         }
+        if (! $invitation->hasFeature('wa_blast')) {
+            return back()->withErrors(['guests' => 'Fitur Kirim WA tidak aktif pada paket undangan ini.']);
+        }
 
         $next = ! $guest->is_sent;
         $guest->update([
@@ -181,6 +184,9 @@ class GuestController extends Controller
     {
         $invitation = $this->getInvitation();
         abort_unless($guest->invitation_id === $invitation->id, 403);
+        if (! $invitation->hasFeature('private_mode')) {
+            return back()->withErrors(['privacy' => 'Fitur Mode Privat (1 Undangan = 1 Perangkat) tidak aktif pada paket undangan ini.']);
+        }
 
         $guest->update([
             'bound_device_token' => null,
@@ -196,6 +202,9 @@ class GuestController extends Controller
     {
         $invitation = $this->getInvitation();
         abort_unless($guest->invitation_id === $invitation->id, 403);
+        if (! $invitation->hasFeature('private_mode')) {
+            return back()->withErrors(['privacy' => 'Fitur Mode Privat (1 Undangan = 1 Perangkat) tidak aktif pada paket undangan ini.']);
+        }
 
         $next = ! $guest->lock_one_device;
         $data = ['lock_one_device' => $next];
@@ -235,6 +244,9 @@ class GuestController extends Controller
     public function updateWaTemplate(Request $request)
     {
         $invitation = $this->getInvitation();
+        if (! $invitation->hasFeature('wa_blast')) {
+            return back()->withErrors(['wa_message_template' => 'Fitur Kirim WA & Template Pesan WA tidak aktif pada paket undangan ini.']);
+        }
 
         $validated = $request->validate([
             'wa_message_template' => ['required', 'string', 'max:2000'],
@@ -263,7 +275,9 @@ class GuestController extends Controller
 
         $lines = preg_split('/\r\n|\r|\n/', trim($validated['bulk_lines']));
         $added = 0;
-        $lockOneDevice = $request->boolean('default_lock_one_device', true);
+        $lockOneDevice = $invitation->hasFeature('private_mode')
+            ? $request->boolean('default_lock_one_device', true)
+            : false;
         $limit = $invitation->guestLimit();
         $currentCount = $invitation->guests()->count();
 
@@ -312,6 +326,12 @@ class GuestController extends Controller
             return response()->json([
                 'ok' => false,
                 'message' => 'Undangan belum aktif. Selesaikan pembayaran terlebih dahulu.',
+            ], 403);
+        }
+        if (! $invitation->hasFeature('wa_blast')) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Fitur Kirim WA Massal tidak aktif pada paket undangan ini.',
             ], 403);
         }
 

@@ -17,7 +17,15 @@
           </span>
         @elseif (! $hasReceivedBonus && ! empty($bonusEnabled) && ($bonusQuotaSetting ?? 0) > 0)
           <span class="badge rounded-pill text-bg-primary">
-            <i class="bi bi-stars me-1"></i>Promo: Gratis {{ $bonusQuotaSetting }} Undangan Setelah Transaksi Pertama
+            @if (! empty($bonusPackageScope))
+              <i class="bi bi-stars me-1"></i>Promo Paket {{ $bonusPackageScope }}: Gratis {{ $bonusQuotaSetting }} Undangan Setelah Transaksi Pertama
+            @else
+              <i class="bi bi-stars me-1"></i>Promo: Gratis {{ $bonusQuotaSetting }} Undangan Setelah Transaksi Pertama
+            @endif
+          </span>
+        @elseif (! empty($selectedPackage) && ! $hasReceivedBonus)
+          <span class="badge rounded-pill text-bg-warning">
+            <i class="bi bi-credit-card me-1"></i>Paket {{ $selectedPackage->name }} · Bayar via DOKU
           </span>
         @else
           <span class="badge rounded-pill text-bg-warning">
@@ -29,12 +37,15 @@
         @if ($remainingFree > 0)
           Buat undangan Pernikahan, Acara Resmi/Korporat, Pesta, maupun Aqiqah &amp; Syukuran. Anda memiliki <strong>{{ $remainingFree }} kuota bonus gratis</strong> siap pakai!
         @elseif (! $hasReceivedBonus && ! empty($bonusEnabled) && ($bonusQuotaSetting ?? 0) > 0)
-          Isi data acara pertama Anda (Pernikahan, Resmi, Pesta, atau Syukuran) lalu selesaikan pembayaran via <strong>DOKU Checkout</strong> untuk otomatis membuka <strong>bonus gratis {{ $bonusQuotaSetting }} undangan berikutnya</strong>.
+          Isi data acara pertama Anda (Pernikahan, Resmi, Pesta, atau Syukuran) lalu selesaikan pembayaran{{ ! empty($bonusPackageScope) ? " paket {$bonusPackageScope}" : '' }} via <strong>DOKU Checkout</strong> untuk otomatis membuka <strong>bonus gratis {{ $bonusQuotaSetting }} undangan berikutnya</strong>.
           @if ($canUseReferralDiscount)
             <span class="text-success fw-semibold">Diskon referral {{ $referralDiscountPercent }}% aktif otomatis di transaksi pertama ini!</span>
           @endif
         @else
-          Buat undangan untuk berbagai acara (Pernikahan, Resmi, Pesta, Syukuran), lalu lanjutkan pilih paket &amp; pembayaran via <strong>DOKU Checkout</strong>.
+          Buat undangan untuk berbagai acara (Pernikahan, Resmi, Pesta, Syukuran), lalu lanjutkan pembayaran{{ ! empty($selectedPackage) ? " paket {$selectedPackage->name}" : '' }} via <strong>DOKU Checkout</strong>.
+          @if ($canUseReferralDiscount)
+            <span class="text-success fw-semibold">Diskon referral {{ $referralDiscountPercent }}% aktif otomatis di transaksi pertama ini!</span>
+          @endif
         @endif
       </p>
     </div>
@@ -132,15 +143,37 @@
           </div>
 
           <div class="col-12">
-            <label class="form-label small fw-semibold">2. Pilih Tema Undangan ({{ count($themes) }} Tema Multi-Acara)</label>
+            @php
+              $allowedList = $allowedThemeKeys ?? array_keys($themes);
+              $defaultPickTheme = in_array(old('theme', $preferredTheme), $allowedList, true)
+                ? old('theme', $preferredTheme)
+                : ($allowedList[0] ?? 'japandi');
+              $canPrivateCreate = ! $selectedPackage || $selectedPackage->hasFeature('private_mode');
+            @endphp
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+              <label class="form-label small fw-semibold mb-0">
+                2. Pilih Tema Undangan ({{ count($allowedList) }} dari {{ count($themes) }} Tema Tersedia{{ ! empty($selectedPackage) ? " di Paket {$selectedPackage->name}" : '' }})
+              </label>
+              @if (! empty($selectedPackage) && count($allowedList) < count($themes))
+                <span class="badge rounded-pill text-bg-light border" style="font-size:0.7rem;">
+                  <i class="bi bi-lock-fill me-1 text-muted"></i>Tema lain khusus paket dengan fitur Semua Tema
+                </span>
+              @endif
+            </div>
             <div class="row g-2">
               @foreach ($themes as $key => $t)
+                @php $themeUnlocked = in_array($key, $allowedList, true); @endphp
                 <div class="col-6 col-md-4 col-lg-3 theme-pick-col" data-theme-cat="{{ $t['category'] ?? 'wedding' }}">
-                  <label class="d-block border rounded-3 p-2 h-100" style="cursor:pointer; background:#faf8f4;">
-                    <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-2 mb-1" style="height:76px; object-fit:cover;" />
+                  <label class="d-block border rounded-3 p-2 h-100 position-relative {{ $themeUnlocked ? '' : 'opacity-50' }}" style="cursor:{{ $themeUnlocked ? 'pointer' : 'not-allowed' }}; background:#faf8f4;">
+                    @if (! $themeUnlocked)
+                      <span class="badge text-bg-dark position-absolute top-0 end-0 m-2" style="font-size:0.62rem;">
+                        <i class="bi bi-lock-fill me-1"></i>Terkunci
+                      </span>
+                    @endif
+                    <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-2 mb-1" style="height:76px; object-fit:cover; {{ $themeUnlocked ? '' : 'filter:grayscale(0.6);' }}" />
                     <div class="d-flex align-items-center justify-content-between gap-1">
                       <div class="d-flex align-items-center gap-1 min-w-0">
-                        <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $preferredTheme) === $key ? 'checked' : '' }} />
+                        <input type="radio" name="theme" value="{{ $key }}" {{ $defaultPickTheme === $key ? 'checked' : '' }} {{ $themeUnlocked ? '' : 'disabled' }} />
                         <span style="font-size:0.75rem" class="fw-semibold text-truncate">{{ $t['short'] ?? explode(' ', $t['name'])[0] }}</span>
                       </div>
                       <span class="badge text-bg-light border" style="font-size:0.62rem;">{{ $eventTypes[$t['category'] ?? 'wedding']['short'] ?? 'Acara' }}</span>
@@ -152,12 +185,18 @@
           </div>
 
           <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="is_private" value="1" id="createIsPrivate" />
-              <label class="form-check-label small" for="createIsPrivate">
-                Aktifkan Mode Privat (1 Undangan = 1 Perangkat) — <em>opsional</em>
-              </label>
-            </div>
+            @if ($canPrivateCreate)
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="is_private" value="1" id="createIsPrivate" />
+                <label class="form-check-label small" for="createIsPrivate">
+                  Aktifkan Mode Privat (1 Undangan = 1 Perangkat) — <em>opsional</em>
+                </label>
+              </div>
+            @else
+              <div class="small text-muted">
+                <i class="bi bi-lock-fill me-1"></i>Mode Privat (1 Perangkat) tidak aktif pada paket <strong>{{ $selectedPackage->name }}</strong>
+              </div>
+            @endif
             <button type="submit" class="btn btn-clay px-4">
               @if ($remainingFree > 0)
                 <i class="bi bi-check2-circle me-1"></i> Simpan Gratis (Sisa {{ $remainingFree }} Kuota)
@@ -319,7 +358,7 @@
         });
 
         if (autoSelectTheme && checked && checked.dataset.defaultTheme) {
-          const targetRadio = document.querySelector('input[name="theme"][value="' + checked.dataset.defaultTheme + '"]');
+          const targetRadio = document.querySelector('input[name="theme"][value="' + checked.dataset.defaultTheme + '"]:not(:disabled)');
           if (targetRadio) targetRadio.checked = true;
         }
       }

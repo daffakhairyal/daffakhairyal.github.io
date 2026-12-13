@@ -14,7 +14,7 @@
     $groomPhotoUrl = Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg');
     $bridePhotoUrl = Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg');
     $videoPosterUrl = Invitation::resolveAsset($invitation->video_poster_photo, 'img/hands-sunset.jpg');
-    $musicUrl = Invitation::resolveAsset($invitation->music_path, 'audio/safe and sound.mp3');
+    $musicUrl = Invitation::resolveAsset($invitation->effectiveMusicPath(), 'audio/safe and sound.mp3');
     $eventDate = $invitation->event_date ?: now()->addDays(42);
 
     $formattedGuest = trim(($guestSalutation ?: 'Bapak/Ibu/Saudara/i') . ' ' . ($guestName ?? ''));

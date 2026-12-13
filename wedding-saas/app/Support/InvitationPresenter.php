@@ -35,7 +35,11 @@ class InvitationPresenter
             ];
         });
 
-        $galleries = $invitation->galleries->values()->map(fn ($g) => [
+        $galleryLimit = $invitation->galleryLimit();
+        $galleryCollection = $galleryLimit !== null
+            ? $invitation->galleries->take($galleryLimit)
+            : $invitation->galleries;
+        $galleries = $galleryCollection->values()->map(fn ($g) => [
             'url' => Invitation::resolveAsset($g->photo_path),
             'caption' => $g->caption ?: 'Pre-Wedding',
         ]);
@@ -52,7 +56,7 @@ class InvitationPresenter
             'groomPhotoUrl' => Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg'),
             'bridePhotoUrl' => Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg'),
             'videoPosterUrl' => Invitation::resolveAsset($invitation->video_poster_photo, 'img/hands-sunset.jpg'),
-            'musicUrl' => Invitation::resolveAsset($invitation->music_path, 'audio/safe and sound.mp3'),
+            'musicUrl' => Invitation::resolveAsset($invitation->effectiveMusicPath(), 'audio/safe and sound.mp3'),
             'guestDisplay' => $guestDisplay,
             'guestInitial' => $guestInitial,
             'stories' => $stories,

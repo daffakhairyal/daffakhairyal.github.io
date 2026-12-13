@@ -28,6 +28,7 @@ class RsvpController extends Controller
 
         return view('dashboard.rsvps', [
             'invitation' => $invitation,
+            'rsvpEnabled' => $invitation->hasFeature('rsvp'),
             'rsvps' => $rsvps,
             'filter' => $filter,
             'hadirCount' => $all->where('attendance', 'hadir')->count(),

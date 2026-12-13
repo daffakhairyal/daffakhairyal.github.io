@@ -24,8 +24,11 @@ class BillingController extends Controller
         $billing->expireStaleOrders($user->id);
 
         $orders = $user->orders()->with(['invitation', 'package'])->get();
-        $pendingInvitations = $user->invitations()->where('payment_status', 'pending')->get();
+        $pendingInvitations = $user->invitations()->with('package')->where('payment_status', 'pending')->get();
         $packages = Package::activeForDisplay();
+        $selectedPackage = $pendingInvitations->first(fn (Invitation $inv) => $inv->package !== null)?->package
+            ?? Package::resolveActiveBySlugOrId(session('preferred_package_id'));
+        $bonusSummary = Package::activeBonusSummary();
         $referralPercent = Setting::float('referral_discount_percent', 10);
 
         return view('dashboard.billing.index', compact(
@@ -33,6 +36,8 @@ class BillingController extends Controller
             'orders',
             'pendingInvitations',
             'packages',
+            'selectedPackage',
+            'bonusSummary',
             'referralPercent',
             'doku'
         ));

@@ -776,6 +776,8 @@ class Invitation extends Model
         return preg_match('/^binti\b/i', $raw) ? $raw : 'binti ' . $raw;
     }
 
+    public const STARTER_THEMES = ['japandi', 'botanical', 'corporate', 'party', 'syukuran'];
+
     /**
      * Check whether a feature is unlocked for this invitation's package.
      * Promo free starter invitations (no package attached) & demos have all features enabled.
@@ -789,6 +791,30 @@ class Invitation extends Model
         $pkg = $this->relationLoaded('package') ? $this->package : $this->package()->first();
 
         return $pkg ? $pkg->hasFeature($key) : true;
+    }
+
+    public function packageName(): string
+    {
+        if (! $this->package_id) {
+            return $this->payment_status === 'free' ? 'Promo Gratis' : 'Semua Fitur';
+        }
+
+        $pkg = $this->relationLoaded('package') ? $this->package : $this->package()->first();
+
+        return $pkg ? $pkg->name : 'Paket Aktif';
+    }
+
+    public function effectiveMusicPath(): string
+    {
+        if (
+            $this->music_path
+            && str_starts_with($this->music_path, 'uploads/')
+            && ! $this->hasFeature('custom_music')
+        ) {
+            return 'audio/safe and sound.mp3';
+        }
+
+        return $this->music_path ?: 'audio/safe and sound.mp3';
     }
 
     public function guestLimit(): ?int
@@ -813,6 +839,26 @@ class Invitation extends Model
         return $pkg?->max_galleries ?: null;
     }
 
+    public static function defaultStarterThemeFor(?string $eventType): string
+    {
+        return match ($eventType) {
+            'formal' => 'corporate',
+            'party' => 'party',
+            'syukuran' => 'syukuran',
+            default => 'japandi',
+        };
+    }
+
+    public static function allowedThemesForPackage(?Package $package): array
+    {
+        $all = self::availableThemes();
+        if (! $package || $package->hasFeature('all_themes')) {
+            return $all;
+        }
+
+        return array_intersect_key($all, array_flip(self::STARTER_THEMES));
+    }
+
     public function allowedThemes(): array
     {
         $all = self::availableThemes();
@@ -820,7 +866,7 @@ class Invitation extends Model
             return $all;
         }
 
-        return array_intersect_key($all, array_flip(['japandi', 'botanical', 'corporate', 'party', 'syukuran']));
+        return array_intersect_key($all, array_flip(self::STARTER_THEMES));
     }
 
     public function stories(): HasMany

@@ -114,7 +114,16 @@ class PublicInvitationController extends Controller
 
         $invitation->increment('views_count');
 
-        $response = response()->view(Invitation::viewForTheme($invitation->theme), [
+        // Strictly enforce package gallery limit & allowed themes on live invitation render
+        $galleryLimit = $invitation->galleryLimit();
+        if ($galleryLimit !== null && $invitation->galleries->count() > $galleryLimit) {
+            $invitation->setRelation('galleries', $invitation->galleries->take($galleryLimit)->values());
+        }
+        $renderTheme = (! $invitation->hasFeature('all_themes') && ! in_array($invitation->theme, Invitation::STARTER_THEMES, true))
+            ? Invitation::defaultStarterThemeFor($invitation->event_type)
+            : $invitation->theme;
+
+        $response = response()->view(Invitation::viewForTheme($renderTheme), [
             'invitation' => $invitation,
             'isDemo' => false,
             'isOwnerPreview' => $isOwner,
@@ -158,7 +167,7 @@ class PublicInvitationController extends Controller
         }
 
         // 2. Proteksi Mode Privat pada endpoint RSVP juga
-        if ($invitation->is_private && ! $isOwner) {
+        if ($invitation->is_private && $invitation->hasFeature('private_mode') && ! $isOwner) {
             $token = trim((string) $request->input('guest_token', ''));
             $guest = $token !== '' ? $invitation->guests()->where('invite_token', $token)->first() : null;
             $cookieVal = $guest ? (string) $request->cookie('inv_dev_' . $guest->id, '') : '';

@@ -37,6 +37,14 @@ class GoogleAuthController extends Controller
             session(['preferred_theme' => $theme]);
         }
 
+        $packageParam = trim((string) $request->query('package', ''));
+        if ($packageParam !== '') {
+            $pkg = Package::resolveActiveBySlugOrId($packageParam);
+            if ($pkg) {
+                session(['preferred_package_id' => $pkg->id]);
+            }
+        }
+
         $state = Str::random(40);
         session(['google_oauth_state' => $state]);
 
@@ -129,10 +137,23 @@ class GoogleAuthController extends Controller
         }
 
         if ($isNewUser) {
-            $bonusQuota = Package::maxActiveBonusCouples();
-            $bonusMsg = $bonusQuota > 0
-                ? " Selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$bonusQuota} undangan berikutnya."
-                : '';
+            $selectedPackage = Package::resolveActiveBySlugOrId(session('preferred_package_id'));
+            if ($selectedPackage) {
+                $pkgBonus = $selectedPackage->effectiveBonusCouples();
+                $bonusMsg = $pkgBonus > 0
+                    ? " Paket {$selectedPackage->name} dipilih — selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$pkgBonus} undangan berikutnya."
+                    : " Paket {$selectedPackage->name} dipilih — silakan mulai buat undangan digital pertama Anda.";
+            } else {
+                $bonusSummary = Package::activeBonusSummary();
+                if ($bonusSummary['max'] > 0) {
+                    $scopeText = $bonusSummary['all_have_bonus']
+                        ? ''
+                        : " (khusus paket {$bonusSummary['eligible_label']})";
+                    $bonusMsg = " Selesaikan transaksi pertama Anda{$scopeText} untuk otomatis mendapatkan bonus gratis {$bonusSummary['max']} undangan berikutnya.";
+                } else {
+                    $bonusMsg = '';
+                }
+            }
             $refMsg = $user->referred_by
                 ? ' Diskon referral aktif otomatis untuk transaksi pertama Anda.'
                 : '';

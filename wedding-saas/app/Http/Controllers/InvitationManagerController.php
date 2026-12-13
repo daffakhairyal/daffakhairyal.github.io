@@ -10,9 +10,18 @@ use Illuminate\Validation\Rule;
 
 class InvitationManagerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = auth()->user();
+
+        $packageParam = trim((string) $request->query('package', ''));
+        if ($packageParam !== '') {
+            $picked = Package::resolveActiveBySlugOrId($packageParam);
+            if ($picked) {
+                session(['preferred_package_id' => $picked->id]);
+            }
+        }
+
         $invitations = $user->invitations()
             ->with(['package'])
             ->withCount(['guests', 'rsvps'])
@@ -26,24 +35,42 @@ class InvitationManagerController extends Controller
         $packages = Package::activeForDisplay();
         $remainingFree = $user->remainingFreeQuota();
         $freeQuota = (int) $user->free_quota;
-        $bonusQuotaSetting = Package::maxActiveBonusCouples();
-        $bonusEnabled = $bonusQuotaSetting > 0;
         $hasReceivedBonus = $user->hasReceivedBonusQuota();
+
+        // Determine if user already selected a specific package (from pending invitation checkout or landing CTA)
+        $pendingWithPackage = $invitations->first(fn (Invitation $inv) => $inv->isPendingPayment() && $inv->package !== null);
+        $selectedPackage = $pendingWithPackage?->package
+            ?? Package::resolveActiveBySlugOrId(session('preferred_package_id'));
+
+        $bonusSummary = Package::activeBonusSummary();
+        if ($selectedPackage) {
+            $bonusQuotaSetting = $selectedPackage->effectiveBonusCouples();
+            $bonusPackageScope = $selectedPackage->name;
+        } else {
+            $bonusQuotaSetting = $bonusSummary['max'];
+            $bonusPackageScope = $bonusSummary['all_have_bonus'] ? '' : $bonusSummary['eligible_label'];
+        }
+        $bonusEnabled = $bonusQuotaSetting > 0;
         $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
         $canUseReferralDiscount = $user->canUseReferralDiscount();
+
+        $allowedThemeKeys = array_keys(Invitation::allowedThemesForPackage($selectedPackage));
 
         return view('dashboard.invitations', compact(
             'invitations',
             'activeInvitation',
             'themes',
+            'allowedThemeKeys',
             'eventTypes',
             'preferredTheme',
             'preferredEventType',
             'packages',
+            'selectedPackage',
             'remainingFree',
             'freeQuota',
             'bonusEnabled',
             'bonusQuotaSetting',
+            'bonusPackageScope',
             'hasReceivedBonus',
             'referralDiscountPercent',
             'canUseReferralDiscount'
@@ -52,7 +79,8 @@ class InvitationManagerController extends Controller
 
     public function store(Request $request)
     {
-        $themes = array_keys(Invitation::availableThemes());
+        $chosenPackage = Package::resolveActiveBySlugOrId($request->input('package_id') ?? session('preferred_package_id'));
+        $themes = array_keys(Invitation::allowedThemesForPackage($chosenPackage));
         $eventTypes = array_keys(Invitation::eventTypes());
         $user = auth()->user();
 
@@ -80,14 +108,16 @@ class InvitationManagerController extends Controller
             'package_id' => ['nullable', 'integer', 'exists:packages,id'],
         ]);
 
+        $allowPrivate = ! $chosenPackage || $chosenPackage->hasFeature('private_mode');
+
         $overrides = [
             'event_type' => $eventType,
             'slug' => $validated['slug'] ?? '',
             'theme' => $validated['theme'],
             'event_date' => $validated['event_date'] ?? null,
             'event_city' => $validated['event_city'] ?? 'Jakarta, Indonesia',
-            'is_private' => $request->boolean('is_private'),
-            'package_id' => $validated['package_id'] ?? null,
+            'is_private' => $allowPrivate ? $request->boolean('is_private') : false,
+            'package_id' => $chosenPackage?->id,
         ];
 
         if ($isWedding) {
@@ -131,7 +161,7 @@ class InvitationManagerController extends Controller
         });
 
         session(['active_invitation_id' => $invitation->id]);
-        session()->forget('preferred_theme');
+        session()->forget(['preferred_theme', 'preferred_package_id']);
 
         $label = $invitation->displayName();
 
@@ -141,10 +171,23 @@ class InvitationManagerController extends Controller
                 ->with('success', "Undangan {$label} berhasil dibuat GRATIS dari kuota bonus! Sisa kuota gratis Anda: {$left} undangan.");
         }
 
-        $maxBonus = Package::maxActiveBonusCouples();
-        $bonusHint = (! $user->hasReceivedBonusQuota() && $maxBonus > 0)
-            ? " Setelah transaksi pertama ini lunas, Anda otomatis mendapat bonus gratis {$maxBonus} undangan berikutnya!"
-            : '';
+        $bonusHint = '';
+        if (! $user->hasReceivedBonusQuota()) {
+            if ($chosenPackage) {
+                $pkgBonus = $chosenPackage->effectiveBonusCouples();
+                if ($pkgBonus > 0) {
+                    $bonusHint = " Setelah transaksi pertama paket {$chosenPackage->name} ini lunas, Anda otomatis mendapat bonus gratis {$pkgBonus} undangan berikutnya!";
+                }
+            } else {
+                $bonusSummary = Package::activeBonusSummary();
+                if ($bonusSummary['max'] > 0) {
+                    $scopeText = $bonusSummary['all_have_bonus']
+                        ? ''
+                        : " (khusus paket {$bonusSummary['eligible_label']})";
+                    $bonusHint = " Setelah transaksi pertama ini lunas{$scopeText}, Anda otomatis mendapat bonus gratis {$bonusSummary['max']} undangan berikutnya!";
+                }
+            }
+        }
 
         return redirect()
             ->route('dashboard.billing.checkout', $invitation)

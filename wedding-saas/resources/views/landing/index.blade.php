@@ -354,10 +354,15 @@
       <div class="container">
         <div class="text-center mb-5">
           <span class="eyebrow">Paket &amp; Penawaran per Pasangan</span>
-          @if (! empty($bonusEnabled) && ($freeQuota ?? 0) > 0)
+          @if (! empty($bonusEnabled) && ($freeQuota ?? 0) > 0 && ! empty($bonusSummary['all_have_bonus']))
             <h2 class="display-6 fst-italic mt-1">Promo Gratis {{ $freeQuota }} Pasangan Setelah Transaksi Pertama</h2>
             <p class="small mx-auto" style="color:var(--muted); max-width:600px">
               Pilih paket di bawah &amp; bayar praktis per pasangan lewat <strong>DOKU Checkout</strong> (QRIS &amp; Virtual Account). Setelah transaksi pertama Anda lunas, otomatis dapat <strong>bonus gratis {{ $freeQuota }} undangan pasangan berikutnya</strong>! Daftar pakai kode referral dapat <strong>diskon {{ $referralDiscountPercent ?? 10 }}%</strong>, dan pemberi referral dapat <strong>komisi {{ $affiliateCommissionPercent ?? 10 }}%</strong>.
+            </p>
+          @elseif (! empty($bonusEnabled) && ($freeQuota ?? 0) > 0)
+            <h2 class="display-6 fst-italic mt-1">Pilih Paket Sesuai Kebutuhan Acaramu</h2>
+            <p class="small mx-auto" style="color:var(--muted); max-width:620px">
+              Bayar praktis per pasangan lewat <strong>DOKU Checkout</strong> (QRIS &amp; Virtual Account). Khusus paket <strong>{{ $bonusSummary['eligible_label'] }}</strong>, otomatis dapat <strong>bonus gratis {{ $freeQuota }} undangan berikutnya</strong> setelah transaksi pertama lunas! Daftar pakai kode referral dapat <strong>diskon {{ $referralDiscountPercent ?? 10 }}%</strong>, dan pemberi referral dapat <strong>komisi {{ $affiliateCommissionPercent ?? 10 }}%</strong>.
             </p>
           @else
             <h2 class="display-6 fst-italic mt-1">Pilih Paket Sesuai Kebutuhan Acaramu</h2>
@@ -385,9 +390,15 @@
                     </li>
                   @endforeach
                 </ul>
-                <a href="{{ route('register') }}" class="btn {{ $pkg->is_featured ? 'btn-clay' : 'btn-outline-clay' }} w-100">
-                  Pilih Paket {{ $pkg->name }}
-                </a>
+                @auth
+                  <a href="{{ route('dashboard.invitations', ['package' => $pkg->slug]) }}" class="btn {{ $pkg->is_featured ? 'btn-clay' : 'btn-outline-clay' }} w-100">
+                    Pilih Paket {{ $pkg->name }}
+                  </a>
+                @else
+                  <a href="{{ route('register', ['package' => $pkg->slug]) }}" class="btn {{ $pkg->is_featured ? 'btn-clay' : 'btn-outline-clay' }} w-100">
+                    Pilih Paket {{ $pkg->name }}
+                  </a>
+                @endauth
               </div>
             </div>
           @endforeach

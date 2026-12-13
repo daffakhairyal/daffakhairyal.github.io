@@ -4,7 +4,13 @@
 @section('heading', 'Daftar Tamu Undangan & WhatsApp')
 
 @section('content')
-  @php $isUnpaid = $invitation->isPendingPayment(); @endphp
+  @php
+    $isUnpaid = $invitation->isPendingPayment();
+    $canPrivateMode = $invitation->hasFeature('private_mode');
+    $canWaBlast = $invitation->hasFeature('wa_blast');
+    $guestLimit = $invitation->guestLimit();
+    $guestFull = $guestLimit !== null && $totalCount >= $guestLimit;
+  @endphp
 
   @if ($isUnpaid)
     <div class="alert alert-warning rounded-4 border-0 shadow-sm p-3 p-lg-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -26,38 +32,51 @@
   @endif
 
   <!-- Privacy / 1-Device Feature Toggle Card -->
-  <div class="dash-card p-3 p-lg-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="{{ $invitation->is_private ? 'border-color: var(--clay); background: #fffaf6;' : '' }}">
-    <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <i class="bi {{ $invitation->is_private ? 'bi-shield-lock-fill text-warning' : 'bi-globe text-secondary' }}"></i>
-        <strong class="small">Fitur 1 Undangan = 1 Perangkat (Mode Privat)</strong>
-        <span class="badge rounded-pill {{ $invitation->is_private ? 'text-bg-dark' : 'text-bg-light border' }}">
-          {{ $invitation->is_private ? 'AKTIF' : 'NONAKTIF (Bebas / Rombongan)' }}
-        </span>
+  @if ($canPrivateMode)
+    <div class="dash-card p-3 p-lg-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="{{ $invitation->is_private ? 'border-color: var(--clay); background: #fffaf6;' : '' }}">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <i class="bi {{ $invitation->is_private ? 'bi-shield-lock-fill text-warning' : 'bi-globe text-secondary' }}"></i>
+          <strong class="small">Fitur 1 Undangan = 1 Perangkat (Mode Privat)</strong>
+          <span class="badge rounded-pill {{ $invitation->is_private ? 'text-bg-dark' : 'text-bg-light border' }}">
+            {{ $invitation->is_private ? 'AKTIF' : 'NONAKTIF (Bebas / Rombongan)' }}
+          </span>
+        </div>
+        <div class="text-muted" style="font-size:0.78rem; max-width:680px;">
+          @if ($invitation->is_private)
+            Tamu wajib membuka lewat tautan bertoken dari daftar ini dan terkunci 1 HP. Untuk tamu <strong>rombongan / grup</strong>, cukup hapus centang <em>Kunci 1 Perangkat</em> atau klik mode <strong>Rombongan</strong> pada baris tamunya.
+          @else
+            Saat ini mode privat <strong>nonaktif</strong> — tautan bebas dibuka di banyak perangkat (cocok untuk undangan rombongan/grup WA). Aktifkan fitur ini kapan saja jika acara bersifat privat.
+          @endif
+        </div>
       </div>
-      <div class="text-muted" style="font-size:0.78rem; max-width:680px;">
-        @if ($invitation->is_private)
-          Tamu wajib membuka lewat tautan bertoken dari daftar ini dan terkunci 1 HP. Untuk tamu <strong>rombongan / grup</strong>, cukup hapus centang <em>Kunci 1 Perangkat</em> atau klik mode <strong>Rombongan</strong> pada baris tamunya.
-        @else
-          Saat ini mode privat <strong>nonaktif</strong> — tautan bebas dibuka di banyak perangkat (cocok untuk undangan rombongan/grup WA). Aktifkan fitur ini kapan saja jika acara bersifat privat.
-        @endif
-      </div>
+      <form method="POST" action="{{ route('dashboard.guests.toggle-privacy') }}">
+        @csrf
+        <button type="submit" class="btn btn-sm rounded-pill px-3 {{ $invitation->is_private ? 'btn-outline-dark' : 'btn-clay' }}">
+          <i class="bi {{ $invitation->is_private ? 'bi-unlock' : 'bi-shield-lock' }} me-1"></i>
+          {{ $invitation->is_private ? 'Nonaktifkan 1 Device' : 'Aktifkan 1 Device' }}
+        </button>
+      </form>
     </div>
-    <form method="POST" action="{{ route('dashboard.guests.toggle-privacy') }}">
-      @csrf
-      <button type="submit" class="btn btn-sm rounded-pill px-3 {{ $invitation->is_private ? 'btn-outline-dark' : 'btn-clay' }}">
-        <i class="bi {{ $invitation->is_private ? 'bi-unlock' : 'bi-shield-lock' }} me-1"></i>
-        {{ $invitation->is_private ? 'Nonaktifkan 1 Device' : 'Aktifkan 1 Device' }}
-      </button>
-    </form>
-  </div>
+  @else
+    <div class="mb-4">
+      @include('dashboard.partials.feature-locked', [
+        'invitation' => $invitation,
+        'compact' => true,
+        'title' => 'Mode Privat (1 Undangan = 1 Perangkat) Tidak Aktif',
+        'description' => "Fitur kunci 1 perangkat tidak termasuk dalam paket {$invitation->packageName()}. Tautan undangan berjalan dalam mode publik/rombongan.",
+      ])
+    </div>
+  @endif
 
   <!-- Summary Bar -->
   <div class="row g-3 mb-4">
     <div class="col-4">
       <div class="dash-card p-3">
         <div class="small text-muted">Total Tamu</div>
-        <div class="fs-3 fw-bold">{{ $totalCount }}</div>
+        <div class="fs-3 fw-bold">
+          {{ $totalCount }}@if ($guestLimit !== null)<span class="fs-6 fw-normal text-muted"> / {{ $guestLimit }}</span>@endif
+        </div>
       </div>
     </div>
     <div class="col-4">
@@ -79,17 +98,23 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <h2 class="h6 fw-semibold mb-0">Tambah Tamu Undangan Baru</h2>
       <div class="d-flex flex-wrap gap-2">
-        @if (! $isUnpaid)
-          <button class="btn btn-wa btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#groupWaModal">
-            <i class="bi bi-people-fill me-1"></i> Kirim ke Grup WA
+        @if ($canWaBlast)
+          @if (! $isUnpaid)
+            <button class="btn btn-wa btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#groupWaModal">
+              <i class="bi bi-people-fill me-1"></i> Kirim ke Grup WA
+            </button>
+          @endif
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#bulkImportBox">
+            <i class="bi bi-upload me-1"></i> Import Banyak Tamu
           </button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#waTemplateBox">
+            <i class="bi bi-whatsapp me-1"></i> Edit Template Pesan WA
+          </button>
+        @else
+          <span class="badge rounded-pill text-bg-light border px-3 py-2 text-muted">
+            <i class="bi bi-lock-fill me-1"></i>Kirim WA &amp; Bulk Import tidak aktif di paket {{ $invitation->packageName() }}
+          </span>
         @endif
-        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#bulkImportBox">
-          <i class="bi bi-upload me-1"></i> Import Banyak Tamu
-        </button>
-        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#waTemplateBox">
-          <i class="bi bi-whatsapp me-1"></i> Edit Template Pesan WA
-        </button>
         @if (! $isUnpaid)
           <a href="{{ route('dashboard.guests.export') }}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-download me-1"></i> Export CSV
@@ -97,6 +122,12 @@
         @endif
       </div>
     </div>
+
+    @if ($guestFull)
+      <div class="alert alert-warning small py-2 rounded-3 mb-3">
+        <i class="bi bi-exclamation-triangle me-1"></i> Batas maksimal <strong>{{ $guestLimit }} tamu</strong> pada paket <strong>{{ $invitation->packageName() }}</strong> sudah tercapai. Hapus tamu lama jika ingin menambah tamu baru.
+      </div>
+    @endif
 
     <form method="POST" action="{{ route('dashboard.guests.store') }}">
       @csrf
@@ -142,19 +173,22 @@
             <input class="form-check-input" type="checkbox" name="with_partner" value="1" id="withPartnerAdd" checked />
             <label class="form-check-label small" for="withPartnerAdd">+ "dan Pasangan"</label>
           </div>
-          <div class="form-check mb-2">
-            <input class="form-check-input" type="checkbox" name="lock_one_device" value="1" id="lockOneDeviceAdd" checked />
-            <label class="form-check-label small" for="lockOneDeviceAdd" title="Hapus centang untuk tamu rombongan / grup WA">
-              Kunci 1 Device <span class="text-muted">(uncheck u/ Rombongan)</span>
-            </label>
-          </div>
+          @if ($canPrivateMode)
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="lock_one_device" value="1" id="lockOneDeviceAdd" checked />
+              <label class="form-check-label small" for="lockOneDeviceAdd" title="Hapus centang untuk tamu rombongan / grup WA">
+                Kunci 1 Device <span class="text-muted">(uncheck u/ Rombongan)</span>
+              </label>
+            </div>
+          @endif
         </div>
         <div class="col-md-2 d-flex align-items-end d-grid">
-          <button type="submit" class="btn btn-clay w-100"><i class="bi bi-plus-lg me-1"></i> Tambah</button>
+          <button type="submit" class="btn btn-clay w-100" {{ $guestFull ? 'disabled' : '' }}><i class="bi bi-plus-lg me-1"></i> Tambah</button>
         </div>
       </div>
     </form>
 
+    @if ($canWaBlast)
     <!-- Collapsible Bulk Import -->
     <div class="collapse mt-4 pt-3 border-top" id="bulkImportBox">
       <h3 class="small fw-bold mb-2">Import Cepat Banyak Tamu (1 baris per tamu)</h3>
@@ -173,15 +207,17 @@
           <div class="col-md-4">
             <input type="text" name="default_category" value="Umum" class="form-control form-control-sm" placeholder="Kategori default" />
           </div>
-          <div class="col-md-4 d-flex align-items-center">
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="default_lock_one_device" value="1" id="bulkLockDevice" checked />
-              <label class="form-check-label small" for="bulkLockDevice">Kunci 1 Device (uncheck u/ rombongan)</label>
+          @if ($canPrivateMode)
+            <div class="col-md-4 d-flex align-items-center">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="default_lock_one_device" value="1" id="bulkLockDevice" checked />
+                <label class="form-check-label small" for="bulkLockDevice">Kunci 1 Device (uncheck u/ rombongan)</label>
+              </div>
             </div>
-          </div>
+          @endif
         </div>
         <textarea name="bulk_lines" rows="4" class="form-control form-control-sm mb-2" placeholder="Daffa Khairy | 081234567890 | 081234567890 | Kantor&#10;Rina Permata | 081398765432 | | Sahabat" required></textarea>
-        <button type="submit" class="btn btn-clay btn-sm px-3">Import Semua Baris</button>
+        <button type="submit" class="btn btn-clay btn-sm px-3" {{ $guestFull ? 'disabled' : '' }}>Import Semua Baris</button>
       </form>
     </div>
 
@@ -196,6 +232,7 @@
         <button type="submit" class="btn btn-clay btn-sm px-3">Simpan Template WA</button>
       </form>
     </div>
+    @endif
   </div>
 
   <!-- Search & Filter + Guest Table -->
@@ -224,7 +261,7 @@
       </div>
     </form>
 
-    @if (! $isUnpaid && $guests->count() > 0)
+    @if (! $isUnpaid && $canWaBlast && $guests->count() > 0)
       <!-- Bulk Send WhatsApp Action Bar -->
       <div class="p-3 rounded-4 border mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background:#f4fbf6; border-color:rgba(30,142,73,0.28)!important;">
         <div class="d-flex flex-wrap align-items-center gap-2 small">
@@ -255,7 +292,7 @@
       <table class="table align-middle mb-0">
         <thead class="table-light small">
           <tr>
-            @if (! $isUnpaid)
+            @if (! $isUnpaid && $canWaBlast)
               <th style="width:36px;">
                 <input type="checkbox" class="form-check-input" id="checkAllGuests" title="Pilih semua tamu di halaman ini" />
               </th>
@@ -275,7 +312,7 @@
               $normalizedWa = \App\Models\Guest::normalizeWhatsapp($guest->whatsapp ?: $guest->phone);
             @endphp
             <tr data-guest-row="{{ $guest->id }}">
-              @if (! $isUnpaid)
+              @if (! $isUnpaid && $canWaBlast)
                 <td>
                   <input
                     type="checkbox"
@@ -313,15 +350,19 @@
                 </div>
               </td>
               <td>
-                <form method="POST" action="{{ route('dashboard.guests.toggle-sent', $guest) }}">
-                  @csrf
-                  @method('PATCH')
-                  <button type="submit" class="badge border-0 rounded-pill px-2.5 py-1 {{ $guest->is_sent ? 'text-bg-success' : 'text-bg-warning' }}" style="cursor:pointer">
-                    {{ $guest->is_sent ? '✓ Sudah Dikirim' : 'Belum Dikirim' }}
-                  </button>
-                </form>
+                @if ($canWaBlast)
+                  <form method="POST" action="{{ route('dashboard.guests.toggle-sent', $guest) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="badge border-0 rounded-pill px-2.5 py-1 {{ $guest->is_sent ? 'text-bg-success' : 'text-bg-warning' }}" style="cursor:pointer">
+                      {{ $guest->is_sent ? '✓ Sudah Dikirim' : 'Belum Dikirim' }}
+                    </button>
+                  </form>
+                @else
+                  <span class="badge rounded-pill text-bg-light border text-muted">Siap Dibagikan</span>
+                @endif
 
-                @if ($invitation->is_private)
+                @if ($canPrivateMode && $invitation->is_private)
                   <div class="mt-1 d-flex flex-wrap align-items-center gap-1">
                     @if (! $guest->lock_one_device)
                       <form method="POST" action="{{ route('dashboard.guests.toggle-device-lock', $guest) }}" class="d-inline">
@@ -349,7 +390,7 @@
                       </form>
                     @endif
                   </div>
-                @elseif (! $guest->lock_one_device)
+                @elseif ($canPrivateMode && ! $guest->lock_one_device)
                   <div class="text-muted mt-1" style="font-size:0.7rem">
                     <i class="bi bi-people me-1"></i>Rombongan (Multi-Device)
                   </div>
@@ -362,15 +403,19 @@
                       <i class="bi bi-lock-fill me-1"></i>Link terkunci · Bayar dulu
                     </a>
                   @else
-                    <a href="{{ $guestWaUrl }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm px-2.5">
-                      <i class="bi bi-whatsapp me-1"></i> Kirim WA
-                    </a>
+                    @if ($canWaBlast)
+                      <a href="{{ $guestWaUrl }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm px-2.5">
+                        <i class="bi bi-whatsapp me-1"></i> Kirim WA
+                      </a>
+                    @endif
                     <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Link Personal" onclick="copyToClipboard(@js($guestLink), 'Link personal {{ $guest->name }} tersalin!')">
-                      <i class="bi bi-link-45deg"></i>
+                      <i class="bi bi-link-45deg"></i>{{ $canWaBlast ? '' : ' Salin Link' }}
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Teks Undangan WA" onclick="copyToClipboard(@js($guestWaText), 'Teks pesan WA tersalin!')">
-                      <i class="bi bi-chat-text"></i>
-                    </button>
+                    @if ($canWaBlast)
+                      <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Teks Undangan WA" onclick="copyToClipboard(@js($guestWaText), 'Teks pesan WA tersalin!')">
+                        <i class="bi bi-chat-text"></i>
+                      </button>
+                    @endif
                   @endif
                   <button type="button" class="btn btn-outline-primary btn-sm" title="Edit Tamu" data-bs-toggle="modal" data-bs-target="#editGuestModal{{ $guest->id }}">
                     <i class="bi bi-pencil"></i>
@@ -426,10 +471,12 @@
                             <input class="form-check-input" type="checkbox" name="with_partner" value="1" id="wp{{ $guest->id }}" {{ $guest->with_partner ? 'checked' : '' }} />
                             <label class="form-check-label small" for="wp{{ $guest->id }}">Tambahkan "dan Pasangan"</label>
                           </div>
-                          <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="lock_one_device" value="1" id="ld{{ $guest->id }}" {{ $guest->lock_one_device ? 'checked' : '' }} />
-                            <label class="form-check-label small" for="ld{{ $guest->id }}">Kunci 1 Perangkat (hapus centang untuk Rombongan / Multi-Device)</label>
-                          </div>
+                          @if ($canPrivateMode)
+                            <div class="form-check">
+                              <input class="form-check-input" type="checkbox" name="lock_one_device" value="1" id="ld{{ $guest->id }}" {{ $guest->lock_one_device ? 'checked' : '' }} />
+                              <label class="form-check-label small" for="ld{{ $guest->id }}">Kunci 1 Perangkat (hapus centang untuk Rombongan / Multi-Device)</label>
+                            </div>
+                          @endif
                         </div>
                       </div>
                     </div>
@@ -443,7 +490,7 @@
             </div>
           @empty
             <tr>
-              <td colspan="{{ $isUnpaid ? 4 : 5 }}" class="text-center py-4 text-muted">Belum ada data tamu. Tambahkan tamu pertama Anda di formulir atas.</td>
+              <td colspan="{{ ($isUnpaid || ! $canWaBlast) ? 4 : 5 }}" class="text-center py-4 text-muted">Belum ada data tamu. Tambahkan tamu pertama Anda di formulir atas.</td>
             </tr>
           @endforelse
         </tbody>
@@ -451,7 +498,7 @@
     </div>
   </div>
 
-  @if (! $isUnpaid)
+  @if (! $isUnpaid && $canWaBlast)
     <!-- Modal Kirim Cepat ke Grup WhatsApp (Multi-Device / Rombongan) -->
     <div class="modal fade" id="groupWaModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">

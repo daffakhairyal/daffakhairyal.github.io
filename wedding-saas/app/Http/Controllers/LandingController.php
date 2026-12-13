@@ -13,7 +13,8 @@ class LandingController extends Controller
     {
         $themes = Invitation::availableThemes();
         $packages = Package::activeForDisplay();
-        $freeQuota = Package::maxActiveBonusCouples();
+        $bonusSummary = Package::activeBonusSummary();
+        $freeQuota = $bonusSummary['max'];
         $bonusEnabled = $freeQuota > 0;
         $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
         $affiliateCommissionPercent = Setting::float('affiliate_commission_percent', 10);
@@ -21,6 +22,7 @@ class LandingController extends Controller
         return view('landing.index', compact(
             'themes',
             'packages',
+            'bonusSummary',
             'bonusEnabled',
             'freeQuota',
             'referralDiscountPercent',

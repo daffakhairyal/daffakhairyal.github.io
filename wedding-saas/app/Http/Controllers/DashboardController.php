@@ -57,8 +57,9 @@ class DashboardController extends Controller
                 ->with('success', 'Buat undangan pasangan terlebih dahulu untuk mulai mengedit konten.');
         }
 
-        $invitation->load(['stories', 'galleries', 'gifts']);
+        $invitation->load(['package', 'stories', 'galleries', 'gifts']);
         $themes = Invitation::availableThemes();
+        $allowedThemeKeys = array_keys($invitation->allowedThemes());
         $eventTypes = Invitation::eventTypes();
         $spiritualPresets = Invitation::spiritualPresets();
         $dresscodePalettes = Invitation::dresscodePalettes();
@@ -68,6 +69,7 @@ class DashboardController extends Controller
         return view('dashboard.content', compact(
             'invitation',
             'themes',
+            'allowedThemeKeys',
             'eventTypes',
             'spiritualPresets',
             'dresscodePalettes',
@@ -350,10 +352,14 @@ class DashboardController extends Controller
             $validated['agenda_speakers'],
             $validated['agenda_notes']
         );
-        $validated['event_agenda'] = $agenda;
+        $validated['event_agenda'] = $invitation->hasFeature('story')
+            ? $agenda
+            : $invitation->event_agenda;
 
-        // Extract src="..." if user pasted a full <iframe> snippet
-        if (! empty($validated['maps_embed_url']) && str_contains($validated['maps_embed_url'], '<iframe')) {
+        if (! $invitation->hasFeature('maps')) {
+            unset($validated['maps_url'], $validated['maps_embed_url']);
+        } elseif (! empty($validated['maps_embed_url']) && str_contains($validated['maps_embed_url'], '<iframe')) {
+            // Extract src="..." if user pasted a full <iframe> snippet
             if (preg_match('/src=["\']([^"\']+)["\']/', $validated['maps_embed_url'], $m)) {
                 $validated['maps_embed_url'] = $m[1];
             }
@@ -506,6 +512,17 @@ class DashboardController extends Controller
         $invitation = $this->getOrCreateInvitation();
         $sectionsMeta = Invitation::backgroundSections();
         abort_unless(array_key_exists($section, $sectionsMeta), 404);
+
+        $sectionFeatureMap = [
+            'gallery' => ['gallery', 'Galeri Foto'],
+            'gifts' => ['gifts', 'Amplop Digital'],
+            'rsvp' => ['rsvp', 'RSVP & Ucapan'],
+        ];
+        if (isset($sectionFeatureMap[$section]) && ! $invitation->hasFeature($sectionFeatureMap[$section][0])) {
+            return back()->withErrors([
+                'photos' => "Fitur {$sectionFeatureMap[$section][1]} tidak aktif pada paket undangan ini.",
+            ]);
+        }
 
         $request->validate([
             'photos' => ['required', 'array', 'min:1', 'max:10'],
@@ -760,6 +777,10 @@ class DashboardController extends Controller
     {
         $invitation = $this->getOrCreateInvitation();
         abort_unless($story->invitation_id === $invitation->id, 403);
+        if (! $invitation->hasFeature('story')) {
+            return redirect()->route('dashboard.content', ['tab' => 'story'])
+                ->withErrors(['story' => 'Fitur Kisah / Highlight Acara tidak aktif pada paket undangan ini.']);
+        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:100'],
@@ -789,6 +810,10 @@ class DashboardController extends Controller
     {
         $invitation = $this->getOrCreateInvitation();
         abort_unless($story->invitation_id === $invitation->id, 403);
+        if (! $invitation->hasFeature('story')) {
+            return redirect()->route('dashboard.content', ['tab' => 'story'])
+                ->withErrors(['story' => 'Fitur Kisah / Highlight Acara tidak aktif pada paket undangan ini.']);
+        }
 
         if ($story->photo_path && str_starts_with($story->photo_path, 'uploads/')) {
             Storage::disk('public')->delete($story->photo_path);

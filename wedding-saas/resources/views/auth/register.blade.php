@@ -28,9 +28,18 @@
               @include('partials.qavya-brand', ['size' => 38, 'textClass' => 'fs-2'])
             </a>
             <p class="small text-muted mt-1">1 akun untuk EO, WO, MUA, maupun pribadi — bebas buat banyak undangan pasangan klien</p>
+            @if (! empty($selectedPackage))
+              <div class="d-inline-block mt-1 px-3 py-1 rounded-pill small fw-semibold border" style="background:#fff; color:#262320;">
+                Paket dipilih: {{ $selectedPackage->name }} ({{ $selectedPackage->formattedPrice() }})
+              </div>
+            @endif
             @if (! empty($bonusEnabled) && ($freeQuota ?? 0) > 0)
               <div class="d-inline-block mt-1 px-3 py-1 rounded-pill small fw-semibold" style="background:#eadcd2; color:#7d4530;">
-                Promo Akun Baru: Gratis {{ $freeQuota }} Pasangan Setelah Transaksi Pertama!
+                @if (! empty($bonusPackageScope))
+                  Promo Paket {{ $bonusPackageScope }}: Gratis {{ $freeQuota }} Pasangan Setelah Transaksi Pertama!
+                @else
+                  Promo Akun Baru: Gratis {{ $freeQuota }} Pasangan Setelah Transaksi Pertama!
+                @endif
               </div>
             @endif
           </div>
@@ -51,7 +60,7 @@
               </div>
             @endif
 
-            <a href="{{ route('auth.google.redirect', ['theme' => $selectedTheme, 'ref' => $refCode ?? '']) }}" id="googleRegisterBtn" class="btn btn-google w-100 text-decoration-none">
+            <a href="{{ route('auth.google.redirect', array_filter(['theme' => $selectedTheme, 'ref' => $refCode ?? '', 'package' => $selectedPackage?->slug ?? ''])) }}" id="googleRegisterBtn" class="btn btn-google w-100 text-decoration-none">
               <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
                 <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
@@ -66,6 +75,9 @@
             <form method="POST" action="{{ route('register.store') }}">
               @csrf
               <input type="hidden" name="theme" value="{{ old('theme', $selectedTheme) }}" />
+              @if (! empty($selectedPackage))
+                <input type="hidden" name="package" value="{{ old('package', $selectedPackage->slug) }}" />
+              @endif
 
               <div class="mb-3">
                 <label class="form-label small fw-medium">Nama Lengkap / Nama Usaha (EO, WO, MUA)</label>

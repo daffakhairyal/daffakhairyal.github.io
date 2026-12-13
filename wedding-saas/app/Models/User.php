@@ -136,7 +136,8 @@ class User extends Authenticatable
 
     public function hasReceivedBonusQuota(): bool
     {
-        return $this->bonus_quota_granted_at !== null;
+        return $this->bonus_quota_granted_at !== null
+            || $this->orders()->where('status', 'paid')->exists();
     }
 
     public function hasGoogleAccount(): bool

@@ -59,16 +59,33 @@ class AuthController extends Controller
             session(['referral_code_input' => $referrer->referral_code]);
         }
 
-        $freeQuota = Package::maxActiveBonusCouples();
+        $packageParam = trim((string) $request->query('package', ''));
+        $selectedPackage = $packageParam !== ''
+            ? Package::resolveActiveBySlugOrId($packageParam)
+            : Package::resolveActiveBySlugOrId(session('preferred_package_id'));
+        if ($packageParam !== '' && $selectedPackage) {
+            session(['preferred_package_id' => $selectedPackage->id]);
+        }
+
+        if ($selectedPackage) {
+            $freeQuota = $selectedPackage->effectiveBonusCouples();
+            $bonusPackageScope = $selectedPackage->name;
+        } else {
+            $bonusSummary = Package::activeBonusSummary();
+            $freeQuota = $bonusSummary['max'];
+            $bonusPackageScope = $bonusSummary['all_have_bonus'] ? '' : $bonusSummary['eligible_label'];
+        }
         $bonusEnabled = $freeQuota > 0;
         $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
 
         return view('auth.register', compact(
             'selectedTheme',
+            'selectedPackage',
             'refCode',
             'referrer',
             'bonusEnabled',
             'freeQuota',
+            'bonusPackageScope',
             'referralDiscountPercent'
         ));
     }
@@ -80,6 +97,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'theme' => ['nullable', 'string'],
+            'package' => ['nullable', 'string', 'max:100'],
             'referral_code' => ['nullable', 'string', 'max:32'],
         ]);
 
@@ -94,9 +112,11 @@ class AuthController extends Controller
             }
         }
 
-        $bonusQuota = Package::maxActiveBonusCouples();
+        $selectedPackage = Package::resolveActiveBySlugOrId(
+            $validated['package'] ?? session('preferred_package_id')
+        );
 
-        // Akun baru mulai dengan free_quota = 0; bonus gratis 3 pasangan diberikan SETELAH transaksi pertama lunas!
+        // Akun baru mulai dengan free_quota = 0; bonus gratis diberikan SETELAH transaksi pertama lunas (sesuai paket)!
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -114,10 +134,26 @@ class AuthController extends Controller
         if (! empty($validated['theme']) && array_key_exists($validated['theme'], $themes)) {
             session(['preferred_theme' => $validated['theme']]);
         }
+        if ($selectedPackage) {
+            session(['preferred_package_id' => $selectedPackage->id]);
+        }
 
-        $bonusMsg = $bonusQuota > 0
-            ? " Selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$bonusQuota} undangan pasangan berikutnya."
-            : ' Silakan mulai buat undangan digital pertama Anda.';
+        if ($selectedPackage) {
+            $pkgBonus = $selectedPackage->effectiveBonusCouples();
+            $bonusMsg = $pkgBonus > 0
+                ? " Paket {$selectedPackage->name} dipilih — selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$pkgBonus} undangan berikutnya."
+                : " Paket {$selectedPackage->name} dipilih — silakan mulai buat undangan digital pertama Anda.";
+        } else {
+            $bonusSummary = Package::activeBonusSummary();
+            if ($bonusSummary['max'] > 0) {
+                $scopeText = $bonusSummary['all_have_bonus']
+                    ? ''
+                    : " (khusus paket {$bonusSummary['eligible_label']})";
+                $bonusMsg = " Selesaikan transaksi pertama Anda{$scopeText} untuk otomatis mendapatkan bonus gratis {$bonusSummary['max']} undangan pasangan berikutnya.";
+            } else {
+                $bonusMsg = ' Silakan mulai buat undangan digital pertama Anda.';
+            }
+        }
         $refMsg = $referrer
             ? ' Diskon referral aktif otomatis untuk transaksi pertama Anda.'
             : '';

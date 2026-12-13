@@ -9,16 +9,33 @@
     <div class="col-md-4">
       <div class="dash-card p-3 h-100">
         <div class="small text-muted">Bonus Kuota Gratis (Setelah Transaksi ke-1)</div>
-        @if ($user->hasReceivedBonusQuota() || $user->free_quota > 0)
+        @if ($user->free_quota > 0)
           <div class="fs-3 fw-bold mt-1" style="color:var(--clay)">
             {{ $user->remainingFreeQuota() }} <span class="fs-6 fw-normal text-muted">/ {{ $user->free_quota }} pasangan</span>
           </div>
           <div class="small text-muted">Terpakai: {{ $user->free_used }} pasangan gratis</div>
+        @elseif ($user->hasReceivedBonusQuota())
+          <div class="fs-6 fw-semibold text-muted mt-1">Tidak Ada Kuota Gratis</div>
+          <div class="small text-muted">Transaksi berbayar pertama Anda sudah selesai — pembayaran berikutnya dilakukan per undangan</div>
+        @elseif (! empty($selectedPackage))
+          @php $pkgBonus = $selectedPackage->effectiveBonusCouples(); @endphp
+          @if ($pkgBonus > 0)
+            <div class="fs-5 fw-bold text-primary mt-1">Gratis {{ $pkgBonus }} Pasangan</div>
+            <div class="small text-muted">Otomatis aktif setelah transaksi pertama paket <strong>{{ $selectedPackage->name }}</strong> lunas</div>
+          @else
+            <div class="fs-6 fw-semibold text-muted mt-1">Tidak Ada Kuota Gratis</div>
+            <div class="small text-muted">Paket <strong>{{ $selectedPackage->name }}</strong> tidak menyertakan bonus gratis transaksi pertama</div>
+          @endif
         @else
-          @php $maxPromoBonus = \App\Models\Package::maxActiveBonusCouples(); @endphp
-          @if ($maxPromoBonus > 0)
-            <div class="fs-5 fw-bold text-primary mt-1">Gratis {{ $maxPromoBonus }} Pasangan</div>
-            <div class="small text-muted">Otomatis aktif setelah transaksi berbayar pertama Anda lunas</div>
+          @if (($bonusSummary['max'] ?? 0) > 0)
+            <div class="fs-5 fw-bold text-primary mt-1">Gratis {{ $bonusSummary['max'] }} Pasangan</div>
+            <div class="small text-muted">
+              @if (! empty($bonusSummary['all_have_bonus']))
+                Otomatis aktif setelah transaksi berbayar pertama Anda lunas
+              @else
+                Khusus transaksi pertama paket <strong>{{ $bonusSummary['eligible_label'] }}</strong>
+              @endif
+            </div>
           @else
             <div class="fs-6 fw-semibold text-muted mt-1">Tidak Ada Kuota Gratis</div>
             <div class="small text-muted">Pembayaran dilakukan per undangan sesuai paket yang dipilih</div>

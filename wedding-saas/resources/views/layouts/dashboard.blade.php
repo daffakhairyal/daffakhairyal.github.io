@@ -161,10 +161,13 @@
               <span><i class="bi bi-pencil-square me-2"></i>Konten Undangan</span>
             </a>
             <a href="{{ route('dashboard.guests') }}" class="dash-nav-link {{ request()->routeIs('dashboard.guests*') ? 'is-active' : '' }}">
-              <span><i class="bi bi-people me-2"></i>Daftar Tamu &amp; WA</span>
+              <span><i class="bi bi-people me-2"></i>{{ $userInvitation->hasFeature('wa_blast') ? 'Daftar Tamu & WA' : 'Daftar Tamu' }}</span>
             </a>
             <a href="{{ route('dashboard.rsvps') }}" class="dash-nav-link {{ request()->routeIs('dashboard.rsvps*') ? 'is-active' : '' }}">
               <span><i class="bi bi-chat-heart me-2"></i>RSVP &amp; Ucapan</span>
+              @if (! $userInvitation->hasFeature('rsvp'))
+                <i class="bi bi-lock-fill opacity-50" title="Tidak termasuk di paket aktif"></i>
+              @endif
             </a>
           @endif
 
@@ -208,6 +211,9 @@
                 <div class="text-muted" style="font-size:0.73rem;">
                   Undangan aktif: <strong>{{ $userInvitation->displayName() }}</strong>
                   <span class="badge rounded-pill text-bg-light border ms-1">{{ $userInvitation->eventTypeMeta()['short'] }}</span>
+                  @if ($userInvitation->package_id)
+                    <span class="badge rounded-pill ms-1" style="background:var(--clay-soft); color:var(--clay);">Paket {{ $userInvitation->packageName() }}</span>
+                  @endif
                 </div>
               @endif
             </div>
@@ -280,8 +286,13 @@
           <div class="px-2 pt-2 pb-1 text-muted small">Aktif: <strong>{{ $userInvitation->displayName() }}</strong></div>
           <a href="{{ route('dashboard.index') }}" class="dash-nav-link {{ request()->routeIs('dashboard.index') ? 'is-active' : '' }}"><span><i class="bi bi-grid me-2"></i>Ringkasan</span></a>
           <a href="{{ route('dashboard.content') }}" class="dash-nav-link {{ request()->routeIs('dashboard.content*') ? 'is-active' : '' }}"><span><i class="bi bi-pencil-square me-2"></i>Konten Undangan</span></a>
-          <a href="{{ route('dashboard.guests') }}" class="dash-nav-link {{ request()->routeIs('dashboard.guests*') ? 'is-active' : '' }}"><span><i class="bi bi-people me-2"></i>Daftar Tamu &amp; WA</span></a>
-          <a href="{{ route('dashboard.rsvps') }}" class="dash-nav-link {{ request()->routeIs('dashboard.rsvps*') ? 'is-active' : '' }}"><span><i class="bi bi-chat-heart me-2"></i>RSVP &amp; Ucapan</span></a>
+          <a href="{{ route('dashboard.guests') }}" class="dash-nav-link {{ request()->routeIs('dashboard.guests*') ? 'is-active' : '' }}"><span><i class="bi bi-people me-2"></i>{{ $userInvitation->hasFeature('wa_blast') ? 'Daftar Tamu & WA' : 'Daftar Tamu' }}</span></a>
+          <a href="{{ route('dashboard.rsvps') }}" class="dash-nav-link {{ request()->routeIs('dashboard.rsvps*') ? 'is-active' : '' }}">
+            <span><i class="bi bi-chat-heart me-2"></i>RSVP &amp; Ucapan</span>
+            @if (! $userInvitation->hasFeature('rsvp'))
+              <i class="bi bi-lock-fill opacity-50"></i>
+            @endif
+          </a>
         @endif
         <form method="POST" action="{{ route('logout') }}" class="mt-auto pt-3 border-top">
           @csrf
