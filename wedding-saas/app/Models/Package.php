@@ -140,6 +140,24 @@ class Package extends Model
     }
 
     /**
+     * Effective maximum first-order bonus across all currently active packages.
+     * Returns 0 when the global promo toggle is off OR every active package sets bonus_free_couples = 0.
+     */
+    public static function maxActiveBonusCouples(): int
+    {
+        if (! Setting::bool('first_order_bonus_enabled', true)) {
+            return 0;
+        }
+
+        $active = self::activeForDisplay();
+        if ($active->isEmpty()) {
+            return max(0, Setting::int('free_couple_quota', 3));
+        }
+
+        return (int) $active->max(fn (self $pkg) => $pkg->effectiveBonusCouples());
+    }
+
+    /**
      * Build structured checklist for Landing Page & Checkout cards (enabled toggles + limits + bonus + extra notes).
      *
      * @return array<int, array{label: string, enabled: bool}>

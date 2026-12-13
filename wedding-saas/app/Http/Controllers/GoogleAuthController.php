@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invitation;
+use App\Models\Package;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\GoogleOAuthService;
@@ -128,8 +129,7 @@ class GoogleAuthController extends Controller
         }
 
         if ($isNewUser) {
-            $bonusEnabled = Setting::bool('first_order_bonus_enabled', true);
-            $bonusQuota = $bonusEnabled ? Setting::int('free_couple_quota', 3) : 0;
+            $bonusQuota = Package::maxActiveBonusCouples();
             $bonusMsg = $bonusQuota > 0
                 ? " Selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$bonusQuota} undangan berikutnya."
                 : '';

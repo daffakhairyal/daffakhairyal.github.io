@@ -13,8 +13,8 @@ class LandingController extends Controller
     {
         $themes = Invitation::availableThemes();
         $packages = Package::activeForDisplay();
-        $bonusEnabled = Setting::bool('first_order_bonus_enabled', true);
-        $freeQuota = $bonusEnabled ? Setting::int('free_couple_quota', 3) : 0;
+        $freeQuota = Package::maxActiveBonusCouples();
+        $bonusEnabled = $freeQuota > 0;
         $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
         $affiliateCommissionPercent = Setting::float('affiliate_commission_percent', 10);
 

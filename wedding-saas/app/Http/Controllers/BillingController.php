@@ -338,8 +338,9 @@ class BillingController extends Controller
                 session(['active_invitation_id' => $order->invitation_id]);
             }
 
-            $bonusMsg = ! $hadBonusBefore && Setting::bool('first_order_bonus_enabled', true)
-                ? ' Selamat! Anda otomatis mendapat bonus gratis ' . Setting::int('free_couple_quota', 3) . ' undangan berikutnya.'
+            $grantedBonus = $order->package ? $order->package->effectiveBonusCouples() : Package::maxActiveBonusCouples();
+            $bonusMsg = (! $hadBonusBefore && $grantedBonus > 0)
+                ? " Selamat! Anda otomatis mendapat bonus gratis {$grantedBonus} undangan berikutnya."
                 : '';
 
             return redirect()

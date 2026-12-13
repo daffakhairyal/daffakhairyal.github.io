@@ -15,8 +15,14 @@
           </div>
           <div class="small text-muted">Terpakai: {{ $user->free_used }} pasangan gratis</div>
         @else
-          <div class="fs-5 fw-bold text-primary mt-1">Gratis {{ \App\Models\Setting::int('free_couple_quota', 3) }} Pasangan</div>
-          <div class="small text-muted">Otomatis aktif setelah transaksi berbayar pertama Anda lunas</div>
+          @php $maxPromoBonus = \App\Models\Package::maxActiveBonusCouples(); @endphp
+          @if ($maxPromoBonus > 0)
+            <div class="fs-5 fw-bold text-primary mt-1">Gratis {{ $maxPromoBonus }} Pasangan</div>
+            <div class="small text-muted">Otomatis aktif setelah transaksi berbayar pertama Anda lunas</div>
+          @else
+            <div class="fs-6 fw-semibold text-muted mt-1">Tidak Ada Kuota Gratis</div>
+            <div class="small text-muted">Pembayaran dilakukan per undangan sesuai paket yang dipilih</div>
+          @endif
         @endif
       </div>
     </div>

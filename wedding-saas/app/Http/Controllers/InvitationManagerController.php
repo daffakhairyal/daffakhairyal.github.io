@@ -26,8 +26,8 @@ class InvitationManagerController extends Controller
         $packages = Package::activeForDisplay();
         $remainingFree = $user->remainingFreeQuota();
         $freeQuota = (int) $user->free_quota;
-        $bonusEnabled = Setting::bool('first_order_bonus_enabled', true);
-        $bonusQuotaSetting = $bonusEnabled ? Setting::int('free_couple_quota', 3) : 0;
+        $bonusQuotaSetting = Package::maxActiveBonusCouples();
+        $bonusEnabled = $bonusQuotaSetting > 0;
         $hasReceivedBonus = $user->hasReceivedBonusQuota();
         $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
         $canUseReferralDiscount = $user->canUseReferralDiscount();
@@ -141,8 +141,9 @@ class InvitationManagerController extends Controller
                 ->with('success', "Undangan {$label} berhasil dibuat GRATIS dari kuota bonus! Sisa kuota gratis Anda: {$left} undangan.");
         }
 
-        $bonusHint = ! $user->hasReceivedBonusQuota()
-            ? ' Setelah transaksi pertama ini lunas, Anda otomatis mendapat bonus gratis ' . Setting::int('free_couple_quota', 3) . ' undangan berikutnya!'
+        $maxBonus = Package::maxActiveBonusCouples();
+        $bonusHint = (! $user->hasReceivedBonusQuota() && $maxBonus > 0)
+            ? " Setelah transaksi pertama ini lunas, Anda otomatis mendapat bonus gratis {$maxBonus} undangan berikutnya!"
             : '';
 
         return redirect()

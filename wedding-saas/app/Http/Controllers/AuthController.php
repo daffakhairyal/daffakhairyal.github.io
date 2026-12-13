@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invitation;
+use App\Models\Package;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -58,8 +59,8 @@ class AuthController extends Controller
             session(['referral_code_input' => $referrer->referral_code]);
         }
 
-        $bonusEnabled = Setting::bool('first_order_bonus_enabled', true);
-        $freeQuota = $bonusEnabled ? Setting::int('free_couple_quota', 3) : 0;
+        $freeQuota = Package::maxActiveBonusCouples();
+        $bonusEnabled = $freeQuota > 0;
         $referralDiscountPercent = Setting::float('referral_discount_percent', 10);
 
         return view('auth.register', compact(
@@ -93,7 +94,7 @@ class AuthController extends Controller
             }
         }
 
-        $bonusQuota = Setting::int('free_couple_quota', 3);
+        $bonusQuota = Package::maxActiveBonusCouples();
 
         // Akun baru mulai dengan free_quota = 0; bonus gratis 3 pasangan diberikan SETELAH transaksi pertama lunas!
         $user = User::create([
@@ -114,13 +115,16 @@ class AuthController extends Controller
             session(['preferred_theme' => $validated['theme']]);
         }
 
+        $bonusMsg = $bonusQuota > 0
+            ? " Selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$bonusQuota} undangan pasangan berikutnya."
+            : ' Silakan mulai buat undangan digital pertama Anda.';
         $refMsg = $referrer
             ? ' Diskon referral aktif otomatis untuk transaksi pertama Anda.'
             : '';
 
         return redirect()
             ->route('dashboard.invitations')
-            ->with('success', "Selamat datang, {$user->name}! Selesaikan transaksi pertama Anda untuk otomatis mendapatkan bonus gratis {$bonusQuota} undangan pasangan berikutnya.{$refMsg}");
+            ->with('success', "Selamat datang, {$user->name}!{$bonusMsg}{$refMsg}");
     }
 
     /* ================= FORGOT & RESET PASSWORD ================= */
