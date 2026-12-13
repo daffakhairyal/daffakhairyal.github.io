@@ -91,7 +91,7 @@
 
     <!-- ================= HERO ================= -->
     <section id="top" class="gb-hero">
-      <div class="gb-hero-bg" style="background-image:url('{{ $p['heroUrl'] }}')"></div>
+      @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'opacity(0.38)'])
       <div class="gb-hero-scrim"></div>
       <div class="container position-relative z-2 text-center">
         <div class="gb-kicker mb-3">{{ $invitation->host_role ?: 'The Golden Gala Night' }}</div>

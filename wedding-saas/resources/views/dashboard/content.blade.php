@@ -16,6 +16,7 @@
       'story' => ['bi-journal-bookmark', $invitation->isWedding() ? 'Our Story' : 'Highlight Acara'],
       'media' => ['bi-film', 'Video & Galeri'],
       'gifts' => ['bi-gift', 'Amplop / Kado Digital'],
+      'closing' => ['bi-stars', 'Terima Kasih'],
     ] as $tabKey => [$icon, $label])
       <li class="nav-item">
         <a href="{{ route('dashboard.content', ['tab' => $tabKey]) }}"
@@ -107,10 +108,29 @@
           </div>
 
           <div class="col-md-6">
-            <label class="form-label small fw-medium">Upload Foto Background Cover Hero</label>
-            <input type="file" name="hero_photo" accept="image/*" class="form-control" />
-            <div class="mt-2">
-              <img src="{{ Invitation::resolveAsset($invitation->hero_photo) }}" alt="Hero" class="rounded-3 border" style="height:90px; width:140px; object-fit:cover;" />
+            <label class="form-label small fw-medium">Background Cover Hero Utama</label>
+            @php
+              $heroBgsPreview = array_values(array_filter(is_array(($invitation->section_backgrounds ?? [])['hero'] ?? null) ? $invitation->section_backgrounds['hero'] : []));
+            @endphp
+            <div class="p-3 rounded-3 border bg-light d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-2">
+                <img src="{{ Invitation::resolveAsset($heroBgsPreview[0] ?? $invitation->hero_photo) }}" alt="Hero" class="rounded-3 border" style="height:64px; width:96px; object-fit:cover;" />
+                <div>
+                  <div class="small fw-semibold">
+                    @if (count($heroBgsPreview) > 1)
+                      {{ count($heroBgsPreview) }} Foto · Animasi Fade Aktif
+                    @elseif (count($heroBgsPreview) === 1)
+                      1 Foto Background Aktif
+                    @else
+                      Default Tema
+                    @endif
+                  </div>
+                  <div class="text-muted" style="font-size:0.74rem;">Upload 1 atau banyak foto (animasi fade) di panel bawah.</div>
+                </div>
+              </div>
+              <a href="#section-bg-hero" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-images me-1"></i> Kelola Foto ↓
+              </a>
             </div>
           </div>
 
@@ -143,7 +163,17 @@
           <button type="submit" class="btn btn-clay px-4">Simpan Pengaturan Umum</button>
         </div>
       </form>
+      <form id="delPhotoHero" method="POST" action="{{ route('dashboard.content.photo.destroy', 'hero_photo') }}" class="d-none">
+        @csrf
+        @method('DELETE')
+      </form>
     </div>
+
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'hero',
+      'invitation' => $invitation,
+      'returnTab' => 'general',
+    ])
   @endif
 
   {{-- TAB 1B: AYAT & ROHANI (TEPAT SETELAH UMUM & TEMA) --}}
@@ -236,6 +266,12 @@
       </div>
     </div>
 
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'spiritual',
+      'invitation' => $invitation,
+      'returnTab' => 'spiritual',
+    ])
+
     @push('scripts')
     <script>
       const SPIRITUAL_PRESETS = @json($spiritualPresets);
@@ -301,7 +337,14 @@
             <div class="col-md-6">
               <label class="form-label small fw-medium">Foto Profil Host / Ananda</label>
               <input type="file" name="groom_photo" accept="image/*" class="form-control" />
-              <img src="{{ Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg') }}" class="rounded-3 border mt-2" style="height:88px;width:88px;object-fit:cover;" alt="Host" />
+              <div class="d-flex align-items-center gap-3 mt-2">
+                <img src="{{ Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg') }}" class="rounded-3 border" style="height:88px;width:88px;object-fit:cover;" alt="Host" />
+                @if ($invitation->groom_photo && str_starts_with($invitation->groom_photo, 'uploads/'))
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="if(confirm('Hapus foto profil ini dan kembali ke default?')) document.getElementById('delPhotoGroom').submit();">
+                    <i class="bi bi-trash me-1"></i> Hapus Foto
+                  </button>
+                @endif
+              </div>
             </div>
           </div>
           <input type="hidden" name="groom_nickname" value="{{ $invitation->groom_nickname }}" />
@@ -334,7 +377,14 @@
             <div class="mb-2">
               <label class="form-label small fw-medium">Foto Profil Pria</label>
               <input type="file" name="groom_photo" accept="image/*" class="form-control" />
-              <img src="{{ Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg') }}" class="rounded-3 border mt-2" style="height:88px;width:72px;object-fit:cover;" alt="Pria" />
+              <div class="d-flex align-items-center gap-3 mt-2">
+                <img src="{{ Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg') }}" class="rounded-3 border" style="height:88px;width:72px;object-fit:cover;" alt="Pria" />
+                @if ($invitation->groom_photo && str_starts_with($invitation->groom_photo, 'uploads/'))
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="if(confirm('Hapus foto Mempelai Pria ini dan kembali ke default?')) document.getElementById('delPhotoGroom').submit();">
+                    <i class="bi bi-trash me-1"></i> Hapus Foto
+                  </button>
+                @endif
+              </div>
             </div>
           </div>
         </div>
@@ -362,7 +412,14 @@
             <div class="mb-2">
               <label class="form-label small fw-medium">Foto Profil Wanita</label>
               <input type="file" name="bride_photo" accept="image/*" class="form-control" />
-              <img src="{{ Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg') }}" class="rounded-3 border mt-2" style="height:88px;width:72px;object-fit:cover;" alt="Wanita" />
+              <div class="d-flex align-items-center gap-3 mt-2">
+                <img src="{{ Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg') }}" class="rounded-3 border" style="height:88px;width:72px;object-fit:cover;" alt="Wanita" />
+                @if ($invitation->bride_photo && str_starts_with($invitation->bride_photo, 'uploads/'))
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="if(confirm('Hapus foto Mempelai Wanita ini dan kembali ke default?')) document.getElementById('delPhotoBride').submit();">
+                    <i class="bi bi-trash me-1"></i> Hapus Foto
+                  </button>
+                @endif
+              </div>
             </div>
           </div>
         </div>
@@ -372,6 +429,100 @@
         <button type="submit" class="btn btn-clay px-4">{{ $invitation->isWedding() ? 'Simpan Data Mempelai' : 'Simpan Profil Acara & Host' }}</button>
       </div>
     </form>
+
+    <form id="delPhotoGroom" method="POST" action="{{ route('dashboard.content.photo.destroy', 'groom_photo') }}" class="d-none">
+      @csrf
+      @method('DELETE')
+    </form>
+    <form id="delPhotoBride" method="POST" action="{{ route('dashboard.content.photo.destroy', 'bride_photo') }}" class="d-none">
+      @csrf
+      @method('DELETE')
+    </form>
+
+    @if ($invitation->isWedding())
+      @php
+        $prewedList = $invitation->couplePrewedPhotos();
+        $prewedCount = count($prewedList);
+      @endphp
+      <div class="dash-card p-4 mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h3 class="h6 fw-semibold mb-1">
+              <i class="bi bi-camera2 me-1" style="color:var(--clay)"></i>
+              Foto Pre-Wedding Pasangan di Section Mempelai (Opsional)
+            </h3>
+            <p class="small text-muted mb-0">
+              Tampil sebagai kolase editorial <strong>The Couple</strong> tepat sebelum Walimatul Ursy / profil mempelai. Boleh dikosongkan jika tidak ingin ditampilkan; maksimal <strong>3 foto</strong>.
+            </p>
+          </div>
+          <span class="badge rounded-pill {{ $prewedCount > 0 ? 'text-bg-success' : 'text-bg-light border text-muted' }}">
+            {{ $prewedCount }} / 3 Foto
+          </span>
+        </div>
+
+        @if ($prewedCount > 0)
+          <div class="row g-3 mb-3">
+            @foreach ($prewedList as $pwIdx => $pw)
+              <div class="col-6 col-md-4">
+                <div class="border rounded-4 overflow-hidden bg-white h-100 d-flex flex-column">
+                  <div class="position-relative bg-light" style="aspect-ratio:4/5; overflow:hidden;">
+                    <img src="{{ $pw['url'] }}" alt="{{ $pw['caption'] ?: 'Pre-Wedding ' . ($pwIdx + 1) }}" class="w-100 h-100 object-fit-cover" />
+                    <span class="position-absolute top-0 start-0 m-2 px-2 py-0.5 rounded-pill text-white" style="font-size:0.68rem; background:rgba(20,18,16,0.68);">
+                      0{{ $pwIdx + 1 }}
+                    </span>
+                  </div>
+                  <div class="p-2 d-flex align-items-center justify-content-between gap-2 mt-auto">
+                    <span class="small text-muted text-truncate">{{ $pw['caption'] ?: 'Tanpa keterangan' }}</span>
+                    <form method="POST" action="{{ route('dashboard.content.couple-prewed.destroy', $pwIdx) }}" onsubmit="return confirm('Hapus foto pre-wedding ini?')">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.74rem;">
+                        <i class="bi bi-trash me-1"></i>Hapus
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
+
+        @if ($prewedCount < 3)
+          <form method="POST" action="{{ route('dashboard.content.couple-prewed.store') }}" enctype="multipart/form-data">
+            @csrf
+            <div class="row g-2 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label small fw-medium mb-1">Pilih Foto Pre-Wed (sisa {{ 3 - $prewedCount }} slot)</label>
+                <input type="file" name="photos[]" accept="image/*" multiple class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-medium mb-1">Keterangan Singkat (opsional)</label>
+                <input type="text" name="caption" maxlength="80" class="form-control form-control-sm" placeholder="Contoh: Golden Hour / The Prelude" />
+              </div>
+              <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-clay btn-sm">
+                  <i class="bi bi-upload me-1"></i> Tambah Foto Pre-Wed
+                </button>
+              </div>
+            </div>
+            <div class="form-text" style="font-size:0.74rem;">
+              Maksimal 3 foto total (maks. 8MB/foto). Disarankan foto portrait/vertikal agar komposisi editorial terlihat maksimal.
+            </div>
+          </form>
+        @else
+          <div class="alert alert-light border small mb-0 py-2">
+            <i class="bi bi-check-circle-fill text-success me-1"></i>
+            Sudah mencapai batas maksimal <strong>3 foto</strong>. Hapus salah satu foto di atas jika ingin menggantinya.
+          </div>
+        @endif
+      </div>
+    @endif
+
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'couple',
+      'invitation' => $invitation,
+      'returnTab' => 'couple',
+    ])
   @endif
 
   {{-- TAB 3: EVENT & MAPS --}}
@@ -433,8 +584,13 @@
                 <input type="url" name="maps_url" value="{{ old('maps_url', $invitation->maps_url) }}" class="form-control" placeholder="https://maps.app.goo.gl/..." />
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-medium">Foto Background Section Info (opsional)</label>
-                <input type="file" name="info_bg_photo" accept="image/*" class="form-control" />
+                <label class="form-label small fw-medium">Background Section Informasi Acara</label>
+                <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
+                  <span class="small text-muted">Upload 1 atau banyak foto (animasi fade) di panel bawah halaman ini.</span>
+                  <a href="#section-bg-info" class="btn btn-outline-secondary btn-sm rounded-pill px-3 flex-shrink-0">
+                    <i class="bi bi-images me-1"></i> Kelola ↓
+                  </a>
+                </div>
               </div>
               <div class="col-12">
                 <label class="form-label small fw-medium">Google Maps Embed URL (boleh tempel langsung kode &lt;iframe&gt;)</label>
@@ -481,6 +637,10 @@
         <div class="mt-4">
           <button type="submit" class="btn btn-clay px-4">Simpan Jadwal, Rundown &amp; Lokasi</button>
         </div>
+      </form>
+      <form id="delPhotoInfoBg" method="POST" action="{{ route('dashboard.content.photo.destroy', 'info_bg_photo') }}" class="d-none">
+        @csrf
+        @method('DELETE')
       </form>
     </div>
 
@@ -615,6 +775,12 @@
       @endforeach
     </div>
 
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'info',
+      'invitation' => $invitation,
+      'returnTab' => 'event',
+    ])
+
     @push('scripts')
     <script>
       const DRESSCODE_PALETTES = @json($dresscodePalettes);
@@ -676,7 +842,18 @@
           @foreach ($invitation->stories as $idx => $st)
             <div class="dash-card p-3 p-lg-4">
               <div class="d-flex align-items-start gap-3">
-                <img src="{{ Invitation::resolveAsset($st->photo_path) }}" alt="{{ $st->title }}" class="rounded-3 border flex-shrink-0" style="width:76px;height:96px;object-fit:cover;" />
+                <div class="flex-shrink-0 text-center">
+                  <img src="{{ Invitation::resolveAsset($st->photo_path) }}" alt="{{ $st->title }}" class="rounded-3 border d-block" style="width:76px;height:96px;object-fit:cover;" />
+                  @if ($st->photo_path && str_starts_with($st->photo_path, 'uploads/'))
+                    <form method="POST" action="{{ route('dashboard.stories.photo.destroy', $st) }}" class="mt-1" onsubmit="return confirm('Hapus foto bab cerita ini?')">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1.5 w-100" style="font-size:0.68rem;">
+                        <i class="bi bi-trash"></i> Hapus
+                      </button>
+                    </form>
+                  @endif
+                </div>
                 <div class="flex-grow-1">
                   <form method="POST" action="{{ route('dashboard.stories.update', $st) }}" enctype="multipart/form-data">
                     @csrf
@@ -735,9 +912,21 @@
           <div class="col-md-6">
             <label class="form-label small fw-medium">Foto Poster / Thumbnail Video</label>
             <input type="file" name="video_poster_photo" accept="image/*" class="form-control" />
+            @if ($invitation->video_poster_photo && str_starts_with($invitation->video_poster_photo, 'uploads/'))
+              <div class="d-flex align-items-center gap-3 mt-2">
+                <img src="{{ Invitation::resolveAsset($invitation->video_poster_photo) }}" alt="Video Poster" class="rounded-3 border" style="height:68px; width:110px; object-fit:cover;" />
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="if(confirm('Hapus foto poster video ini?')) document.getElementById('delPhotoVideoPoster').submit();">
+                  <i class="bi bi-trash me-1"></i> Hapus Foto
+                </button>
+              </div>
+            @endif
           </div>
         </div>
         <button type="submit" class="btn btn-clay mt-3 px-4">Simpan Pengaturan Video</button>
+      </form>
+      <form id="delPhotoVideoPoster" method="POST" action="{{ route('dashboard.content.photo.destroy', 'video_poster_photo') }}" class="d-none">
+        @csrf
+        @method('DELETE')
       </form>
     </div>
 
@@ -776,6 +965,12 @@
         @endforeach
       </div>
     </div>
+
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'gallery',
+      'invitation' => $invitation,
+      'returnTab' => 'media',
+    ])
   @endif
 
   {{-- TAB 6: GIFTS --}}
@@ -838,5 +1033,142 @@
         </div>
       </div>
     </div>
+
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'gifts',
+      'invitation' => $invitation,
+      'returnTab' => 'gifts',
+    ])
+  @endif
+
+  {{-- TAB 7: TERIMA KASIH & BACKGROUND MULTI-FOTO (FADE) --}}
+  @if ($activeTab === 'closing')
+    @php $cl = $invitation->closingData(); @endphp
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="dash-card p-4">
+          <h2 class="h6 fw-semibold mb-1"><i class="bi bi-heart-fill me-1" style="color:var(--clay)"></i> Konten Section Terima Kasih (Penutup)</h2>
+          <p class="small text-muted mb-3">
+            Semua teks di bawah dapat diedit bebas dan tampil elegan pada bagian penutup undangan pernikahan Anda.
+          </p>
+
+          <form method="POST" action="{{ route('dashboard.content.closing') }}">
+            @csrf
+            @method('PUT')
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="closing_enabled" value="1" id="closingEnabled" {{ old('closing_enabled', $cl['enabled']) ? 'checked' : '' }} />
+              <label class="form-check-label small fw-semibold" for="closingEnabled">
+                Tampilkan Section Terima Kasih Lengkap di Halaman Undangan
+              </label>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-medium">Teks Besar (Judul Utama)</label>
+              <input type="text" name="closing_heading" id="clHeading" value="{{ old('closing_heading', $cl['heading']) }}" class="form-control" placeholder="Terima Kasih atas Doa &amp; Kehadiran Anda" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-medium">Kalimat / Paragraf Ucapan</label>
+              <textarea name="closing_body" id="clBody" rows="3" class="form-control" placeholder="Merupakan suatu kehormatan dan kebahagiaan bagi kami...">{{ old('closing_body', $cl['body']) }}</textarea>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Teks Sedang</label>
+                <input type="text" name="closing_subheading" id="clSub" value="{{ old('closing_subheading', $cl['subheading']) }}" class="form-control" placeholder="Sampai Jumpa di Hari Bahagia Kami" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Teks Besar Nama Pasangan</label>
+                <input type="text" name="closing_couple_label" id="clCouple" value="{{ old('closing_couple_label', $cl['couple_label']) }}" class="form-control" placeholder="{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}" />
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Keluarga Besar Mempelai Pria</label>
+                <input type="text" name="closing_groom_family" id="clGroomFam" value="{{ old('closing_groom_family', $cl['groom_family']) }}" class="form-control" placeholder="Keluarga Besar Bpk. Fulan &amp; Ibu Fulanah" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">Keluarga Besar Mempelai Wanita</label>
+                <input type="text" name="closing_bride_family" id="clBrideFam" value="{{ old('closing_bride_family', $cl['bride_family']) }}" class="form-control" placeholder="Keluarga Besar Bpk. Fulan &amp; Ibu Fulanah" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-medium">Judul Turut Mengundang</label>
+              <input type="text" name="closing_cohosts_title" id="clCohostsTitle" value="{{ old('closing_cohosts_title', $cl['cohosts_title']) }}" class="form-control" placeholder="Turut Mengundang" />
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-medium">Isi Turut Mengundang / Keluarga Besar (1 baris per entri)</label>
+              <textarea name="closing_cohosts" id="clCohosts" rows="3" class="form-control" placeholder="Keluarga Besar Mempelai Pria&#10;Keluarga Besar Mempelai Wanita">{{ old('closing_cohosts', $invitation->closing_cohosts ?: implode("\n", $cl['cohosts_lines'])) }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-clay px-4">
+              <i class="bi bi-check2-circle me-1"></i> Simpan Section Terima Kasih
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Live Mini Preview -->
+      <div class="col-lg-5">
+        <div class="dash-card p-4 sticky-top text-center text-white" style="top:86px; background:linear-gradient(180deg, #27211d, #161210);">
+          <div class="text-uppercase small mb-3" style="letter-spacing:0.2em; font-size:0.65rem; color:#f2dec5;">Live Preview Section Terima Kasih</div>
+          <h3 id="pvClHeading" class="font-serif fs-3 mb-2">{{ $cl['heading'] }}</h3>
+          <p id="pvClBody" class="small opacity-75 mb-3" style="line-height:1.7;">{{ $cl['body'] }}</p>
+          <div id="pvClSub" class="small fw-semibold mb-1" style="color:#f2dec5;">{{ $cl['subheading'] }}</div>
+          <div id="pvClCouple" class="font-serif fst-italic fs-2 mb-3">{{ $cl['couple_label'] }}</div>
+          <div class="row g-2 small mb-3">
+            <div class="col-6">
+              <div class="p-2 rounded-3" style="background:rgba(255,255,255,0.08);">
+                <div style="font-size:0.62rem; color:#f2dec5; text-transform:uppercase;">Keluarga Pria</div>
+                <div id="pvClGroomFam" class="fw-semibold" style="font-size:0.76rem;">{{ $cl['groom_family'] }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-2 rounded-3" style="background:rgba(255,255,255,0.08);">
+                <div style="font-size:0.62rem; color:#f2dec5; text-transform:uppercase;">Keluarga Wanita</div>
+                <div id="pvClBrideFam" class="fw-semibold" style="font-size:0.76rem;">{{ $cl['bride_family'] }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-2 border-top" style="border-color:rgba(255,255,255,0.15)!important;">
+            <div id="pvClCohostsTitle" class="text-uppercase fw-semibold mb-1" style="font-size:0.65rem; letter-spacing:0.18em; color:#f2dec5;">{{ $cl['cohosts_title'] }}</div>
+            <div id="pvClCohosts" class="small opacity-85" style="white-space:pre-line; font-size:0.78rem;">{{ implode("\n", $cl['cohosts_lines']) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @include('dashboard.partials.section-bg-manager', [
+      'section' => 'closing',
+      'invitation' => $invitation,
+      'returnTab' => 'closing',
+    ])
+
+    @push('scripts')
+    <script>
+      (function () {
+        const pairs = [
+          ['clHeading', 'pvClHeading'],
+          ['clBody', 'pvClBody'],
+          ['clSub', 'pvClSub'],
+          ['clCouple', 'pvClCouple'],
+          ['clGroomFam', 'pvClGroomFam'],
+          ['clBrideFam', 'pvClBrideFam'],
+          ['clCohostsTitle', 'pvClCohostsTitle'],
+          ['clCohosts', 'pvClCohosts'],
+        ];
+        pairs.forEach(([inId, outId]) => {
+          const inp = document.getElementById(inId);
+          const out = document.getElementById(outId);
+          if (!inp || !out) return;
+          inp.addEventListener('input', () => { out.textContent = inp.value; });
+        });
+      })();
+    </script>
+    @endpush
   @endif
 @endsection

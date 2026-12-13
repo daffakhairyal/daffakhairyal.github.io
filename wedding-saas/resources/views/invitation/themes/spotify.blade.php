@@ -133,8 +133,11 @@
     </header>
 
     <!-- 1. PLAYLIST HERO HEADER -->
-    <section id="playlist" class="sp-hero">
-      <div class="container">
+    <section id="playlist" class="sp-hero position-relative overflow-hidden">
+      @if (count($p['heroBgUrls']) > 1)
+        @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'brightness(0.28) blur(2px)'])
+      @endif
+      <div class="container position-relative z-2">
         <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-4 text-center text-md-start">
           <div class="sp-hero-cover">
             <img src="{{ $p['heroUrl'] }}" alt="{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}" />
@@ -179,8 +182,9 @@
 
     <!-- 1B. AYAT SUCI & ROHANI -->
     @if ($invitation->spiritual_enabled && ($invitation->spiritual_script || $invitation->spiritual_translation))
-      <section id="spiritual" class="sp-section pb-2">
-        <div class="container">
+      <section id="spiritual" class="sp-section pb-2 position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'spiritual', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(18,18,18,0.64) 0%, rgba(18,18,18,0.46) 50%, rgba(18,18,18,0.7) 100%);'])
+        <div class="container position-relative z-2">
           <div class="sp-card text-center p-4 p-md-5" style="background: linear-gradient(155deg, rgba(29,185,84,0.14) 0%, #181818 65%); border-color: rgba(29,185,84,0.28);" data-reveal>
             @if ($invitation->spiritual_title)
               <div class="mb-2 fw-bold" style="color:var(--sp-green-bright); font-family:'Amiri', serif; font-size:1.35rem;">{{ $invitation->spiritual_title }}</div>
@@ -204,8 +208,9 @@
     @endif
 
     <!-- 2. TRACKLIST JADWAL ACARA (AKAD & RESEPSI + MAPS) -->
-    <section id="tracks" class="sp-section">
-      <div class="container">
+    <section id="tracks" class="sp-section position-relative overflow-hidden">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'info', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(18,18,18,0.62) 0%, rgba(18,18,18,0.44) 50%, rgba(18,18,18,0.68) 100%);'])
+      <div class="container position-relative z-2">
         <h2 class="sp-section-title" data-reveal>Tracklist Acara</h2>
 
         <div class="sp-track-head">
@@ -305,8 +310,11 @@
     </section>
 
     <!-- 3. TENTANG ARTIS (MEMPELAI) -->
-    <section id="artists" class="sp-section">
-      <div class="container">
+    <section id="artists" class="sp-section position-relative overflow-hidden">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'couple', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(18,18,18,0.64) 0%, rgba(18,18,18,0.46) 50%, rgba(18,18,18,0.7) 100%);'])
+      <div class="container position-relative z-2">
+        @include('invitation.partials.couple-prewed', ['invitation' => $invitation, 'variant' => 'dark'])
+
         <h2 class="sp-section-title" data-reveal>Tentang Mempelai</h2>
 
         <div class="row g-4">
@@ -412,8 +420,9 @@
 
     <!-- 6. DISKOGRAFI & ALBUM FOTO (GALLERY) -->
     @if ($galleries->count() && $invitation->hasFeature('gallery'))
-      <section id="discography" class="sp-section">
-        <div class="container">
+      <section id="discography" class="sp-section position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gallery', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(18,18,18,0.64) 0%, rgba(18,18,18,0.46) 50%, rgba(18,18,18,0.7) 100%);'])
+        <div class="container position-relative z-2">
           <h2 class="sp-section-title" data-reveal>Album &amp; Momen Pre-Wedding</h2>
           <div class="row row-cols-2 row-cols-md-3 g-3 g-md-4">
             @foreach ($galleries as $idx => $g)
@@ -435,8 +444,9 @@
 
     @if ($invitation->hasFeature('rsvp'))
     <!-- 7. RSVP & UCAPAN PENDENGAR -->
-    <section id="rsvp" class="sp-section">
-      <div class="container">
+    <section id="rsvp" class="sp-section position-relative overflow-hidden">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'rsvp', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(18,18,18,0.62) 0%, rgba(18,18,18,0.44) 50%, rgba(18,18,18,0.68) 100%);'])
+      <div class="container position-relative z-2">
         <h2 class="sp-section-title" data-reveal>Konfirmasi Kehadiran &amp; Doa</h2>
 
         <div class="row g-4">
@@ -538,8 +548,9 @@
 
     <!-- 8. DUKUNGAN ARTIS (KIRIM HADIAH) -->
     @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
-      <section id="gifts" class="sp-section">
-        <div class="container">
+      <section id="gifts" class="sp-section position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gifts', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(18,18,18,0.64) 0%, rgba(18,18,18,0.46) 50%, rgba(18,18,18,0.7) 100%);'])
+        <div class="container position-relative z-2">
           <h2 class="sp-section-title" data-reveal>Kirim Tanda Kasih</h2>
           <div class="row g-4 justify-content-center">
             @foreach ($invitation->gifts as $idx => $gift)
@@ -566,14 +577,12 @@
       </section>
     @endif
 
-    <!-- FOOTER -->
-    <footer class="sp-footer">
-      <div class="container">
-        <div class="fw-bold fs-4 text-white mb-1">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</div>
-        <p class="small mb-2" style="color:var(--sp-muted)">Terima kasih atas doa restu &amp; kehadiran Anda.</p>
-        <small>Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none" style="color:var(--sp-green-bright)">{{ config('app.name', 'Qavya') }}</a></small>
-      </div>
-    </footer>
+    <!-- TERIMA KASIH & PENUTUP -->
+    @include('invitation.partials.wedding-closing', [
+      'invitation' => $invitation,
+      'variant' => 'spotify',
+      'bgUrls' => $p['closingBgUrls'],
+    ])
 
     <!-- PERSISTENT SPOTIFY BOTTOM NOW-PLAYING PLAYER BAR -->
     <div class="sp-player-bar" aria-label="Pemutar Musik Undangan">

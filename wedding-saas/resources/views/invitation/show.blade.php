@@ -3,11 +3,14 @@
     $px = Invitation::parallaxAssets($invitation->theme);
     $heroUrl = Invitation::resolveAsset($invitation->hero_photo, 'img/japandi-hero.jpg');
     $isCustomInfoBg = $invitation->info_bg_photo && str_starts_with($invitation->info_bg_photo, 'uploads/');
-    $infoBgUrl = $isCustomInfoBg
-        ? Invitation::resolveAsset($invitation->info_bg_photo, $px['info_bg'])
-        : asset($px['info_bg']);
-    $rsvpBgUrl = asset($px['rsvp_bg']);
-    $footerBgUrl = asset($px['footer_bg']);
+    $infoBgFallback = $isCustomInfoBg ? $invitation->info_bg_photo : $px['info_bg'];
+    $heroBgUrls = $invitation->sectionBgUrls('hero', [$invitation->hero_photo ?: 'img/japandi-hero.jpg']);
+    $infoBgUrls = $invitation->sectionBgUrls('info', [$infoBgFallback]);
+    $rsvpBgUrls = $invitation->sectionBgUrls('rsvp', [$px['rsvp_bg']]);
+    $closingBgUrls = $invitation->sectionBgUrls('closing', [$px['footer_bg'], $invitation->hero_photo ?: 'img/japandi-hero.jpg']);
+    $infoBgUrl = $infoBgUrls[0];
+    $rsvpBgUrl = $rsvpBgUrls[0];
+    $footerBgUrl = $closingBgUrls[0];
     $groomPhotoUrl = Invitation::resolveAsset($invitation->groom_photo, 'img/profile.jpg');
     $bridePhotoUrl = Invitation::resolveAsset($invitation->bride_photo, 'img/profile (1).jpeg');
     $videoPosterUrl = Invitation::resolveAsset($invitation->video_poster_photo, 'img/hands-sunset.jpg');
@@ -89,7 +92,7 @@
 
     <!-- ================= 1. HERO COVER ================= -->
     <section id="hero" class="hero w-100 text-center">
-      <div class="hero-bg" style="background-image: url('{{ $heroUrl }}')" aria-hidden="true"></div>
+      @include('invitation.partials.bg-fader', ['urls' => $heroBgUrls, 'interval' => 5500])
       <div class="hero-scrim" aria-hidden="true"></div>
 
       <main class="hero-arch-frame position-relative z-2">
@@ -231,8 +234,9 @@
 
     <!-- ================= 1C. SECTION ROHANI & AYAT SUCI ================= -->
     @if ($invitation->spiritual_enabled && ($invitation->spiritual_script || $invitation->spiritual_translation))
-      <section id="spiritual" class="spiritual-section">
-        <div class="container">
+      <section id="spiritual" class="spiritual-section position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('spiritual')) ? 'has-photo-bg' : '' }}">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'spiritual', 'scrimClass' => 'info-scrim'])
+        <div class="container position-relative z-2">
           <div class="row justify-content-center">
             <div class="col-lg-9 col-md-11" data-reveal="fade-up">
               <div class="spiritual-card text-center">
@@ -259,8 +263,11 @@
     @endif
 
     <!-- ================= 2. HOME & MEMPELAI ================= -->
-    <section id="home" class="home">
-      <div class="container">
+    <section id="home" class="home position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('couple')) ? 'has-photo-bg' : '' }}">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'couple', 'scrimClass' => 'info-scrim'])
+      <div class="container position-relative z-2">
+        @include('invitation.partials.couple-prewed', ['invitation' => $invitation, 'variant' => 'classic'])
+
         <div class="row justify-content-center">
           <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
             <span class="section-eyebrow">Walimatul Ursy</span>
@@ -311,7 +318,7 @@
 
     <!-- ================= 3. INFORMASI ACARA ================= -->
     <section id="info" class="info">
-      <img src="{{ $infoBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.18" aria-hidden="true" />
+      @include('invitation.partials.bg-fader', ['urls' => $infoBgUrls, 'interval' => 6000, 'filter' => 'blur(4px)'])
       <div class="info-scrim" aria-hidden="true"></div>
 
       <div class="container position-relative z-2">
@@ -518,8 +525,9 @@
 
     <!-- ================= 6. GALLERY PREWED ================= -->
     @if ($invitation->galleries->count() && $invitation->hasFeature('gallery'))
-      <section id="gallery" class="gallery">
-        <div class="container">
+      <section id="gallery" class="gallery position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('gallery')) ? 'has-photo-bg' : '' }}">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gallery', 'scrimClass' => 'info-scrim'])
+        <div class="container position-relative z-2">
           <div class="row justify-content-center">
             <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
               <span class="section-eyebrow">Memory of Our Story</span>
@@ -549,7 +557,7 @@
     @if ($invitation->hasFeature('rsvp'))
     <!-- ================= 7. RSVP & UCAPAN DOA ================= -->
     <section id="rsvp" class="rsvp">
-      <img src="{{ $rsvpBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.16" style="filter: brightness(0.75);" aria-hidden="true" />
+      @include('invitation.partials.bg-fader', ['urls' => $rsvpBgUrls, 'interval' => 6000, 'filter' => 'blur(4px) brightness(0.8)'])
       <div class="rsvp-scrim" aria-hidden="true"></div>
 
       <div class="container position-relative z-2">
@@ -668,8 +676,9 @@
 
     <!-- ================= 8. KIRIM HADIAH ================= -->
     @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
-      <section id="gifts" class="gifts">
-        <div class="container">
+      <section id="gifts" class="gifts position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('gifts')) ? 'has-photo-bg' : '' }}">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gifts', 'scrimClass' => 'info-scrim'])
+        <div class="container position-relative z-2">
           <div class="row justify-content-center">
             <div class="col-lg-8 col-md-10 text-center" data-reveal="fade-up">
               <span class="section-eyebrow">Ungkapan Tanda Kasih</span>
@@ -702,18 +711,12 @@
       </section>
     @endif
 
-    <!-- ================= FOOTER ================= -->
-    <footer class="site-footer">
-      <img src="{{ $footerBgUrl }}" alt="" class="section-parallax-img" data-parallax-img="0.14" style="filter: brightness(0.55);" aria-hidden="true" />
-      <div class="footer-scrim" aria-hidden="true"></div>
-      <div class="container position-relative z-2 text-center">
-        <span class="footer-thanks">Terima Kasih Atas Doa &amp; Kehadiran Anda</span>
-        <div class="footer-monogram">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</div>
-        <small class="d-block opacity-75">
-          Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none" style="color:var(--cream-accent)">{{ config('app.name', 'Qavya') }}</a>
-        </small>
-      </div>
-    </footer>
+    <!-- ================= 9. TERIMA KASIH & PENUTUP ================= -->
+    @include('invitation.partials.wedding-closing', [
+      'invitation' => $invitation,
+      'variant' => 'classic',
+      'bgUrls' => $closingBgUrls,
+    ])
 
     <!-- Floating Audio -->
     <div id="audio-container">

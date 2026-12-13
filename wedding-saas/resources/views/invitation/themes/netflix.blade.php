@@ -147,7 +147,7 @@
 
     <!-- 1. HERO BILLBOARD -->
     <section id="billboard" class="nf-billboard">
-      <img src="{{ $p['heroUrl'] }}" alt="{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}" class="nf-billboard-bg" />
+      @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'brightness(0.72)'])
       <div class="nf-billboard-scrim" aria-hidden="true"></div>
 
       <div class="container position-relative z-2">
@@ -201,8 +201,9 @@
 
     <!-- 1B. AYAT SUCI & ROHANI -->
     @if ($invitation->spiritual_enabled && ($invitation->spiritual_script || $invitation->spiritual_translation))
-      <section id="spiritual" class="nf-section pb-2">
-        <div class="container">
+      <section id="spiritual" class="nf-section pb-2 position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'spiritual', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(14,14,14,0.62) 0%, rgba(14,14,14,0.44) 50%, rgba(14,14,14,0.68) 100%);'])
+        <div class="container position-relative z-2">
           <div class="nf-panel text-center p-4 p-md-5" style="border-left: 4px solid var(--nf-red);" data-reveal>
             @if ($invitation->spiritual_title)
               <div class="mb-2 fw-bold" style="color:var(--nf-red); font-family:'Amiri', serif; font-size:1.35rem;">{{ $invitation->spiritual_title }}</div>
@@ -226,8 +227,11 @@
     @endif
 
     <!-- 2. PEMERAN UTAMA (MEMPELAI) -->
-    <section id="cast" class="nf-section">
-      <div class="container">
+    <section id="cast" class="nf-section position-relative overflow-hidden">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'couple', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(14,14,14,0.62) 0%, rgba(14,14,14,0.44) 50%, rgba(14,14,14,0.68) 100%);'])
+      <div class="container position-relative z-2">
+        @include('invitation.partials.couple-prewed', ['invitation' => $invitation, 'variant' => 'dark'])
+
         <div class="nf-section-head" data-reveal>
           <div>
             <span class="nf-section-kicker">Starring</span>
@@ -341,8 +345,9 @@
     @endif
 
     <!-- 5. JADWAL TAYANG & LOKASI (AKAD & RESEPSI) -->
-    <section id="schedule" class="nf-section">
-      <div class="container">
+    <section id="schedule" class="nf-section position-relative overflow-hidden">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'info', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(14,14,14,0.6) 0%, rgba(14,14,14,0.42) 50%, rgba(14,14,14,0.66) 100%);'])
+      <div class="container position-relative z-2">
         <div class="nf-section-head" data-reveal>
           <div>
             <span class="nf-section-kicker">Coming Soon · Save The Date</span>
@@ -441,8 +446,9 @@
 
     <!-- 6. TOP 10 MOMEN PRE-WEDDING (GALLERY) -->
     @if ($galleries->count() && $invitation->hasFeature('gallery'))
-      <section id="gallery" class="nf-section">
-        <div class="container">
+      <section id="gallery" class="nf-section position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gallery', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(14,14,14,0.62) 0%, rgba(14,14,14,0.44) 50%, rgba(14,14,14,0.68) 100%);'])
+        <div class="container position-relative z-2">
           <div class="nf-section-head" data-reveal>
             <div>
               <span class="nf-section-kicker">Trending Now</span>
@@ -467,8 +473,9 @@
 
     @if ($invitation->hasFeature('rsvp'))
     <!-- 7. RSVP & ULASAN PENONTON (GUESTBOOK) -->
-    <section id="rsvp" class="nf-section">
-      <div class="container">
+    <section id="rsvp" class="nf-section position-relative overflow-hidden">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'rsvp', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(14,14,14,0.6) 0%, rgba(14,14,14,0.42) 50%, rgba(14,14,14,0.66) 100%);'])
+      <div class="container position-relative z-2">
         <div class="nf-section-head" data-reveal>
           <div>
             <span class="nf-section-kicker">Audience Review &amp; Attendance</span>
@@ -575,8 +582,9 @@
 
     <!-- 8. KIRIM HADIAH (DIGITAL GIFTS) -->
     @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
-      <section id="gifts" class="nf-section">
-        <div class="container">
+      <section id="gifts" class="nf-section position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gifts', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(14,14,14,0.62) 0%, rgba(14,14,14,0.44) 50%, rgba(14,14,14,0.68) 100%);'])
+        <div class="container position-relative z-2">
           <div class="nf-section-head" data-reveal>
             <div>
               <span class="nf-section-kicker">Special Support</span>
@@ -607,14 +615,12 @@
       </section>
     @endif
 
-    <!-- FOOTER -->
-    <footer class="nf-footer">
-      <div class="container">
-        <div class="nf-display fs-2 text-danger mb-1">{{ strtoupper($invitation->groom_nickname) }} &amp; {{ strtoupper($invitation->bride_nickname) }}</div>
-        <p class="small mb-2" style="color:var(--nf-muted)">Terima kasih telah menjadi bagian dari kisah spesial kami.</p>
-        <small>Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none text-danger">{{ config('app.name', 'Qavya') }}</a></small>
-      </div>
-    </footer>
+    <!-- TERIMA KASIH & PENUTUP -->
+    @include('invitation.partials.wedding-closing', [
+      'invitation' => $invitation,
+      'variant' => 'netflix',
+      'bgUrls' => $p['closingBgUrls'],
+    ])
 
     <!-- Audio -->
     <audio id="song" loop><source src="{{ $p['musicUrl'] }}" type="audio/mp3" /></audio>

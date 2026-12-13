@@ -28,7 +28,161 @@ class Invitation extends Model
             'dresscode_enabled' => 'boolean',
             'dresscode_colors' => 'array',
             'dresscode_photos' => 'array',
+            'closing_enabled' => 'boolean',
+            'section_backgrounds' => 'array',
+            'couple_prewed_photos' => 'array',
             'event_agenda' => 'array',
+        ];
+    }
+
+    /**
+     * Sections that support multiple crossfading background photos.
+     */
+    public static function backgroundSections(): array
+    {
+        return [
+            'hero' => [
+                'label' => 'Background Cover Hero Utama',
+                'desc' => 'Latar belakang halaman sampul / cover pertama saat undangan dibuka.',
+                'tab' => 'general',
+            ],
+            'spiritual' => [
+                'label' => 'Background Section Ayat & Rohani',
+                'desc' => 'Latar belakang foto lembut di belakang ayat suci / doa (opsional).',
+                'tab' => 'spiritual',
+            ],
+            'couple' => [
+                'label' => 'Background Section Mempelai / Profil',
+                'desc' => 'Latar belakang foto di belakang profil mempelai / host acara (opsional).',
+                'tab' => 'couple',
+            ],
+            'info' => [
+                'label' => 'Background Section Informasi Acara',
+                'desc' => 'Latar belakang section jadwal akad, resepsi, peta lokasi & dresscode.',
+                'tab' => 'event',
+            ],
+            'gallery' => [
+                'label' => 'Background Section Video & Galeri',
+                'desc' => 'Latar belakang foto di belakang galeri & video (opsional).',
+                'tab' => 'media',
+            ],
+            'rsvp' => [
+                'label' => 'Background Section RSVP & Ucapan Doa',
+                'desc' => 'Latar belakang formulir konfirmasi kehadiran & buku tamu.',
+                'tab' => 'rsvp',
+            ],
+            'gifts' => [
+                'label' => 'Background Section Amplop / Kado Digital',
+                'desc' => 'Latar belakang foto di belakang informasi rekening & QRIS (opsional).',
+                'tab' => 'gifts',
+            ],
+            'closing' => [
+                'label' => 'Background Section Terima Kasih (Penutup)',
+                'desc' => 'Latar belakang ucapan terima kasih, keluarga besar & turut mengundang.',
+                'tab' => 'closing',
+            ],
+        ];
+    }
+
+    /**
+     * Return ONLY explicitly configured background URLs for a section (empty if none set).
+     *
+     * @return array<int, string>
+     */
+    public function customSectionBgUrls(string $section): array
+    {
+        $map = is_array($this->section_backgrounds) ? $this->section_backgrounds : [];
+        $paths = array_values(array_filter(
+            is_array($map[$section] ?? null) ? $map[$section] : [],
+            fn ($p) => is_string($p) && trim($p) !== ''
+        ));
+
+        return array_values(array_map(fn (string $p) => self::resolveAsset($p), $paths));
+    }
+
+    /**
+     * Return up to 3 optional couple pre-wedding showcase photos with resolved URLs.
+     *
+     * @return array<int, array{path: string, url: string, caption: string}>
+     */
+    public function couplePrewedPhotos(): array
+    {
+        $raw = is_array($this->couple_prewed_photos) ? $this->couple_prewed_photos : [];
+        $items = [];
+        foreach ($raw as $entry) {
+            if (count($items) >= 3) {
+                break;
+            }
+            if (is_string($entry) && trim($entry) !== '') {
+                $items[] = [
+                    'path' => $entry,
+                    'url' => self::resolveAsset($entry),
+                    'caption' => '',
+                ];
+            } elseif (is_array($entry) && ! empty($entry['path'])) {
+                $items[] = [
+                    'path' => (string) $entry['path'],
+                    'url' => self::resolveAsset((string) $entry['path']),
+                    'caption' => trim((string) ($entry['caption'] ?? '')),
+                ];
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * Return resolved absolute URLs for a section's multi-background fader.
+     *
+     * @param  array<int, ?string>  $fallbacks
+     * @return array<int, string>
+     */
+    public function sectionBgUrls(string $section, array $fallbacks = []): array
+    {
+        $map = is_array($this->section_backgrounds) ? $this->section_backgrounds : [];
+        $paths = array_values(array_filter(
+            is_array($map[$section] ?? null) ? $map[$section] : [],
+            fn ($p) => is_string($p) && trim($p) !== ''
+        ));
+
+        if ($paths === []) {
+            $paths = array_values(array_filter(
+                $fallbacks,
+                fn ($p) => is_string($p) && trim($p) !== ''
+            ));
+        }
+
+        if ($paths === []) {
+            $paths = [self::defaultHeroFor((string) ($this->theme ?: 'japandi'))];
+        }
+
+        return array_values(array_map(fn (string $p) => self::resolveAsset($p), $paths));
+    }
+
+    /**
+     * Resolved editable Closing ("Terima Kasih") section data with graceful defaults.
+     */
+    public function closingData(): array
+    {
+        $coupleDefault = trim(($this->groom_nickname ?: 'Fulan') . ' & ' . ($this->bride_nickname ?: 'Fulanah'));
+        $groomFamDefault = $this->groom_parents ? 'Keluarga Besar ' . $this->groom_parents : 'Keluarga Besar Bpk. Fulan & Ibu Fulanah';
+        $brideFamDefault = $this->bride_parents ? 'Keluarga Besar ' . $this->bride_parents : 'Keluarga Besar Bpk. Fulan & Ibu Fulanah';
+
+        $cohostsRaw = trim((string) ($this->closing_cohosts ?? ''));
+        $cohostsLines = $cohostsRaw !== ''
+            ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $cohostsRaw))))
+            : ['Keluarga Besar Mempelai Pria & Mempelai Wanita'];
+
+        return [
+            'enabled' => $this->closing_enabled !== false,
+            'heading' => trim((string) ($this->closing_heading ?: 'Terima Kasih atas Doa & Kehadiran Anda')),
+            'body' => trim((string) ($this->closing_body ?: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu untuk memulai babak baru kehidupan kami berdua.')),
+            'subheading' => trim((string) ($this->closing_subheading ?: 'Sampai Jumpa di Hari Bahagia Kami')),
+            'couple_label' => trim((string) ($this->closing_couple_label ?: $coupleDefault)),
+            'groom_family' => trim((string) ($this->closing_groom_family ?: $groomFamDefault)),
+            'bride_family' => trim((string) ($this->closing_bride_family ?: $brideFamDefault)),
+            'cohosts_title' => trim((string) ($this->closing_cohosts_title ?: 'Turut Mengundang')),
+            'cohosts_lines' => $cohostsLines,
         ];
     }
 
@@ -878,6 +1032,21 @@ class Invitation extends Model
             'dresscode_note' => $palette['note'],
             'dresscode_colors' => $palette['colors'],
             'dresscode_photos' => self::defaultDresscodePhotos(),
+            'closing_enabled' => true,
+            'closing_heading' => 'Terima Kasih atas Doa & Kehadiran Anda',
+            'closing_body' => 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu bagi langkah awal perjalanan kami berdua.',
+            'closing_subheading' => 'Sampai Jumpa di Hari Bahagia Kami',
+            'closing_couple_label' => $isWedding ? "{$groomNick} & {$brideNick}" : $title,
+            'closing_groom_family' => 'Keluarga Besar ' . ($overrides['groom_parents'] ?? 'Bpk. Fulan & Ibu Fulanah'),
+            'closing_bride_family' => 'Keluarga Besar ' . ($overrides['bride_parents'] ?? 'Bpk. Fulan & Ibu Fulanah'),
+            'closing_cohosts_title' => 'Turut Mengundang',
+            'closing_cohosts' => "Keluarga Besar Mempelai Pria\nKeluarga Besar Mempelai Wanita",
+            'section_backgrounds' => [
+                'hero' => [$heroByTheme[$theme] ?? 'img/japandi-hero.jpg'],
+                'info' => [$infoByTheme[$theme] ?? 'img/rings-bouquet.jpg'],
+                'rsvp' => ['img/scenery-twilight.jpg'],
+                'closing' => [$heroByTheme[$theme] ?? 'img/japandi-hero.jpg', 'img/hands-sunset.jpg'],
+            ],
             'video_title' => match ($eventType) {
                 'official' => 'Event Teaser & Annual Recap',
                 'party' => 'Party Throwback & Teaser',
@@ -1353,6 +1522,11 @@ class Invitation extends Model
             'bride_bio' => 'Putri kedua yang melangkah hangat bersama menuju hari bahagia.',
             'bride_parents' => 'Bpk. Fulan & Ibu Fulanah',
             'bride_photo' => 'img/profile (1).jpeg',
+            'couple_prewed_photos' => [
+                ['path' => 'img/hands-sunset.jpg', 'caption' => 'Golden Hour'],
+                ['path' => $heroByTheme[$theme], 'caption' => 'The Prelude'],
+                ['path' => 'img/floral-couple.jpg', 'caption' => 'Quiet Afternoon'],
+            ],
             'akad_title' => 'Akad Nikah',
             'akad_date' => 'Sabtu, 16 Januari 2027',
             'akad_time' => '08.00 – 10.00 WIB',
@@ -1370,6 +1544,21 @@ class Invitation extends Model
             'dresscode_note' => self::dresscodePalettes()['earth_tone']['note'],
             'dresscode_colors' => self::dresscodePalettes()['earth_tone']['colors'],
             'dresscode_photos' => self::defaultDresscodePhotos(),
+            'closing_enabled' => true,
+            'closing_heading' => 'Terima Kasih atas Doa & Kehadiran Anda',
+            'closing_body' => 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu untuk memulai babak baru kehidupan kami berdua.',
+            'closing_subheading' => 'Sampai Jumpa di Hari Bahagia Kami',
+            'closing_couple_label' => 'Fulan & Fulanah',
+            'closing_groom_family' => 'Keluarga Besar Bpk. Fulan & Ibu Fulanah',
+            'closing_bride_family' => 'Keluarga Besar Bpk. Fulan & Ibu Fulanah',
+            'closing_cohosts_title' => 'Turut Mengundang',
+            'closing_cohosts' => "Keluarga Besar Bpk. Fulan & Ibu Fulanah\nKeluarga Besar Mempelai Wanita",
+            'section_backgrounds' => [
+                'hero' => [$heroByTheme[$theme], 'img/hands-sunset.jpg'],
+                'info' => [$infoByTheme[$theme], 'img/venue-candle.jpg'],
+                'rsvp' => ['img/scenery-twilight.jpg', 'img/bali-sunset.jpg'],
+                'closing' => [$heroByTheme[$theme], 'img/hands-sunset.jpg', 'img/floral-couple.jpg'],
+            ],
             'video_title' => 'Our Moments in Motion',
             'video_youtube_id' => 'ysz5S6PUM-U',
             'video_poster_photo' => 'img/hands-sunset.jpg',

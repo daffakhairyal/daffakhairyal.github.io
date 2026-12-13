@@ -16,9 +16,9 @@
   --cream-accent: #f2dec5;
   --hairline: rgba(38, 35, 32, 0.14);
   --hairline-light: rgba(250, 246, 238, 0.34);
-  --info-scrim-a: rgba(243, 239, 231, 0.88);
-  --info-scrim-b: rgba(243, 239, 231, 0.8);
-  --info-scrim-c: rgba(243, 239, 231, 0.92);
+  --info-scrim-a: rgba(24, 19, 15, 0.52);
+  --info-scrim-b: rgba(24, 19, 15, 0.32);
+  --info-scrim-c: rgba(24, 19, 15, 0.62);
   --hero-scrim-top: rgba(32, 26, 21, 0.56);
   --hero-scrim-mid: rgba(32, 26, 21, 0.24);
   --hero-scrim-bot: rgba(28, 22, 18, 0.84);
@@ -92,9 +92,9 @@ body.theme-celestial {
   --cream: #f8f4ec;
   --cream-accent: #e8cc96;
   --hairline: rgba(232, 204, 150, 0.22);
-  --info-scrim-a: rgba(11, 19, 43, 0.84);
-  --info-scrim-b: rgba(15, 24, 51, 0.78);
-  --info-scrim-c: rgba(11, 19, 43, 0.92);
+  --info-scrim-a: rgba(11, 19, 43, 0.56);
+  --info-scrim-b: rgba(15, 24, 51, 0.36);
+  --info-scrim-c: rgba(11, 19, 43, 0.68);
   --hero-scrim-top: rgba(11, 19, 43, 0.58);
   --hero-scrim-mid: rgba(11, 19, 43, 0.22);
   --hero-scrim-bot: rgba(11, 19, 43, 0.92);
@@ -1153,9 +1153,71 @@ body.theme-celestial .scenery-scroll-hint {
   background: linear-gradient(180deg, var(--info-scrim-a) 0%, var(--info-scrim-b) 50%, var(--info-scrim-c) 100%);
 }
 
+/* Vivid Photo Backdrop Mode: tanpa filter putih buram, teks judul ivory tajam di atas foto, kartu tetap bersih */
+.has-photo-bg .section-eyebrow,
+.info .section-eyebrow {
+  color: var(--cream-accent);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.has-photo-bg > .container h2,
+.info > .container h2 {
+  color: var(--cream);
+  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.45);
+}
+
+.has-photo-bg > .container .japandi-divider,
+.info > .container .japandi-divider {
+  background: var(--cream-accent);
+  opacity: 0.75;
+}
+
+.has-photo-bg > .container h3:not(.couple-card h3):not(.event-title):not(.dresscode-title),
+.has-photo-bg > .container .section-lead,
+.info .alamat {
+  color: rgba(250, 246, 238, 0.9);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+
+.has-photo-bg .couple-card,
+.has-photo-bg .spiritual-card,
+.has-photo-bg .gift-card,
+.info .event-arch-card,
+.info .dresscode-card,
+.info .map-frame-card {
+  background: rgba(252, 250, 246, 0.93);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  box-shadow: 0 18px 44px rgba(14, 10, 8, 0.24);
+}
+
+.has-photo-bg .couple-card h3 {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.has-photo-bg .couple-ampersand {
+  background: rgba(250, 246, 238, 0.16);
+  border-color: rgba(250, 246, 238, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.has-photo-bg .couple-ampersand span {
+  color: var(--cream);
+}
+
+body.theme-celestial .has-photo-bg .couple-card,
+body.theme-celestial .has-photo-bg .spiritual-card,
+body.theme-celestial .has-photo-bg .gift-card,
+body.theme-celestial .info .event-arch-card,
+body.theme-celestial .info .dresscode-card,
+body.theme-celestial .info .map-frame-card {
+  background: rgba(22, 33, 68, 0.88);
+  color: var(--ink);
+}
+
 .info .alamat {
   font-size: 0.98rem;
-  color: var(--muted);
   max-width: 560px;
   margin: 0 auto;
 }

@@ -77,4 +77,10 @@
       </table>
     </div>
   </div>
+
+  @include('dashboard.partials.section-bg-manager', [
+    'section' => 'rsvp',
+    'invitation' => $invitation,
+    'returnTab' => 'rsvp',
+  ])
 @endsection

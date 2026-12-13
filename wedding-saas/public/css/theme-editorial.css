@@ -257,6 +257,51 @@ body.theme-editorial.has-demo-bar .ed-nav {
   color: #faf9f6;
 }
 
+/* Vivid Photo Backdrop Mode untuk Editorial (tanpa wash putih buram) */
+.ed-has-photo-bg {
+  color: #faf9f6;
+}
+
+.ed-has-photo-bg > .container .ed-kicker {
+  color: #e4d5c3;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+}
+
+.ed-has-photo-bg > .container h2,
+.ed-has-photo-bg > .container h3 {
+  color: #faf9f6;
+  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.48);
+}
+
+.ed-has-photo-bg > .container .text-secondary,
+.ed-has-photo-bg > .container .ed-couple-parents {
+  color: rgba(250, 249, 246, 0.88) !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+.ed-has-photo-bg .ed-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  color: var(--ed-ink);
+}
+
+.ed-has-photo-bg .ed-card h2,
+.ed-has-photo-bg .ed-card h3,
+.ed-has-photo-bg .ed-card h4 {
+  color: var(--ed-ink);
+  text-shadow: none;
+}
+
+.ed-has-photo-bg .ed-card .ed-kicker {
+  color: var(--ed-muted);
+  text-shadow: none;
+}
+
+.ed-has-photo-bg .ed-card .text-secondary {
+  color: #6c757d !important;
+  text-shadow: none;
+}
+
 .ed-card {
   background: #ffffff;
   border: 1px solid var(--ed-line);

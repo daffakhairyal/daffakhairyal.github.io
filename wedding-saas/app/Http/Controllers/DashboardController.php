@@ -62,9 +62,18 @@ class DashboardController extends Controller
         $eventTypes = Invitation::eventTypes();
         $spiritualPresets = Invitation::spiritualPresets();
         $dresscodePalettes = Invitation::dresscodePalettes();
+        $backgroundSections = Invitation::backgroundSections();
         $activeTab = $request->query('tab', 'general');
 
-        return view('dashboard.content', compact('invitation', 'themes', 'eventTypes', 'spiritualPresets', 'dresscodePalettes', 'activeTab'));
+        return view('dashboard.content', compact(
+            'invitation',
+            'themes',
+            'eventTypes',
+            'spiritualPresets',
+            'dresscodePalettes',
+            'backgroundSections',
+            'activeTab'
+        ));
     }
 
     public function updateSpiritual(Request $request)
@@ -138,13 +147,32 @@ class DashboardController extends Controller
             'is_private' => $invitation->hasFeature('private_mode') ? $request->boolean('is_private') : false,
         ];
 
+        $bgMap = is_array($invitation->section_backgrounds) ? $invitation->section_backgrounds : [];
         if ($request->hasFile('hero_photo')) {
-            $data['hero_photo'] = $request->file('hero_photo')->store('uploads/hero', 'public');
+            $uploadedHero = $request->file('hero_photo')->store('uploads/hero', 'public');
+            $data['hero_photo'] = $uploadedHero;
+
+            $existingHeroBgs = array_values(array_filter(is_array($bgMap['hero'] ?? null) ? $bgMap['hero'] : []));
+            $hasCustomHero = collect($existingHeroBgs)->contains(fn ($p) => str_starts_with((string) $p, 'uploads/'));
+            if (! $hasCustomHero) {
+                $bgMap['hero'] = [$uploadedHero];
+            } else {
+                array_unshift($existingHeroBgs, $uploadedHero);
+                $bgMap['hero'] = array_slice(array_values(array_unique($existingHeroBgs)), 0, 10);
+            }
+            $data['section_backgrounds'] = $bgMap;
         } elseif ($invitation->theme !== $validated['theme']) {
             // Jika masih memakai foto bawaan tema lama, otomatis sinkronkan ke foto tema baru
             $isDefaultPhoto = ! $invitation->hero_photo || ! str_starts_with($invitation->hero_photo, 'uploads/');
             if ($isDefaultPhoto) {
-                $data['hero_photo'] = Invitation::defaultHeroFor($validated['theme']);
+                $newDefaultHero = Invitation::defaultHeroFor($validated['theme']);
+                $data['hero_photo'] = $newDefaultHero;
+                $existingHeroBgs = array_values(array_filter(is_array($bgMap['hero'] ?? null) ? $bgMap['hero'] : []));
+                $hasCustomHero = collect($existingHeroBgs)->contains(fn ($p) => str_starts_with((string) $p, 'uploads/'));
+                if (! $hasCustomHero) {
+                    $bgMap['hero'] = [$newDefaultHero];
+                    $data['section_backgrounds'] = $bgMap;
+                }
             }
         }
         if ($request->hasFile('music_file')) {
@@ -206,6 +234,64 @@ class DashboardController extends Controller
         return redirect()
             ->route('dashboard.content', ['tab' => 'couple'])
             ->with('success', $isWedding ? 'Data mempelai pria & wanita berhasil diperbarui.' : 'Profil acara & penyelenggara berhasil diperbarui.');
+    }
+
+    public function storeCouplePrewed(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $existing = array_values(is_array($invitation->couple_prewed_photos) ? $invitation->couple_prewed_photos : []);
+        $remaining = max(0, 3 - count($existing));
+        if ($remaining === 0) {
+            return redirect()
+                ->route('dashboard.content', ['tab' => 'couple'])
+                ->withErrors(['photos' => 'Maksimal 3 foto pre-wedding di section Mempelai sudah tercapai. Hapus salah satu foto terlebih dahulu untuk menggantinya.']);
+        }
+
+        $validated = $request->validate([
+            'photos' => ['required', 'array', 'min:1', 'max:3'],
+            'photos.*' => ['required', 'image', 'max:8192'],
+            'caption' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $caption = trim((string) ($validated['caption'] ?? ''));
+        $added = 0;
+        foreach ($request->file('photos') as $file) {
+            if (count($existing) >= 3) {
+                break;
+            }
+            $existing[] = [
+                'path' => $file->store('uploads/couple-prewed', 'public'),
+                'caption' => $caption,
+            ];
+            $added++;
+        }
+
+        $invitation->update(['couple_prewed_photos' => array_slice($existing, 0, 3)]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'couple'])
+            ->with('success', "{$added} foto pre-wedding pasangan berhasil ditambahkan (" . count($existing) . '/3 foto).');
+    }
+
+    public function destroyCouplePrewed(int $index)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        $existing = array_values(is_array($invitation->couple_prewed_photos) ? $invitation->couple_prewed_photos : []);
+
+        if (isset($existing[$index])) {
+            $item = $existing[$index];
+            $path = is_array($item) ? (string) ($item['path'] ?? '') : (string) $item;
+            if (str_starts_with($path, 'uploads/')) {
+                Storage::disk('public')->delete($path);
+            }
+            array_splice($existing, $index, 1);
+            $invitation->update(['couple_prewed_photos' => $existing]);
+        }
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'couple'])
+            ->with('success', 'Foto pre-wedding pasangan berhasil dihapus.');
     }
 
     public function updateEvent(Request $request)
@@ -274,7 +360,19 @@ class DashboardController extends Controller
         }
 
         if ($request->hasFile('info_bg_photo')) {
-            $validated['info_bg_photo'] = $request->file('info_bg_photo')->store('uploads/info', 'public');
+            $uploadedInfoBg = $request->file('info_bg_photo')->store('uploads/info', 'public');
+            $validated['info_bg_photo'] = $uploadedInfoBg;
+
+            $bgMap = is_array($invitation->section_backgrounds) ? $invitation->section_backgrounds : [];
+            $existingInfoBgs = array_values(array_filter(is_array($bgMap['info'] ?? null) ? $bgMap['info'] : []));
+            $hasCustomInfo = collect($existingInfoBgs)->contains(fn ($p) => str_starts_with((string) $p, 'uploads/'));
+            if (! $hasCustomInfo) {
+                $bgMap['info'] = [$uploadedInfoBg];
+            } else {
+                array_unshift($existingInfoBgs, $uploadedInfoBg);
+                $bgMap['info'] = array_slice(array_values(array_unique($existingInfoBgs)), 0, 10);
+            }
+            $validated['section_backgrounds'] = $bgMap;
         }
 
         $invitation->update($validated);
@@ -368,6 +466,222 @@ class DashboardController extends Controller
         return redirect()
             ->route('dashboard.content', ['tab' => 'event'])
             ->with('success', 'Foto contoh dresscode dihapus.');
+    }
+
+    public function updateClosing(Request $request)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $validated = $request->validate([
+            'closing_enabled' => ['nullable', 'boolean'],
+            'closing_heading' => ['nullable', 'string', 'max:180'],
+            'closing_body' => ['nullable', 'string', 'max:1500'],
+            'closing_subheading' => ['nullable', 'string', 'max:180'],
+            'closing_couple_label' => ['nullable', 'string', 'max:140'],
+            'closing_groom_family' => ['nullable', 'string', 'max:220'],
+            'closing_bride_family' => ['nullable', 'string', 'max:220'],
+            'closing_cohosts_title' => ['nullable', 'string', 'max:120'],
+            'closing_cohosts' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $invitation->update([
+            'closing_enabled' => $request->boolean('closing_enabled'),
+            'closing_heading' => $validated['closing_heading'] ?? null,
+            'closing_body' => $validated['closing_body'] ?? null,
+            'closing_subheading' => $validated['closing_subheading'] ?? null,
+            'closing_couple_label' => $validated['closing_couple_label'] ?? null,
+            'closing_groom_family' => $validated['closing_groom_family'] ?? null,
+            'closing_bride_family' => $validated['closing_bride_family'] ?? null,
+            'closing_cohosts_title' => $validated['closing_cohosts_title'] ?? null,
+            'closing_cohosts' => $validated['closing_cohosts'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'closing'])
+            ->with('success', 'Konten section Terima Kasih berhasil disimpan.');
+    }
+
+    public function storeSectionBackground(Request $request, string $section)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        $sectionsMeta = Invitation::backgroundSections();
+        abort_unless(array_key_exists($section, $sectionsMeta), 404);
+
+        $request->validate([
+            'photos' => ['required', 'array', 'min:1', 'max:10'],
+            'photos.*' => ['required', 'image', 'max:8192'],
+            'return_tab' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        $map = is_array($invitation->section_backgrounds) ? $invitation->section_backgrounds : [];
+        $current = array_values(array_filter(is_array($map[$section] ?? null) ? $map[$section] : []));
+
+        // Jika sebelumnya hanya berisi gambar bawaan tema (bukan hasil upload user), ganti dengan foto unggahan user
+        $hasCustomUploads = collect($current)->contains(fn ($p) => str_starts_with((string) $p, 'uploads/'));
+        if (! $hasCustomUploads) {
+            $current = [];
+        }
+
+        foreach ($request->file('photos') as $file) {
+            if (count($current) >= 10) {
+                break;
+            }
+            $current[] = $file->store("uploads/backgrounds/{$section}", 'public');
+        }
+
+        $map[$section] = $current;
+        $updates = ['section_backgrounds' => $map];
+        if ($section === 'hero' && isset($current[0])) {
+            $updates['hero_photo'] = $current[0];
+        } elseif ($section === 'info' && isset($current[0])) {
+            $updates['info_bg_photo'] = $current[0];
+        }
+
+        $invitation->update($updates);
+
+        $secLabel = $sectionsMeta[$section]['label'] ?? ucfirst($section);
+        $fadeHint = count($current) > 1 ? ' Animasi fade otomatis aktif!' : '';
+        $returnTab = (string) $request->input('return_tab', $sectionsMeta[$section]['tab'] ?? 'general');
+        $message = "Foto background untuk {$secLabel} berhasil diunggah ({$this->countPhotosLabel(count($current))}).{$fadeHint}";
+
+        if ($returnTab === 'rsvp') {
+            return redirect()->route('dashboard.rsvps')->with('success', $message);
+        }
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => $returnTab])
+            ->with('success', $message);
+    }
+
+    public function destroySectionBackground(Request $request, string $section, int $index)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        $sectionsMeta = Invitation::backgroundSections();
+        abort_unless(array_key_exists($section, $sectionsMeta), 404);
+
+        $map = is_array($invitation->section_backgrounds) ? $invitation->section_backgrounds : [];
+        $current = array_values(is_array($map[$section] ?? null) ? $map[$section] : []);
+
+        if (isset($current[$index])) {
+            $path = (string) $current[$index];
+            if (str_starts_with($path, 'uploads/')) {
+                Storage::disk('public')->delete($path);
+            }
+            array_splice($current, $index, 1);
+            $map[$section] = $current;
+
+            $updates = ['section_backgrounds' => $map];
+            if ($section === 'hero') {
+                $updates['hero_photo'] = $current[0] ?? Invitation::defaultHeroFor($invitation->theme);
+            } elseif ($section === 'info') {
+                $updates['info_bg_photo'] = $current[0] ?? null;
+            }
+            $invitation->update($updates);
+        }
+
+        $returnTab = (string) $request->input('return_tab', $sectionsMeta[$section]['tab'] ?? 'general');
+        if ($returnTab === 'rsvp') {
+            return redirect()->route('dashboard.rsvps')->with('success', 'Foto background berhasil dihapus.');
+        }
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => $returnTab])
+            ->with('success', 'Foto background berhasil dihapus.');
+    }
+
+    public function clearSectionBackground(Request $request, string $section)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        $sectionsMeta = Invitation::backgroundSections();
+        abort_unless(array_key_exists($section, $sectionsMeta), 404);
+
+        $map = is_array($invitation->section_backgrounds) ? $invitation->section_backgrounds : [];
+        $current = array_values(is_array($map[$section] ?? null) ? $map[$section] : []);
+
+        foreach ($current as $path) {
+            if (is_string($path) && str_starts_with($path, 'uploads/')) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
+        $map[$section] = [];
+        $updates = ['section_backgrounds' => $map];
+        if ($section === 'hero') {
+            if ($invitation->hero_photo && str_starts_with($invitation->hero_photo, 'uploads/')) {
+                Storage::disk('public')->delete($invitation->hero_photo);
+            }
+            $updates['hero_photo'] = Invitation::defaultHeroFor($invitation->theme);
+        } elseif ($section === 'info') {
+            if ($invitation->info_bg_photo && str_starts_with($invitation->info_bg_photo, 'uploads/')) {
+                Storage::disk('public')->delete($invitation->info_bg_photo);
+            }
+            $updates['info_bg_photo'] = null;
+        }
+
+        $invitation->update($updates);
+
+        $secLabel = $sectionsMeta[$section]['label'] ?? ucfirst($section);
+        $returnTab = (string) $request->input('return_tab', $sectionsMeta[$section]['tab'] ?? 'general');
+        $message = "Semua foto background untuk {$secLabel} berhasil dihapus (kembali ke default tema).";
+
+        if ($returnTab === 'rsvp') {
+            return redirect()->route('dashboard.rsvps')->with('success', $message);
+        }
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => $returnTab])
+            ->with('success', $message);
+    }
+
+    public function destroyPhoto(Request $request, string $field)
+    {
+        $invitation = $this->getOrCreateInvitation();
+
+        $allowed = [
+            'hero_photo' => ['tab' => 'general', 'label' => 'Cover Hero'],
+            'groom_photo' => ['tab' => 'couple', 'label' => $invitation->isWedding() ? 'Mempelai Pria' : 'Profil Host'],
+            'bride_photo' => ['tab' => 'couple', 'label' => 'Mempelai Wanita'],
+            'info_bg_photo' => ['tab' => 'event', 'label' => 'Background Informasi Acara'],
+            'video_poster_photo' => ['tab' => 'media', 'label' => 'Poster Video'],
+        ];
+        abort_unless(array_key_exists($field, $allowed), 404);
+
+        $currentPath = (string) ($invitation->{$field} ?? '');
+        if ($currentPath !== '' && str_starts_with($currentPath, 'uploads/')) {
+            Storage::disk('public')->delete($currentPath);
+        }
+
+        $updates = [$field => null];
+        $bgMap = is_array($invitation->section_backgrounds) ? $invitation->section_backgrounds : [];
+
+        if ($field === 'hero_photo') {
+            $heroList = array_values(array_filter(
+                is_array($bgMap['hero'] ?? null) ? $bgMap['hero'] : [],
+                fn ($p) => (string) $p !== $currentPath
+            ));
+            $bgMap['hero'] = $heroList;
+            $updates['section_backgrounds'] = $bgMap;
+            $updates['hero_photo'] = $heroList[0] ?? Invitation::defaultHeroFor($invitation->theme);
+        } elseif ($field === 'info_bg_photo') {
+            $infoList = array_values(array_filter(
+                is_array($bgMap['info'] ?? null) ? $bgMap['info'] : [],
+                fn ($p) => (string) $p !== $currentPath
+            ));
+            $bgMap['info'] = $infoList;
+            $updates['section_backgrounds'] = $bgMap;
+            $updates['info_bg_photo'] = $infoList[0] ?? null;
+        }
+
+        $invitation->update($updates);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => $allowed[$field]['tab']])
+            ->with('success', "Foto {$allowed[$field]['label']} berhasil dihapus.");
+    }
+
+    private function countPhotosLabel(int $count): string
+    {
+        return "total {$count} foto";
     }
 
     public function updateVideo(Request $request)
@@ -469,6 +783,21 @@ class DashboardController extends Controller
         return redirect()
             ->route('dashboard.content', ['tab' => 'story'])
             ->with('success', 'Bab Our Story berhasil diperbarui.');
+    }
+
+    public function destroyStoryPhoto(InvitationStory $story)
+    {
+        $invitation = $this->getOrCreateInvitation();
+        abort_unless($story->invitation_id === $invitation->id, 403);
+
+        if ($story->photo_path && str_starts_with($story->photo_path, 'uploads/')) {
+            Storage::disk('public')->delete($story->photo_path);
+        }
+        $story->update(['photo_path' => 'img/japandi-hero.jpg']);
+
+        return redirect()
+            ->route('dashboard.content', ['tab' => 'story'])
+            ->with('success', 'Foto bab Our Story berhasil dihapus (kembali ke default).');
     }
 
     public function destroyStory(InvitationStory $story)

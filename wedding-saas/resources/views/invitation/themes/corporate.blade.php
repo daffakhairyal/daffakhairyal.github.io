@@ -101,7 +101,7 @@
 
     <!-- ================= HERO BANNER ================= -->
     <section id="top" class="corp-hero">
-      <div class="corp-hero-bg" style="background-image:url('{{ $p['heroUrl'] }}')"></div>
+      @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'opacity(0.36)'])
       <div class="corp-hero-scrim"></div>
       <div class="container corp-hero-content">
         <div class="row align-items-center">

@@ -23,10 +23,9 @@ mkdir -p storage/framework/sessions storage/framework/views storage/framework/ca
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R 775 storage bootstrap/cache 2>/dev/null || true
 
-# Buat symlink public/storage
-if [ ! -L public/storage ]; then
-    php artisan storage:link --no-interaction || true
-fi
+# Pastikan symlink public/storage selalu relatif (aman untuk host & Docker)
+rm -rf public/storage
+ln -sfn ../storage/app/public public/storage
 
 # Tunggu MySQL siap sebelum migrasi
 if [ "${DB_CONNECTION}" = "mysql" ]; then

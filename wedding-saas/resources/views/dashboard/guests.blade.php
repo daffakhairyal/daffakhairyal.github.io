@@ -547,7 +547,8 @@
               <!-- TAB 1: SMART QUEUE WA WEB (GRATIS) -->
               <div class="tab-pane fade show active" id="paneWaQueue" role="tabpanel">
                 <div class="alert alert-light border small mb-3" style="font-size:0.78rem;">
-                  <strong>Cara kerja Mode Gratis:</strong> Tidak perlu API berbayar. Semua pesan dibuka pada <strong>1 tab WhatsApp yang sama</strong> secara berurutan dan otomatis ditandai <strong>✓ Sudah Dikirim</strong> di sistem.
+                  <strong>Cara kerja Mode Gratis (WA Web/App):</strong> Demi keamanan WhatsApp, pesan tidak bisa terkirim sendiri tanpa API — tombol di bawah langsung membuka chat tamu dengan pesan terisi otomatis, Anda cukup tekan <strong>Enter / Kirim</strong> di WhatsApp, lalu kembali klik tombol berikutnya.<br />
+                  <span class="text-success fw-semibold"><i class="bi bi-robot me-1"></i>Ingin 1-klik langsung terkirim semua TANPA buka chat satu-satu? Gunakan tab <em>Auto-Blast 100% Otomatis (API Fonnte)</em> di sebelah.</span>
                 </div>
 
                 <!-- Progress Bar -->
@@ -568,43 +569,45 @@
                     </div>
                     <span class="small text-success fw-semibold" id="queueGuestPhone">-</span>
                   </div>
-                  <pre class="small text-muted mb-0 p-2 rounded-3 bg-white border" id="queueMsgPreview" style="white-space:pre-wrap; max-height:130px; overflow-y:auto; font-family:inherit;"></pre>
+                  <pre class="small text-muted mb-0 p-2 rounded-3 bg-white border" id="queueMsgPreview" style="white-space:pre-wrap; max-height:110px; overflow-y:auto; font-family:inherit;"></pre>
                 </div>
 
                 <!-- Popup Blocker Notice (Hidden unless triggered) -->
                 <div class="alert alert-warning small py-2 d-none" id="popupBlockedAlert">
-                  <i class="bi bi-exclamation-triangle me-1"></i> Browser memblokir pop-up otomatis. Izinkan pop-up untuk situs ini atau gunakan tombol <strong>Kirim &amp; Lanjut (1-Klik)</strong> di bawah.
+                  <i class="bi bi-exclamation-triangle me-1"></i> Browser memblokir pop-up otomatis (Auto-Timer). Klik ikon <strong>Pop-up blocked</strong> di address bar browser lalu pilih <em>Always allow</em>, atau gunakan tombol hijau <strong>Buka Chat &amp; Lanjut</strong> (selalu lancar tanpa blokir).
                 </div>
 
                 <!-- Action Controls -->
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                  <div class="d-flex align-items-center gap-2 small">
-                    <label for="queueDelaySec" class="text-muted text-nowrap">Jeda Auto:</label>
-                    <select id="queueDelaySec" class="form-select form-select-sm" style="width:auto;">
-                      <option value="3">3 detik</option>
-                      <option value="5" selected>5 detik (disarankan)</option>
-                      <option value="8">8 detik</option>
-                      <option value="12">12 detik</option>
+                <div class="row g-2 align-items-center mb-3">
+                  <div class="col-md-6 d-flex flex-wrap align-items-center gap-2 small">
+                    <select id="queueTargetApp" class="form-select form-select-sm" style="width:auto;" title="Pilih target pembukaan WhatsApp">
+                      <option value="web" selected>WA Web Desktop (Langsung Chat)</option>
+                      <option value="app">Aplikasi WA / HP (wa.me)</option>
+                    </select>
+                    <select id="queueDelaySec" class="form-select form-select-sm" style="width:auto;" title="Jeda Auto-Timer">
+                      <option value="4">Jeda 4 dtk</option>
+                      <option value="6" selected>Jeda 6 dtk</option>
+                      <option value="10">Jeda 10 dtk</option>
                     </select>
                   </div>
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="col-md-6 d-flex flex-wrap justify-content-md-end gap-2">
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="btnQueueSkip">
                       Lewati
                     </button>
                     <button type="button" class="btn btn-outline-success btn-sm" id="btnQueueAuto">
-                      <i class="bi bi-play-fill me-1"></i> Jalankan Auto-Timer
+                      <i class="bi bi-play-fill me-1"></i> Auto-Timer
                     </button>
                     <button type="button" class="btn btn-outline-danger btn-sm d-none" id="btnQueueStop">
-                      <i class="bi bi-pause-fill me-1"></i> Jeda Auto
+                      <i class="bi bi-pause-fill me-1"></i> Stop Auto
                     </button>
-                    <button type="button" class="btn btn-wa btn-sm px-3 fw-semibold" id="btnQueueSendNext">
-                      <i class="bi bi-whatsapp me-1"></i> Kirim &amp; Lanjut →
-                    </button>
+                    <a href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm px-3 fw-semibold" id="btnQueueSendNext">
+                      <i class="bi bi-whatsapp me-1"></i> <span id="btnQueueSendLabel">Buka Chat &amp; Lanjut →</span>
+                    </a>
                   </div>
                 </div>
-                <div class="text-muted" style="font-size:0.73rem;">
-                  <i class="bi bi-keyboard me-1"></i>Tips: Cukup klik tombol <strong>Kirim &amp; Lanjut</strong> (atau tekan <code>Enter</code>) berulang kali, atau klik <strong>Jalankan Auto-Timer</strong> untuk otomatis berpindah ke tamu berikutnya.
-                </div>
+
+                <!-- Visual Queue Checklist -->
+                <div class="border rounded-3 p-2 small" style="max-height:145px; overflow-y:auto; background:#fff;" id="queueChecklist"></div>
               </div>
 
               <!-- TAB 2: AUTO-BLAST 100% OTOMATIS VIA API GATEWAY -->
@@ -798,6 +801,15 @@
           dashToast(ids.length + ' tamu ditandai sudah dikirim!');
         });
 
+        function buildTargetWaUrl(guest) {
+          const mode = document.getElementById('queueTargetApp')?.value || 'web';
+          const isGroup = guest.phone && guest.phone.toLowerCase().endsWith('@g.us');
+          if (mode === 'web' && guest.phone && !isGroup) {
+            return 'https://web.whatsapp.com/send?phone=' + encodeURIComponent(guest.phone) + '&text=' + encodeURIComponent(guest.waText);
+          }
+          return guest.waUrl;
+        }
+
         function stopAuto() {
           if (autoTimer) {
             clearTimeout(autoTimer);
@@ -807,6 +819,32 @@
           document.getElementById('btnQueueStop')?.classList.add('d-none');
         }
 
+        function renderChecklist() {
+          const box = document.getElementById('queueChecklist');
+          if (!box) return;
+          box.innerHTML = '';
+          queue.forEach((g, idx) => {
+            const row = document.createElement('div');
+            row.className = 'd-flex align-items-center justify-content-between py-1 px-2 rounded-2 ' + (idx === queueIdx ? 'bg-success-subtle fw-semibold' : '');
+            const left = document.createElement('span');
+            const prefix = g._done ? '✓ ' : (idx === queueIdx ? '→ ' : '');
+            left.textContent = prefix + '#' + (idx + 1) + ' ' + g.name + (g.phone ? ' (' + g.phone + ')' : '');
+            const link = document.createElement('a');
+            link.href = buildTargetWaUrl(g);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.className = 'badge rounded-pill text-decoration-none ' + (g._done ? 'text-bg-success' : 'text-bg-light border text-dark');
+            link.textContent = g._done ? 'Terkirim' : 'Buka WA';
+            link.addEventListener('click', () => {
+              g._done = true;
+              markGuestsSent([g.id]);
+              setTimeout(renderChecklist, 150);
+            });
+            row.append(left, link);
+            box.appendChild(row);
+          });
+        }
+
         function renderQueueStep() {
           const total = queue.length;
           const pct = total > 0 ? Math.round((queueIdx / total) * 100) : 0;
@@ -814,57 +852,75 @@
           document.getElementById('queueProgressBar').style.width = pct + '%';
 
           const sendBtn = document.getElementById('btnQueueSendNext');
+          const sendLabel = document.getElementById('btnQueueSendLabel');
           const skipBtn = document.getElementById('btnQueueSkip');
           const autoBtn = document.getElementById('btnQueueAuto');
 
           if (queueIdx >= total) {
             stopAuto();
-            document.getElementById('queueStatusLabel').textContent = 'Antrean selesai! (' + sentInSession + ' terkirim)';
+            document.getElementById('queueStatusLabel').textContent = 'Antrean selesai! (' + sentInSession + ' dibuka & ditandai terkirim)';
             document.getElementById('queueStepBadge').textContent = '✓ SELESAI';
             document.getElementById('queueGuestName').textContent = 'Semua tamu terpilih telah diproses.';
             document.getElementById('queueGuestPhone').textContent = '';
             document.getElementById('queueMsgPreview').textContent = 'Anda dapat menutup jendela ini.';
-            if (sendBtn) sendBtn.disabled = true;
+            if (sendBtn) {
+              sendBtn.classList.add('disabled');
+              sendBtn.setAttribute('href', '#');
+            }
+            if (sendLabel) sendLabel.textContent = 'Selesai';
             if (skipBtn) skipBtn.disabled = true;
             if (autoBtn) autoBtn.disabled = true;
+            renderChecklist();
             return;
           }
 
           const g = queue[queueIdx];
-          document.getElementById('queueStatusLabel').textContent = 'Antrean aktif · Siap kirim ke tamu #' + (queueIdx + 1);
+          document.getElementById('queueStatusLabel').textContent = 'Antrean aktif · Siap buka chat tamu #' + (queueIdx + 1) + ' dari ' + total;
           document.getElementById('queueStepBadge').textContent = '#' + (queueIdx + 1) + ' dari ' + total;
           document.getElementById('queueGuestName').textContent = g.name;
-          document.getElementById('queueGuestPhone').textContent = g.phone ? '+' + g.phone : 'Tanpa nomor (pilih kontak di WA)';
+          document.getElementById('queueGuestPhone').textContent = g.phone ? (g.phone.endsWith('@g.us') ? g.phone : '+' + g.phone) : 'Tanpa nomor (pilih kontak/grup di WA)';
           document.getElementById('queueMsgPreview').textContent = g.waText;
-          if (sendBtn) sendBtn.disabled = false;
+          if (sendBtn) {
+            sendBtn.classList.remove('disabled');
+            sendBtn.setAttribute('href', buildTargetWaUrl(g));
+          }
+          if (sendLabel) sendLabel.textContent = 'Buka Chat #' + (queueIdx + 1) + ' & Lanjut →';
           if (skipBtn) skipBtn.disabled = false;
           if (autoBtn) autoBtn.disabled = false;
+          renderChecklist();
         }
 
-        function sendCurrentGuest(isAuto) {
+        function advanceCurrentGuest() {
+          if (queueIdx >= queue.length) return;
+          const g = queue[queueIdx];
+          g._done = true;
+          markGuestsSent([g.id]);
+          sentInSession++;
+          queueIdx++;
+          renderQueueStep();
+        }
+
+        function runAutoStep() {
           if (queueIdx >= queue.length) {
             stopAuto();
             return;
           }
           const g = queue[queueIdx];
-          const win = window.open(g.waUrl, 'qavya_wa_sender');
+          const targetUrl = buildTargetWaUrl(g);
+          const win = window.open(targetUrl, '_blank');
           if (!win) {
             document.getElementById('popupBlockedAlert')?.classList.remove('d-none');
-            if (isAuto) stopAuto();
+            stopAuto();
             return;
           }
-          waPopupWin = win;
           document.getElementById('popupBlockedAlert')?.classList.add('d-none');
-          markGuestsSent([g.id]);
-          sentInSession++;
-          queueIdx++;
-          renderQueueStep();
+          advanceCurrentGuest();
 
-          if (isAuto && queueIdx < queue.length) {
-            const delayMs = Math.max(3, Number(document.getElementById('queueDelaySec')?.value || 5)) * 1000;
-            document.getElementById('queueStatusLabel').textContent = 'Auto-Timer aktif · Lanjut tamu #' + (queueIdx + 1) + ' dalam ' + (delayMs / 1000) + ' detik...';
-            autoTimer = setTimeout(() => sendCurrentGuest(true), delayMs);
-          } else if (isAuto) {
+          if (queueIdx < queue.length) {
+            const delaySec = Math.max(4, Number(document.getElementById('queueDelaySec')?.value || 6));
+            document.getElementById('queueStatusLabel').textContent = 'Auto-Timer aktif · Membuka tamu #' + (queueIdx + 1) + ' dalam ' + delaySec + ' detik...';
+            autoTimer = setTimeout(runAutoStep, delaySec * 1000);
+          } else {
             stopAuto();
           }
         }
@@ -872,8 +928,10 @@
         const modalEl = document.getElementById('bulkWaModal');
         const modalInst = modalEl ? new bootstrap.Modal(modalEl) : null;
 
+        document.getElementById('queueTargetApp')?.addEventListener('change', renderQueueStep);
+
         btnOpen?.addEventListener('click', () => {
-          const sel = getSelectedGuests();
+          const sel = getSelectedGuests().map((item) => ({ ...item, _done: false }));
           if (!sel.length) return;
           stopAuto();
           queue = sel;
@@ -881,16 +939,25 @@
           sentInSession = 0;
           const withPhone = sel.filter((g) => g.phone !== '').length;
           document.getElementById('modalTotalSelected').textContent = String(sel.length);
-          document.getElementById('modalPhoneSummary').textContent = withPhone + ' punya nomor WA · ' + (sel.length - withPhone) + ' tanpa nomor (tetap bisa pilih kontak manual di WA).';
+          document.getElementById('modalPhoneSummary').textContent = withPhone + ' punya nomor WA · ' + (sel.length - withPhone) + ' tanpa nomor (tetap bisa pilih kontak/grup manual di WA).';
           document.getElementById('popupBlockedAlert')?.classList.add('d-none');
           document.getElementById('apiBlastResult')?.classList.add('d-none');
           renderQueueStep();
           modalInst?.show();
         });
 
-        document.getElementById('btnQueueSendNext')?.addEventListener('click', () => {
+        // Native <a target="_blank" rel="noopener"> click opens WA reliably without COOP blocking,
+        // then advances queue immediately to the next guest!
+        document.getElementById('btnQueueSendNext')?.addEventListener('click', (e) => {
+          if (queueIdx >= queue.length) {
+            e.preventDefault();
+            return;
+          }
           stopAuto();
-          sendCurrentGuest(false);
+          const btn = document.getElementById('btnQueueSendNext');
+          btn.setAttribute('href', buildTargetWaUrl(queue[queueIdx]));
+          // Advance on next tick so browser opens current href first before updating href to next guest
+          setTimeout(advanceCurrentGuest, 80);
         });
 
         document.getElementById('btnQueueSkip')?.addEventListener('click', () => {
@@ -903,17 +970,16 @@
         document.getElementById('btnQueueAuto')?.addEventListener('click', () => {
           document.getElementById('btnQueueAuto')?.classList.add('d-none');
           document.getElementById('btnQueueStop')?.classList.remove('d-none');
-          sendCurrentGuest(true);
+          runAutoStep();
         });
 
         document.getElementById('btnQueueStop')?.addEventListener('click', stopAuto);
 
         modalEl?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && document.getElementById('paneWaQueue')?.classList.contains('active')) {
-            if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT', 'A', 'BUTTON'].includes(document.activeElement.tagName)) return;
             e.preventDefault();
-            stopAuto();
-            sendCurrentGuest(false);
+            document.getElementById('btnQueueSendNext')?.click();
           }
         });
 

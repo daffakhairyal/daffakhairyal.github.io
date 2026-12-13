@@ -76,14 +76,22 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     Route::put('/content/general', [DashboardController::class, 'updateGeneral'])->name('content.general');
     Route::put('/content/spiritual', [DashboardController::class, 'updateSpiritual'])->name('content.spiritual');
     Route::put('/content/couple', [DashboardController::class, 'updateCouple'])->name('content.couple');
+    Route::post('/content/couple-prewed', [DashboardController::class, 'storeCouplePrewed'])->name('content.couple-prewed.store');
+    Route::delete('/content/couple-prewed/{index}', [DashboardController::class, 'destroyCouplePrewed'])->whereNumber('index')->name('content.couple-prewed.destroy');
     Route::put('/content/event', [DashboardController::class, 'updateEvent'])->name('content.event');
     Route::put('/content/dresscode', [DashboardController::class, 'updateDresscode'])->name('content.dresscode');
     Route::delete('/content/dresscode-photo/{index}', [DashboardController::class, 'destroyDresscodePhoto'])->name('content.dresscode.photo.destroy');
+    Route::put('/content/closing', [DashboardController::class, 'updateClosing'])->name('content.closing');
+    Route::post('/content/section-bg/{section}', [DashboardController::class, 'storeSectionBackground'])->name('content.section-bg.store');
+    Route::delete('/content/section-bg/{section}/{index}', [DashboardController::class, 'destroySectionBackground'])->whereNumber('index')->name('content.section-bg.destroy');
+    Route::delete('/content/section-bg/{section}', [DashboardController::class, 'clearSectionBackground'])->name('content.section-bg.clear');
+    Route::delete('/content/photo/{field}', [DashboardController::class, 'destroyPhoto'])->name('content.photo.destroy');
     Route::put('/content/video', [DashboardController::class, 'updateVideo'])->name('content.video');
 
     // Our Story Chapters CRUD
     Route::post('/stories', [DashboardController::class, 'storeStory'])->name('stories.store');
     Route::put('/stories/{story}', [DashboardController::class, 'updateStory'])->name('stories.update');
+    Route::delete('/stories/{story}/photo', [DashboardController::class, 'destroyStoryPhoto'])->name('stories.photo.destroy');
     Route::delete('/stories/{story}', [DashboardController::class, 'destroyStory'])->name('stories.destroy');
 
     // Prewed Gallery CRUD

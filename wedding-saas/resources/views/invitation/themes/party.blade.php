@@ -103,7 +103,7 @@
 
     <!-- ================= HERO SPOTLIGHT ================= -->
     <section id="top" class="pt-hero">
-      <div class="pt-hero-bg" style="background-image:url('{{ $p['heroUrl'] }}')"></div>
+      @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'opacity(0.36)'])
       <div class="pt-hero-scrim"></div>
       <div class="container position-relative z-2 text-center">
         <div class="pt-pass-badge mb-3">

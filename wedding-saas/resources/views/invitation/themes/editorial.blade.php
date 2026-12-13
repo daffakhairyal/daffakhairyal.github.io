@@ -44,6 +44,7 @@
 
     <!-- ================= MAGAZINE COVER GATE ================= -->
     <section id="edGate" class="ed-gate" aria-label="Buka Undangan Editorial">
+      @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'grayscale(45%) contrast(1.06) brightness(0.45)'])
       <div class="ed-magazine">
         <div class="d-flex justify-content-between small text-uppercase mb-2" style="font-size:.66rem; letter-spacing:.2em; opacity:.75;">
           <span>THE WEDDING ISSUE</span>
@@ -111,15 +112,18 @@
         </div>
 
         <div class="ed-hero-frame mx-auto" style="max-width:980px;" data-reveal data-delay="90">
-          <img src="{{ $p['heroUrl'] }}" alt="{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}" />
+          <div class="position-relative overflow-hidden w-100" style="aspect-ratio: 16 / 10;">
+            @include('invitation.partials.bg-fader', ['urls' => $p['heroBgUrls'], 'interval' => 5500, 'filter' => 'grayscale(22%) contrast(1.04)'])
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ================= AYAT & ROHANI ================= -->
     @if ($hasSpiritual)
-      <section class="ed-section ed-section-ink text-center">
-        <div class="container" style="max-width:820px;" data-reveal>
+      <section class="ed-section ed-section-ink text-center position-relative overflow-hidden">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'spiritual', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(16,14,13,0.52) 0%, rgba(16,14,13,0.34) 50%, rgba(16,14,13,0.58) 100%);'])
+        <div class="container position-relative z-2" style="max-width:820px;" data-reveal>
           @if ($invitation->spiritual_title)
             <div class="fs-5 mb-3 {{ $invitation->spiritual_is_rtl ? 'ed-arabic' : 'ed-kicker' }}" style="color:var(--ed-taupe);">
               {{ $invitation->spiritual_title }}
@@ -141,10 +145,13 @@
     @endif
 
     <!-- ================= PROFIL MEMPELAI (EDITORIAL SPREAD) ================= -->
-    <section id="mempelai" class="ed-section">
-      <div class="container">
+    <section id="mempelai" class="ed-section position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('couple')) ? 'ed-has-photo-bg' : '' }}">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'couple', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(16,14,13,0.52) 0%, rgba(16,14,13,0.34) 50%, rgba(16,14,13,0.58) 100%);'])
+      <div class="container position-relative z-2">
+        @include('invitation.partials.couple-prewed', ['invitation' => $invitation, 'variant' => 'editorial'])
+
         <div class="text-center mb-5 mx-auto" style="max-width:720px;" data-reveal>
-          <div class="ed-kicker mb-2">The Couple</div>
+          <div class="ed-kicker mb-2">Walimatul Ursy</div>
           <h2 class="ed-serif display-5 mb-3">Mempelai Berbahagia</h2>
           <p class="text-secondary small lh-lg mb-0">{{ $invitation->opening_quote }}</p>
         </div>
@@ -155,7 +162,7 @@
             <div class="ed-kicker mb-1">The Groom</div>
             <h3 class="ed-serif fs-2 mb-1">{{ $invitation->groom_full_name }}</h3>
             @if ($invitation->groomParentsLine())
-              <div class="small fw-semibold mb-2" style="color:var(--ed-muted);">{{ $invitation->groomParentsLine() }}</div>
+              <div class="small fw-semibold mb-2 ed-couple-parents" style="color:var(--ed-muted);">{{ $invitation->groomParentsLine() }}</div>
             @endif
             <p class="small text-secondary mx-auto mb-0" style="max-width:320px;">{{ $invitation->groom_bio }}</p>
           </div>
@@ -169,7 +176,7 @@
             <div class="ed-kicker mb-1">The Bride</div>
             <h3 class="ed-serif fs-2 mb-1">{{ $invitation->bride_full_name }}</h3>
             @if ($invitation->brideParentsLine())
-              <div class="small fw-semibold mb-2" style="color:var(--ed-muted);">{{ $invitation->brideParentsLine() }}</div>
+              <div class="small fw-semibold mb-2 ed-couple-parents" style="color:var(--ed-muted);">{{ $invitation->brideParentsLine() }}</div>
             @endif
             <p class="small text-secondary mx-auto mb-0" style="max-width:320px;">{{ $invitation->bride_bio }}</p>
           </div>
@@ -178,8 +185,9 @@
     </section>
 
     <!-- ================= INFORMASI ACARA, MAPS & DRESSCODE ================= -->
-    <section id="acara" class="ed-section ed-section-stone">
-      <div class="container">
+    <section id="acara" class="ed-section ed-section-stone position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('info')) ? 'ed-has-photo-bg' : '' }}">
+      @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'info', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(16,14,13,0.52) 0%, rgba(16,14,13,0.34) 50%, rgba(16,14,13,0.58) 100%);'])
+      <div class="container position-relative z-2">
         <div class="text-center mb-5" data-reveal>
           <div class="ed-kicker mb-2">Save The Date</div>
           <h2 class="ed-serif display-5">Rangkaian Acara &amp; Lokasi</h2>
@@ -315,8 +323,9 @@
     @endif
 
     @if ($galleries->count() && $invitation->hasFeature('gallery'))
-      <section id="galeri" class="ed-section">
-        <div class="container">
+      <section id="galeri" class="ed-section position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('gallery')) ? 'ed-has-photo-bg' : '' }}">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gallery', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(16,14,13,0.52) 0%, rgba(16,14,13,0.34) 50%, rgba(16,14,13,0.58) 100%);'])
+        <div class="container position-relative z-2">
           <div class="text-center mb-4" data-reveal>
             <div class="ed-kicker mb-2">Lookbook</div>
             <h2 class="ed-serif display-5">Galeri Potret</h2>
@@ -336,8 +345,9 @@
 
     <!-- ================= RSVP & AMPLOP DIGITAL ================= -->
     @if ($invitation->hasFeature('rsvp'))
-      <section id="rsvp" class="ed-section ed-section-stone">
-        <div class="container">
+      <section id="rsvp" class="ed-section ed-section-stone position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('rsvp')) ? 'ed-has-photo-bg' : '' }}">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'rsvp', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(16,14,13,0.52) 0%, rgba(16,14,13,0.34) 50%, rgba(16,14,13,0.58) 100%);'])
+        <div class="container position-relative z-2">
           <div class="text-center mb-4" data-reveal>
             <div class="ed-kicker mb-2">Répondez S’il Vous Plaît</div>
             <h2 class="ed-serif display-5">Konfirmasi Kehadiran &amp; Doa</h2>
@@ -416,8 +426,9 @@
     @endif
 
     @if ($invitation->gifts->count() && $invitation->hasFeature('gifts'))
-      <section id="hadiah" class="ed-section">
-        <div class="container">
+      <section id="hadiah" class="ed-section position-relative overflow-hidden {{ count($invitation->customSectionBgUrls('gifts')) ? 'ed-has-photo-bg' : '' }}">
+        @include('invitation.partials.section-bg-overlay', ['invitation' => $invitation, 'section' => 'gifts', 'scrimStyle' => 'background: linear-gradient(180deg, rgba(16,14,13,0.52) 0%, rgba(16,14,13,0.34) 50%, rgba(16,14,13,0.58) 100%);'])
+        <div class="container position-relative z-2">
           <div class="text-center mb-4" data-reveal>
             <div class="ed-kicker mb-2">Wedding Gift</div>
             <h2 class="ed-serif display-5">Tanda Kasih Digital</h2>
@@ -447,14 +458,12 @@
       </section>
     @endif
 
-    <footer class="ed-section-ink py-5 text-center">
-      <div class="container">
-        <div class="ed-serif fs-2 mb-1">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</div>
-        <div class="small" style="color:rgba(250,249,246,.55);">
-          Editorial Digital Invitation by <a href="{{ route('landing') }}" class="text-decoration-none fw-semibold" style="color:var(--ed-taupe);">Qavya</a>
-        </div>
-      </div>
-    </footer>
+    <!-- ================= TERIMA KASIH & PENUTUP ================= -->
+    @include('invitation.partials.wedding-closing', [
+      'invitation' => $invitation,
+      'variant' => 'editorial',
+      'bgUrls' => $p['closingBgUrls'],
+    ])
 
     <audio id="bgMusic" loop preload="none"><source src="{{ $p['musicUrl'] }}" type="audio/mpeg" /></audio>
     <button type="button" id="audioToggleBtn" class="ed-audio-fab d-none" aria-label="Putar/Jeda Musik"><i class="bi bi-music-note-beamed" id="audioToggleIcon"></i></button>
