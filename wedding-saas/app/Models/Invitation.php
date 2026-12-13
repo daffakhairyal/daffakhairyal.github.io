@@ -318,16 +318,38 @@ class Invitation extends Model
                 'default_hero' => 'img/floral-couple.jpg',
                 'swatches' => ['#121212', '#1DB954', '#282828', '#FFFFFF'],
             ],
+            'editorial' => [
+                'name' => 'Vogue Editorial Monochrome',
+                'short' => 'Editorial',
+                'category' => 'wedding',
+                'layout' => 'editorial',
+                'tagline' => 'Gaya majalah mode Paris, tipografi kontras tinggi, monokrom hangat & bingkai editorial',
+                'badge' => 'Baru · Editorial',
+                'preview_image' => 'img/themes/editorial-hero.jpg',
+                'default_hero' => 'img/themes/editorial-hero.jpg',
+                'swatches' => ['#FAF9F6', '#111111', '#BFA582', '#EAE6DE'],
+            ],
             'corporate' => [
                 'name' => 'Executive Summit & Formal Gala',
                 'short' => 'Resmi',
                 'category' => 'official',
                 'layout' => 'corporate',
                 'tagline' => 'Undangan resmi korporat, seminar, pelantikan & gala dinner dengan rundown interaktif',
-                'badge' => 'Baru · Resmi',
+                'badge' => 'Resmi',
                 'preview_image' => 'img/themes/corporate-hero.jpg',
                 'default_hero' => 'img/themes/corporate-hero.jpg',
                 'swatches' => ['#0B1221', '#C8A253', '#F8F7F4', '#1E293B'],
+            ],
+            'diplomatic' => [
+                'name' => 'Diplomatic Ivory & Emerald',
+                'short' => 'Diplomatik',
+                'category' => 'official',
+                'layout' => 'diplomatic',
+                'tagline' => 'Undangan kehormatan terang & berwibawa untuk pelantikan, wisuda, forum instansi & seremoni',
+                'badge' => 'Baru · Resmi',
+                'preview_image' => 'img/themes/diplomatic-hero.jpg',
+                'default_hero' => 'img/themes/diplomatic-hero.jpg',
+                'swatches' => ['#F7F5F0', '#13382E', '#B8924A', '#1E2925'],
             ],
             'party' => [
                 'name' => 'Neon Soirée & Birthday Bash',
@@ -335,10 +357,21 @@ class Invitation extends Model
                 'category' => 'party',
                 'layout' => 'party',
                 'tagline' => 'VIP party pass untuk ulang tahun, Sweet 17, anniversary & rooftop gathering modern',
-                'badge' => 'Baru · Pesta',
+                'badge' => 'Pesta',
                 'preview_image' => 'img/themes/party-hero.jpg',
                 'default_hero' => 'img/themes/party-hero.jpg',
                 'swatches' => ['#0D0A1A', '#FF2E93', '#7C3AED', '#FFD166'],
+            ],
+            'gatsby' => [
+                'name' => 'Art Deco Champagne Gala',
+                'short' => 'Gatsby',
+                'category' => 'party',
+                'layout' => 'gatsby',
+                'tagline' => 'Glamor Art Deco emas & beludru untuk Sweet 17, anniversary, prom night & gala party',
+                'badge' => 'Baru · Pesta',
+                'preview_image' => 'img/themes/gatsby-hero.jpg',
+                'default_hero' => 'img/themes/gatsby-hero.jpg',
+                'swatches' => ['#0C0B0E', '#DFB968', '#5B1427', '#F6EFE0'],
             ],
             'syukuran' => [
                 'name' => 'Serene Aqiqah & Syukuran',
@@ -346,10 +379,21 @@ class Invitation extends Model
                 'category' => 'syukuran',
                 'layout' => 'syukuran',
                 'tagline' => 'Hangat & khidmat untuk walimatul aqiqah, khitanan, pengajian & tasyakuran keluarga',
-                'badge' => 'Baru · Syukuran',
+                'badge' => 'Syukuran',
                 'preview_image' => 'img/themes/syukuran-hero.jpg',
                 'default_hero' => 'img/themes/syukuran-hero.jpg',
                 'swatches' => ['#FBF9F5', '#2F5D50', '#C69C54', '#1F3A32'],
+            ],
+            'andalusia' => [
+                'name' => 'Andalusia Terracotta Arch',
+                'short' => 'Andalusia',
+                'category' => 'syukuran',
+                'layout' => 'andalusia',
+                'tagline' => 'Nuansa pelataran Andalusia hangat, lengkung terakota & lentera untuk khitanan & tasyakuran',
+                'badge' => 'Baru · Syukuran',
+                'preview_image' => 'img/themes/andalusia-hero.jpg',
+                'default_hero' => 'img/themes/andalusia-hero.jpg',
+                'swatches' => ['#F6EFE6', '#A85538', '#5C6447', '#2D221B'],
             ],
         ];
     }
@@ -365,9 +409,13 @@ class Invitation extends Model
         return match ($layout) {
             'netflix' => 'invitation.themes.netflix',
             'spotify' => 'invitation.themes.spotify',
+            'editorial' => 'invitation.themes.editorial',
             'corporate' => 'invitation.themes.corporate',
+            'diplomatic' => 'invitation.themes.diplomatic',
             'party' => 'invitation.themes.party',
+            'gatsby' => 'invitation.themes.gatsby',
             'syukuran' => 'invitation.themes.syukuran',
+            'andalusia' => 'invitation.themes.andalusia',
             default => 'invitation.show',
         };
     }
@@ -665,9 +713,13 @@ class Invitation extends Model
             'celestial' => 'img/celestial-hero.jpg',
             'netflix' => 'img/hands-sunset.jpg',
             'spotify' => 'img/floral-couple.jpg',
+            'editorial' => 'img/themes/editorial-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
+            'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
+            'gatsby' => 'img/themes/gatsby-hero.jpg',
             'syukuran' => 'img/themes/syukuran-hero.jpg',
+            'andalusia' => 'img/themes/andalusia-hero.jpg',
         ];
 
         $infoByTheme = [
@@ -678,9 +730,13 @@ class Invitation extends Model
             'celestial' => 'img/celestial-hero.jpg',
             'netflix' => 'img/venue-candle.jpg',
             'spotify' => 'img/rings-bouquet.jpg',
+            'editorial' => 'img/themes/editorial-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
+            'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
+            'gatsby' => 'img/themes/gatsby-hero.jpg',
             'syukuran' => 'img/themes/syukuran-hero.jpg',
+            'andalusia' => 'img/themes/andalusia-hero.jpg',
         ];
 
         $requestedSlug = trim((string) ($overrides['slug'] ?? ''));
@@ -947,9 +1003,13 @@ class Invitation extends Model
             'celestial' => 'img/celestial-hero.jpg',
             'netflix' => 'img/hands-sunset.jpg',
             'spotify' => 'img/floral-couple.jpg',
+            'editorial' => 'img/themes/editorial-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
+            'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
+            'gatsby' => 'img/themes/gatsby-hero.jpg',
             'syukuran' => 'img/themes/syukuran-hero.jpg',
+            'andalusia' => 'img/themes/andalusia-hero.jpg',
         ];
 
         $infoByTheme = [
@@ -960,22 +1020,36 @@ class Invitation extends Model
             'celestial' => 'img/celestial-hero.jpg',
             'netflix' => 'img/venue-candle.jpg',
             'spotify' => 'img/rings-bouquet.jpg',
+            'editorial' => 'img/themes/editorial-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
+            'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
+            'gatsby' => 'img/themes/gatsby-hero.jpg',
             'syukuran' => 'img/themes/syukuran-hero.jpg',
+            'andalusia' => 'img/themes/andalusia-hero.jpg',
         ];
 
         if ($category === 'official') {
+            $isDiplomatic = $theme === 'diplomatic';
             $palette = self::dresscodePalettes()['corporate_formal'];
             $demo = (new self())->forceFill([
                 'slug' => 'demo-' . $theme,
                 'event_type' => 'official',
                 'theme' => $theme,
-                'title' => 'Annual Innovation Summit & Executive Gala 2026',
-                'event_subtitle' => 'Keynote Forum, Strategic Collaboration & Appreciation Night',
-                'host_name' => 'PT Nusantara Digital Tbk',
-                'host_role' => 'Dewan Direksi & Panitia Penyelenggara',
-                'event_agenda' => [
+                'title' => $isDiplomatic
+                    ? 'Sidang Terbuka & Pelantikan Pimpinan Periode 2026–2030'
+                    : 'Annual Innovation Summit & Executive Gala 2026',
+                'event_subtitle' => $isDiplomatic
+                    ? 'Upacara Pengukuhan Resmi, Orasi Ilmiah & Ramah Tamah Kehormatan'
+                    : 'Keynote Forum, Strategic Collaboration & Appreciation Night',
+                'host_name' => $isDiplomatic ? 'Institut Teknologi & Manajemen Nusantara' : 'PT Nusantara Digital Tbk',
+                'host_role' => $isDiplomatic ? 'Senat Kehormatan & Panitia Pelantikan' : 'Dewan Direksi & Panitia Penyelenggara',
+                'event_agenda' => $isDiplomatic ? [
+                    ['time' => '08.30 – 09.15 WIB', 'title' => 'Registrasi Tamu Kehormatan & Prosesi Senat', 'speaker' => 'Selasar Utama Auditorium', 'note' => 'Pengisian buku tamu digital & pengantaran menuju kursi VIP'],
+                    ['time' => '09.15 – 10.30 WIB', 'title' => 'Upacara Pelantikan & Pengucapan Sumpah Jabatan', 'speaker' => 'Ketua Dewan Pengurus · Panggung Utama', 'note' => 'Prosesi resmi penandatanganan berita acara pelantikan'],
+                    ['time' => '10.30 – 11.30 WIB', 'title' => 'Orasi Kehormatan & Visi Strategis 2030', 'speaker' => 'Prof. Dr. H. Fulan Santoso, M.Sc.', 'note' => 'Pidato pengukuhan & paparan arah kebijakan lembaga'],
+                    ['time' => '11.30 – 13.00 WIB', 'title' => 'Sesi Foto Resmi & Jamuan Ramah Tamah', 'speaker' => 'Paviliun Kehormatan', 'note' => 'Ucapan selamat & santap siang bersama seluruh delegasi'],
+                ] : [
                     ['time' => '17.30 – 18.30 WIB', 'title' => 'VIP Registration & Welcome Lounge', 'speaker' => 'Grand Foyer', 'note' => 'Verifikasi QR undangan, penerimaan lanyard & coffee reception'],
                     ['time' => '18.30 – 19.30 WIB', 'title' => 'Opening Keynote: Indonesia Digital Horizon 2030', 'speaker' => 'Ir. Fulan Santoso, MBA (Direktur Utama)', 'note' => 'Paparan strategi transformasi & peluncuran inisiatif kolaborasi'],
                     ['time' => '19.30 – 21.00 WIB', 'title' => 'Executive Gala Dinner & Partner Awards', 'speaker' => 'Grand Ballroom', 'note' => 'Jamuan makan malam fine dining & penyerahan penghargaan mitra'],
@@ -983,76 +1057,95 @@ class Invitation extends Model
                 ],
                 'hero_photo' => $heroByTheme[$theme],
                 'music_path' => 'audio/safe and sound.mp3',
-                'opening_quote' => 'Dengan hormat, kami mengundang Bapak/Ibu pimpinan instansi serta mitra strategis untuk menghadiri malam puncak Annual Innovation Summit & Executive Gala 2026 sebagai wujud apresiasi atas sinergi dan kontribusi sepanjang tahun.',
+                'opening_quote' => $isDiplomatic
+                    ? 'Dengan segala hormat, kami mengundang Bapak/Ibu pimpinan lembaga, akademisi, serta tamu kehormatan untuk menghadiri Sidang Terbuka dan Upacara Pelantikan Pimpinan Periode 2026–2030.'
+                    : 'Dengan hormat, kami mengundang Bapak/Ibu pimpinan instansi serta mitra strategis untuk menghadiri malam puncak Annual Innovation Summit & Executive Gala 2026 sebagai wujud apresiasi atas sinergi dan kontribusi sepanjang tahun.',
                 'spiritual_enabled' => false,
-                'event_date' => now()->addDays(28)->setTime(17, 30),
-                'event_city' => 'Jakarta Selatan, Indonesia',
+                'event_date' => now()->addDays(28)->setTime($isDiplomatic ? 8 : 17, 30),
+                'event_city' => 'Jakarta Pusat, Indonesia',
                 'groom_nickname' => 'Nusantara',
-                'groom_full_name' => 'PT Nusantara Digital Tbk',
-                'groom_bio' => 'Forum tahunan bergengsi yang mempertemukan 300+ eksekutif, pemimpin teknologi, dan mitra strategis nasional.',
-                'groom_parents' => 'Divisi Corporate Relations',
-                'groom_photo' => 'img/themes/corporate-hero.jpg',
-                'bride_nickname' => 'Summit',
-                'bride_full_name' => 'Executive Gala 2026',
-                'bride_bio' => 'Malam penghargaan & gala dinner eksklusif.',
+                'groom_full_name' => $isDiplomatic ? 'Institut Nusantara' : 'PT Nusantara Digital Tbk',
+                'groom_bio' => 'Penyelenggaraan seremoni resmi berstandar protokoler kehormatan.',
+                'groom_parents' => 'Panitia Protokoler',
+                'groom_photo' => $heroByTheme[$theme],
+                'bride_nickname' => 'Resmi',
+                'bride_full_name' => $isDiplomatic ? 'Pelantikan 2026' : 'Executive Gala 2026',
+                'bride_bio' => 'Acara resmi & ramah tamah kehormatan.',
                 'bride_parents' => 'Panitia Penyelenggara',
                 'bride_photo' => 'img/celestial-hero.jpg',
-                'akad_title' => 'Keynote Forum & Opening',
+                'akad_title' => $isDiplomatic ? 'Prosesi Pelantikan & Orasi' : 'Keynote Forum & Opening',
                 'akad_date' => 'Kamis, 19 November 2026',
-                'akad_time' => '17.30 – 19.30 WIB',
-                'akad_note' => 'Dimohon membawa undangan digital ini untuk proses registrasi cepat di meja VIP.',
-                'resepsi_title' => 'Executive Gala Dinner',
+                'akad_time' => $isDiplomatic ? '08.30 – 11.30 WIB' : '17.30 – 19.30 WIB',
+                'akad_note' => 'Dimohon hadir 20 menit sebelum acara dimulai dan menunjukkan undangan digital ini di meja registrasi VIP.',
+                'resepsi_title' => $isDiplomatic ? 'Ramah Tamah & Jamuan Siang' : 'Executive Gala Dinner',
                 'resepsi_date' => 'Kamis, 19 November 2026',
-                'resepsi_time' => '19.30 – 22.00 WIB',
-                'resepsi_note' => 'Jamuan makan malam resmi diiringi chamber orchestra & sesi networking.',
-                'venue_address' => 'The Ritz-Carlton Grand Ballroom, Jl. DR. Ide Anak Agung Gde Agung, Mega Kuningan, Jakarta',
+                'resepsi_time' => $isDiplomatic ? '11.30 – 13.00 WIB' : '19.30 – 22.00 WIB',
+                'resepsi_note' => 'Sesi foto bersama, ucapan selamat, serta ramah tamah lintas instansi.',
+                'venue_address' => $isDiplomatic
+                    ? 'Balai Sidang Auditorium Utama, Jl. Merdeka Selatan No. 12, Jakarta Pusat'
+                    : 'The Ritz-Carlton Grand Ballroom, Jl. DR. Ide Anak Agung Gde Agung, Mega Kuningan, Jakarta',
                 'maps_url' => 'https://maps.app.goo.gl/DQMUKZZAC42QeweW7',
                 'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15853.456677345708!2d106.8067991!3d-6.6015853!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5c5287d2ae7%3A0x9edb391e7c74be19!2sBotani%20Square%20Mall%20Bogor!5e0!3m2!1sen!2sid!4v1701796115168!5m2!1sen!2sid',
                 'info_bg_photo' => $infoByTheme[$theme],
                 'dresscode_enabled' => true,
-                'dresscode_title' => $palette['title'],
-                'dresscode_note' => $palette['note'],
-                'dresscode_colors' => $palette['colors'],
+                'dresscode_title' => $isDiplomatic ? 'Pakaian Sipil Lengkap (PSL) / Batik Resmi' : $palette['title'],
+                'dresscode_note' => $isDiplomatic
+                    ? 'Tamu kehormatan dimohon mengenakan Jas Resmi (PSL), Kebaya Nasional, atau Batik Lengan Panjang bernuansa Emerald, Ivory, atau Navy.'
+                    : $palette['note'],
+                'dresscode_colors' => $isDiplomatic ? [
+                    ['name' => 'Royal Emerald', 'hex' => '#13382E'],
+                    ['name' => 'Warm Ivory', 'hex' => '#F7F5F0'],
+                    ['name' => 'Antique Gold', 'hex' => '#B8924A'],
+                    ['name' => 'Charcoal', 'hex' => '#1E293B'],
+                ] : $palette['colors'],
                 'dresscode_photos' => self::defaultDresscodePhotos(),
-                'video_title' => 'Summit Highlight & Teaser 2026',
+                'video_title' => $isDiplomatic ? 'Profil Lembaga & Kilas Pengabdian' : 'Summit Highlight & Teaser 2026',
                 'video_youtube_id' => 'ysz5S6PUM-U',
-                'video_poster_photo' => 'img/themes/corporate-hero.jpg',
-                'video_caption' => 'Kilas balik kesuksesan penyelenggaraan tahun lalu dan pratinjau agenda utama tahun ini.',
+                'video_poster_photo' => $heroByTheme[$theme],
+                'video_caption' => 'Cuplikan perjalanan dan pencapaian bersama menuju babak kepemimpinan baru.',
                 'is_published' => true,
             ]);
 
             $demo->setRelation('stories', collect([
-                (new InvitationStory())->forceFill(['title' => 'Keynote Speakers', 'event_date' => '3 Pemimpin Industri', 'body' => 'Menghadirkan jajaran direksi, pakar transformasi digital, dan ekonom nasional membahas outlook 2030.', 'photo_path' => 'img/themes/corporate-hero.jpg']),
-                (new InvitationStory())->forceFill(['title' => 'Partner Appreciation', 'event_date' => '12 Kategori Penghargaan', 'body' => 'Penganugerahan prestasi kepada mitra strategis dengan kontribusi inovasi dan pertumbuhan terbaik.', 'photo_path' => 'img/celestial-hero.jpg']),
-                (new InvitationStory())->forceFill(['title' => 'Executive Networking', 'event_date' => '300+ Undangan VIP', 'body' => 'Ruang kolaborasi eksklusif bagi para pengambil keputusan dari berbagai sektor bisnis.', 'photo_path' => 'img/venue-candle.jpg']),
+                (new InvitationStory())->forceFill(['title' => $isDiplomatic ? 'Orasi Kehormatan' : 'Keynote Speakers', 'event_date' => '3 Tokoh Nasional', 'body' => 'Menghadirkan jajaran pimpinan, akademisi, dan pakar strategis membahas arah transformasi 2030.', 'photo_path' => $heroByTheme[$theme]]),
+                (new InvitationStory())->forceFill(['title' => $isDiplomatic ? 'Penandatanganan Piagam' : 'Partner Appreciation', 'event_date' => 'Momen Pengukuhan', 'body' => 'Penyerahan tanda kehormatan dan apresiasi kepada kontributor terbaik lembaga.', 'photo_path' => 'img/celestial-hero.jpg']),
+                (new InvitationStory())->forceFill(['title' => $isDiplomatic ? 'Ramah Tamah Delegasi' : 'Executive Networking', 'event_date' => '300+ Tamu VIP', 'body' => 'Ruang silaturahmi dan kolaborasi resmi bagi pimpinan lintas instansi.', 'photo_path' => 'img/venue-candle.jpg']),
             ]));
             $demo->setRelation('galleries', collect([
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/themes/corporate-hero.jpg', 'caption' => 'Main Ballroom Stage']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/celestial-hero.jpg', 'caption' => 'Evening Gala Lights']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/venue-candle.jpg', 'caption' => 'Fine Dining Setup']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/scenery-twilight.jpg', 'caption' => 'Twilight Reception']),
+                (new InvitationGallery())->forceFill(['photo_path' => $heroByTheme[$theme], 'caption' => 'Auditorium Utama']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/themes/corporate-hero.jpg', 'caption' => 'Ballroom Setup']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/venue-candle.jpg', 'caption' => 'Jamuan Kehormatan']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/scenery-twilight.jpg', 'caption' => 'Suasana Acara']),
             ]));
             $demo->setRelation('gifts', collect());
             $demo->setRelation('rsvps', collect([
-                (new Rsvp())->forceFill(['guest_name' => 'Dr. Hendra Wijaya (PT Karya Mandiri)', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Terima kasih atas undangannya. Kami konfirmasi hadir tepat waktu bersama Direktur Operasional.']),
-                (new Rsvp())->forceFill(['guest_name' => 'Sinta Pratama (Bank Nusantara)', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'Suatu kehormatan dapat berpartisipasi pada malam puncak Annual Innovation Summit 2026.']),
-                (new Rsvp())->forceFill(['guest_name' => 'Bambang Kusumo (Asosiasi Teknologi)', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Sukses selalu untuk penyelenggaraan acara. Sampai jumpa di Grand Ballroom!']),
+                (new Rsvp())->forceFill(['guest_name' => 'Dr. Hendra Wijaya (PT Karya Mandiri)', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Terima kasih atas undangan kehormatannya. Kami konfirmasi hadir tepat waktu.']),
+                (new Rsvp())->forceFill(['guest_name' => 'Prof. Sinta Pratama (Universitas Merdeka)', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'Selamat atas pelantikan dan sukses selalu untuk seluruh rangkaian acara.']),
+                (new Rsvp())->forceFill(['guest_name' => 'Bambang Kusumo (Asosiasi Nasional)', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Suatu kehormatan dapat hadir mewakili asosiasi pada kesempatan mulia ini.']),
             ]));
 
             return $demo;
         }
 
         if ($category === 'party') {
+            $isGatsby = $theme === 'gatsby';
             $palette = self::dresscodePalettes()['neon_soiree'];
             $demo = (new self())->forceFill([
                 'slug' => 'demo-' . $theme,
                 'event_type' => 'party',
                 'theme' => $theme,
-                'title' => 'Nadia’s 25th Midnight Rooftop Soirée',
-                'event_subtitle' => 'Sparkling Night · Live DJ · Best Outfit Awards',
-                'host_name' => 'Nadia Putri',
-                'host_role' => 'Birthday Celebrant · Turning 25',
-                'event_agenda' => [
+                'title' => $isGatsby ? 'Aurelia’s Sweet 17 · The Golden Gatsby Gala' : 'Nadia’s 25th Midnight Rooftop Soirée',
+                'event_subtitle' => $isGatsby
+                    ? 'Art Deco Glamour · Live Jazz Band · Champagne Tower Toast'
+                    : 'Sparkling Night · Live DJ · Best Outfit Awards',
+                'host_name' => $isGatsby ? 'Aurelia Kirana' : 'Nadia Putri',
+                'host_role' => $isGatsby ? 'Sweet Seventeen Celebrant · Roaring 20s' : 'Birthday Celebrant · Turning 25',
+                'event_agenda' => $isGatsby ? [
+                    ['time' => '18.30 – 19.15 WIB', 'title' => 'Red Carpet Arrival & Vintage Portrait Studio', 'speaker' => 'Grand Foyer', 'note' => 'Sesi foto Art Deco backdrop & welcome sparkling Mocktail'],
+                    ['time' => '19.15 – 20.15 WIB', 'title' => 'Grand Entrance, 17 Candles & Waltz Performance', 'speaker' => 'Golden Ballroom', 'note' => 'Momen spesial penyalaan 17 lilin bersama keluarga & sahabat'],
+                    ['time' => '20.15 – 21.30 WIB', 'title' => 'Gala Dinner, Live Jazz & Best Gatsby Dress Award', 'speaker' => 'Main Stage', 'note' => 'Penghargaan kostum Art Deco terbaik untuk pria & wanita'],
+                    ['time' => '21.30 – 23.00 WIB', 'title' => 'Champagne Tower Toast & After-Party Dance', 'speaker' => 'Velvet Lounge', 'note' => 'Dansa bebas diiringi DJ & live saxophone'],
+                ] : [
                     ['time' => '19.00 – 19.45 WIB', 'title' => 'VIP Check-In & 360° Photobooth', 'speaker' => 'Skyloft Entrance', 'note' => 'Dapatkan welcome mocktail & neon wristband di pintu masuk'],
                     ['time' => '19.45 – 20.45 WIB', 'title' => 'Birthday Toast, Cake Cutting & Acoustic Band', 'speaker' => 'Main Terrace', 'note' => 'Make a wish bersama sahabat & jamuan dinner buffet'],
                     ['time' => '20.45 – 22.30 WIB', 'title' => 'Live DJ Set & Best Outfit Competition', 'speaker' => 'Neon Deck', 'note' => 'Tunjukkan gaya terbaikmu dan menangkan hadiah kejutan'],
@@ -1060,87 +1153,109 @@ class Invitation extends Model
                 ],
                 'hero_photo' => $heroByTheme[$theme],
                 'music_path' => 'audio/safe and sound.mp3',
-                'opening_quote' => 'Quarter-life unlocked! Tidak ada cara terbaik merayakan usia ke-25 selain berkumpul bersama orang-orang tersayang di bawah gemerlap lampu kota. Bring your best energy & let’s make tonight unforgettable!',
+                'opening_quote' => $isGatsby
+                    ? 'A little party never killed nobody! Dengan penuh kebahagiaan, aku mengundangmu menjadi bagian dari malam glamor bergaya Art Deco untuk merayakan babak baru usia ke-17 bersamaku.'
+                    : 'Quarter-life unlocked! Tidak ada cara terbaik merayakan usia ke-25 selain berkumpul bersama orang-orang tersayang di bawah gemerlap lampu kota. Bring your best energy & let’s make tonight unforgettable!',
                 'spiritual_enabled' => false,
                 'event_date' => now()->addDays(18)->setTime(19, 0),
-                'event_city' => 'SCBD, Jakarta',
-                'groom_nickname' => 'Nadia',
-                'groom_full_name' => 'Nadia Putri',
-                'groom_bio' => 'Cheers to 25 years of laughter, late-night stories, and unforgettable memories with my favorite people!',
-                'groom_parents' => 'Hosted by Nadia & Besties',
+                'event_city' => $isGatsby ? 'Senayan, Jakarta' : 'SCBD, Jakarta',
+                'groom_nickname' => $isGatsby ? 'Aurelia' : 'Nadia',
+                'groom_full_name' => $isGatsby ? 'Aurelia Kirana' : 'Nadia Putri',
+                'groom_bio' => $isGatsby
+                    ? 'Celebrating 17 golden years surrounded by family, timeless music, and my dearest friends.'
+                    : 'Cheers to 25 years of laughter, late-night stories, and unforgettable memories with my favorite people!',
+                'groom_parents' => $isGatsby ? 'Keluarga Bpk. Fulan & Ibu Fulanah' : 'Hosted by Nadia & Besties',
                 'groom_photo' => 'img/profile (1).jpeg',
-                'bride_nickname' => '25th',
-                'bride_full_name' => 'Midnight Soirée',
-                'bride_bio' => 'Rooftop Party',
-                'bride_parents' => 'SCBD Rooftop',
-                'bride_photo' => 'img/themes/party-hero.jpg',
-                'akad_title' => 'Cocktail & Birthday Toast',
+                'bride_nickname' => $isGatsby ? '17th' : '25th',
+                'bride_full_name' => $isGatsby ? 'Golden Gatsby Gala' : 'Midnight Soirée',
+                'bride_bio' => 'Private Gala Party',
+                'bride_parents' => 'Jakarta',
+                'bride_photo' => $heroByTheme[$theme],
+                'akad_title' => $isGatsby ? 'Red Carpet & 17 Candles' : 'Cocktail & Birthday Toast',
                 'akad_date' => 'Sabtu, 28 November 2026',
-                'akad_time' => '19.00 – 20.45 WIB',
-                'akad_note' => 'Tunjukkan VIP pass ini di resepsionis lift lantai 28 untuk akses langsung ke rooftop.',
-                'resepsi_title' => 'DJ Night & Rooftop Party',
+                'akad_time' => $isGatsby ? '18.30 – 20.15 WIB' : '19.00 – 20.45 WIB',
+                'akad_note' => 'Tunjukkan undangan VIP ini di pintu utama ballroom untuk penerimaan kartu meja & souvenir.',
+                'resepsi_title' => $isGatsby ? 'Gala Dinner & Jazz After-Party' : 'DJ Night & Rooftop Party',
                 'resepsi_date' => 'Sabtu, 28 November 2026',
-                'resepsi_time' => '20.45 – Selesai',
+                'resepsi_time' => $isGatsby ? '20.15 – 23.00 WIB' : '20.45 – Selesai',
                 'resepsi_note' => 'Ada photobooth gratis, doorprize, dan penghargaan Best Dress of The Night!',
-                'venue_address' => 'Skyloft Rooftop Lounge Lt. 28, District 8 SCBD, Jl. Jenderal Sudirman Kav. 52, Jakarta',
+                'venue_address' => $isGatsby
+                    ? 'The Fairmont Golden Ballroom, Jl. Asia Afrika No. 8, Gelora Bung Karno, Senayan, Jakarta'
+                    : 'Skyloft Rooftop Lounge Lt. 28, District 8 SCBD, Jl. Jenderal Sudirman Kav. 52, Jakarta',
                 'maps_url' => 'https://maps.app.goo.gl/DQMUKZZAC42QeweW7',
                 'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15853.456677345708!2d106.8067991!3d-6.6015853!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5c5287d2ae7%3A0x9edb391e7c74be19!2sBotani%20Square%20Mall%20Bogor!5e0!3m2!1sen!2sid!4v1701796115168!5m2!1sen!2sid',
                 'info_bg_photo' => $infoByTheme[$theme],
                 'dresscode_enabled' => true,
-                'dresscode_title' => $palette['title'],
-                'dresscode_note' => $palette['note'],
-                'dresscode_colors' => $palette['colors'],
+                'dresscode_title' => $isGatsby ? 'Great Gatsby · Black, Gold & Burgundy Velvet' : $palette['title'],
+                'dresscode_note' => $isGatsby
+                    ? 'Kenakan gaun malam berkilau, tuxedo, atau sentuhan aksen emas, hitam klasik, dan burgundy ala Roaring 20s.'
+                    : $palette['note'],
+                'dresscode_colors' => $isGatsby ? [
+                    ['name' => 'Obsidian Black', 'hex' => '#111014'],
+                    ['name' => 'Champagne Gold', 'hex' => '#DFB968'],
+                    ['name' => 'Burgundy Velvet', 'hex' => '#5B1427'],
+                    ['name' => 'Pearl Ivory', 'hex' => '#F6EFE0'],
+                ] : $palette['colors'],
                 'dresscode_photos' => self::defaultDresscodePhotos(),
-                'video_title' => '25 Years Highlight Reel',
+                'video_title' => $isGatsby ? 'Golden Memories Film' : '25 Years Highlight Reel',
                 'video_youtube_id' => 'ysz5S6PUM-U',
-                'video_poster_photo' => 'img/themes/party-hero.jpg',
-                'video_caption' => 'Cuplikan momen seru perjalanan setahun terakhir bersama sahabat dan keluarga.',
+                'video_poster_photo' => $heroByTheme[$theme],
+                'video_caption' => 'Cuplikan momen seru perjalanan bersama sahabat dan keluarga.',
                 'is_published' => true,
             ]);
 
             $demo->setRelation('stories', collect([
-                (new InvitationStory())->forceFill(['title' => '360° Neon Photobooth', 'event_date' => 'Unlimited Prints', 'body' => 'Abadikan OOTD terbaikmu dengan kamera 360° & cetak foto instan sebagai suvenir malam ini.', 'photo_path' => 'img/themes/party-hero.jpg']),
-                (new InvitationStory())->forceFill(['title' => 'Signature Drinks & Tapas', 'event_date' => 'Free Flow Bar', 'body' => 'Nikmati pilihan mocktail spesial, dessert bar, dan hidangan rooftop pilihan chef.', 'photo_path' => 'img/venue-candle.jpg']),
-                (new InvitationStory())->forceFill(['title' => 'Best Outfit Prize', 'event_date' => 'Special Giveaway', 'body' => 'Tampil standout dengan dresscode Midnight & Neon Glam untuk kesempatan membawa pulang hadiah utama!', 'photo_path' => 'img/celestial-hero.jpg']),
+                (new InvitationStory())->forceFill(['title' => $isGatsby ? 'Vintage Portrait Studio' : '360° Neon Photobooth', 'event_date' => 'Unlimited Prints', 'body' => 'Abadikan OOTD terbaikmu di studio foto eksklusif & bawa pulang cetak foto instan.', 'photo_path' => $heroByTheme[$theme]]),
+                (new InvitationStory())->forceFill(['title' => $isGatsby ? 'Champagne & Fine Dining' : 'Signature Drinks & Tapas', 'event_date' => 'Chef’s Course', 'body' => 'Nikmati sajian makan malam spesial, dessert bar, dan signature mocktail sepanjang malam.', 'photo_path' => 'img/venue-candle.jpg']),
+                (new InvitationStory())->forceFill(['title' => 'Best Outfit Prize', 'event_date' => 'Special Giveaway', 'body' => 'Tampil standout sesuai dresscode untuk kesempatan membawa pulang hadiah eksklusif!', 'photo_path' => 'img/celestial-hero.jpg']),
             ]));
             $demo->setRelation('galleries', collect([
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/themes/party-hero.jpg', 'caption' => 'Rooftop Soirée']),
+                (new InvitationGallery())->forceFill(['photo_path' => $heroByTheme[$theme], 'caption' => 'Gala Ballroom']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/themes/party-hero.jpg', 'caption' => 'Evening Toast']),
                 (new InvitationGallery())->forceFill(['photo_path' => 'img/celestial-hero.jpg', 'caption' => 'Midnight Glow']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/bali-sunset.jpg', 'caption' => 'Golden Hour Vibe']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/venue-candle.jpg', 'caption' => 'Table Toast']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/venue-candle.jpg', 'caption' => 'Candlelit Table']),
             ]));
             $demo->setRelation('gifts', collect([
-                (new InvitationGift())->forceFill(['bank_name' => 'BCA · BIRTHDAY WISHLIST', 'account_number' => '1234567890', 'account_holder' => 'NADIA PUTRI']),
+                (new InvitationGift())->forceFill(['bank_name' => 'BCA · BIRTHDAY WISHLIST', 'account_number' => '1234567890', 'account_holder' => strtoupper($isGatsby ? 'AURELIA KIRANA' : 'NADIA PUTRI')]),
                 (new InvitationGift())->forceFill(['bank_name' => 'QRIS DIGITAL GIFT', 'account_number' => null, 'account_holder' => 'Scan QR untuk kado digital', 'qr_image_path' => 'img/saweria.png']),
             ]));
             $demo->setRelation('rsvps', collect([
-                (new Rsvp())->forceFill(['guest_name' => 'Kevin & Clara', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Happy early 25th Nad!! Pasti datang, udah siapin outfit neon paling kece!']),
-                (new Rsvp())->forceFill(['guest_name' => 'Rania', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'Can’t wait to celebrate with you! Wishing you the happiest chapter ahead!']),
-                (new Rsvp())->forceFill(['guest_name' => 'Dimas Pratama', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'See you on the rooftop! Siap jadi juara Best Dress haha.']),
+                (new Rsvp())->forceFill(['guest_name' => 'Kevin & Clara', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Can’t wait for the golden night!! Sudah siapin outfit terbaik nih!']),
+                (new Rsvp())->forceFill(['guest_name' => 'Rania', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'Happy birthday! Wishing you the brightest and happiest chapter ahead!']),
+                (new Rsvp())->forceFill(['guest_name' => 'Dimas Pratama', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'Count me in! Siap meramaikan malam ini sampai selesai.']),
             ]));
 
             return $demo;
         }
 
         if ($category === 'syukuran') {
-            $palette = self::dresscodePalettes()['botanical_sage'];
+            $isAndalusia = $theme === 'andalusia';
+            $palette = self::dresscodePalettes()[$isAndalusia ? 'earth_tone' : 'botanical_sage'];
             $spiritual = self::spiritualPresets()['islam_syukuran'];
             $demo = (new self())->forceFill([
                 'slug' => 'demo-' . $theme,
                 'event_type' => 'syukuran',
                 'theme' => $theme,
-                'title' => 'Walimatul Aqiqah & Tasyakuran',
-                'event_subtitle' => 'Ungkapan Rasa Syukur atas Kelahiran Putra Pertama Kami',
-                'host_name' => 'Muhammad Al-Fatih',
-                'host_role' => 'Putra Pertama dari Bpk. Fulan & Ibu Fulanah',
-                'event_agenda' => [
+                'title' => $isAndalusia ? 'Walimatul Khitan & Tasyakuran' : 'Walimatul Aqiqah & Tasyakuran',
+                'event_subtitle' => $isAndalusia
+                    ? 'Ungkapan Rasa Syukur & Doa Keberkahan untuk Putra Kami'
+                    : 'Ungkapan Rasa Syukur atas Kelahiran Putra Pertama Kami',
+                'host_name' => $isAndalusia ? 'Ibrahim Al-Faruq' : 'Muhammad Al-Fatih',
+                'host_role' => 'Putra dari Bpk. Fulan & Ibu Fulanah',
+                'event_agenda' => $isAndalusia ? [
+                    ['time' => '09.00 – 09.30 WIB', 'title' => 'Penyambutan Tamu & Sambutan Keluarga', 'speaker' => 'Bpk. Fulan (Tuan Rumah)', 'note' => 'Pembacaan basmalah & ucapan terima kasih atas kehadiran'],
+                    ['time' => '09.30 – 10.30 WIB', 'title' => 'Tilawah Al-Qur’an, Tausiyah & Doa Walimatul Khitan', 'speaker' => 'Ustadz Dr. H. Fulan Hakim', 'note' => 'Doa keberkahan agar ananda tumbuh shalih, berani & berbakti'],
+                    ['time' => '10.30 – 13.00 WIB', 'title' => 'Ramah Tamah & Santap Siang Keluarga', 'speaker' => 'Pelataran Pendopo', 'note' => 'Hidangan tasyakuran & silaturahmi bersama handai taulan'],
+                ] : [
                     ['time' => '09.00 – 09.30 WIB', 'title' => 'Penyambutan Tamu & Pembukaan', 'speaker' => 'Keluarga Besar Bpk. Fulan', 'note' => 'Pembacaan basmalah & sambutan hangat tuan rumah'],
                     ['time' => '09.30 – 10.30 WIB', 'title' => 'Pembacaan Maulid, Tahallul & Doa Aqiqah', 'speaker' => 'Ustadz Ahmad Fauzi, Lc.', 'note' => 'Prosesi pemotongan rambut & doa keberkahan bagi buah hati'],
                     ['time' => '10.30 – 12.30 WIB', 'title' => 'Ramah Tamah & Santap Siang Bersama', 'speaker' => 'Pendopo Keluarga', 'note' => 'Menikmati hidangan tasyakuran & silaturahmi keluarga'],
                 ],
                 'hero_photo' => $heroByTheme[$theme],
                 'music_path' => 'audio/safe and sound.mp3',
-                'opening_quote' => 'Alhamdulillah, segala puji bagi Allah SWT yang telah menganugerahkan buah hati tercinta di tengah keluarga kami. Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Walimatul Aqiqah & Doa Bersama.',
+                'opening_quote' => $isAndalusia
+                    ? 'Alhamdulillah, dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Walimatul Khitan putra kami serta memanjatkan doa agar kelak menjadi anak yang shalih dan berbakti.'
+                    : 'Alhamdulillah, segala puji bagi Allah SWT yang telah menganugerahkan buah hati tercinta di tengah keluarga kami. Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Walimatul Aqiqah & Doa Bersama.',
                 'spiritual_enabled' => true,
                 'spiritual_title' => $spiritual['title'],
                 'spiritual_script' => $spiritual['script'],
@@ -1149,56 +1264,60 @@ class Invitation extends Model
                 'spiritual_source' => $spiritual['source'],
                 'event_date' => now()->addDays(21)->setTime(9, 0),
                 'event_city' => 'Jakarta Selatan, Indonesia',
-                'groom_nickname' => 'Al-Fatih',
-                'groom_full_name' => 'Muhammad Al-Fatih',
-                'groom_bio' => 'Lahir dengan sehat pada 12 Oktober 2026 di Jakarta. Semoga tumbuh menjadi anak yang shalih, berakhlak mulia, cerdas, dan membawa keberkahan bagi keluarga serta sesama.',
+                'groom_nickname' => $isAndalusia ? 'Ibrahim' : 'Al-Fatih',
+                'groom_full_name' => $isAndalusia ? 'Ibrahim Al-Faruq' : 'Muhammad Al-Fatih',
+                'groom_bio' => $isAndalusia
+                    ? 'Semoga langkah awal menuju kedewasaan ini senantiasa diberkahi Allah SWT, menjadikan Ibrahim pribadi yang tekun beribadah, lembut hatinya, dan bermanfaat bagi sesama.'
+                    : 'Lahir dengan sehat pada 12 Oktober 2026 di Jakarta. Semoga tumbuh menjadi anak yang shalih, berakhlak mulia, cerdas, dan membawa keberkahan bagi keluarga serta sesama.',
                 'groom_parents' => 'Bpk. Fulan & Ibu Fulanah',
-                'groom_photo' => 'img/themes/syukuran-hero.jpg',
+                'groom_photo' => $heroByTheme[$theme],
                 'bride_nickname' => 'Keluarga',
                 'bride_full_name' => 'Keluarga Bpk. Fulan & Ibu Fulanah',
                 'bride_bio' => 'Tuan Rumah Tasyakuran',
                 'bride_parents' => 'Bpk. Fulan & Ibu Fulanah',
                 'bride_photo' => 'img/japandi-hero.jpg',
-                'akad_title' => 'Pengajian & Doa Aqiqah',
+                'akad_title' => $isAndalusia ? 'Pengajian & Doa Khitan' : 'Pengajian & Doa Aqiqah',
                 'akad_date' => 'Minggu, 22 November 2026',
                 'akad_time' => '09.00 – 10.30 WIB',
-                'akad_note' => 'Pembacaan shalawat, tausiyah singkat, prosesi tahallul, dan doa bersama.',
+                'akad_note' => 'Pembacaan ayat suci, tausiyah singkat, dan doa bersama keluarga.',
                 'resepsi_title' => 'Ramah Tamah & Santap Siang',
                 'resepsi_date' => 'Minggu, 22 November 2026',
-                'resepsi_time' => '10.30 – 12.30 WIB',
+                'resepsi_time' => '10.30 – 13.00 WIB',
                 'resepsi_note' => 'Merupakan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir dan bersilaturahmi.',
                 'venue_address' => 'Kediaman Keluarga Bpk. Fulan, Jl. Melati Asri No. 18, Kemang, Jakarta Selatan',
                 'maps_url' => 'https://maps.app.goo.gl/DQMUKZZAC42QeweW7',
                 'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15853.456677345708!2d106.8067991!3d-6.6015853!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5c5287d2ae7%3A0x9edb391e7c74be19!2sBotani%20Square%20Mall%20Bogor!5e0!3m2!1sen!2sid!4v1701796115168!5m2!1sen!2sid',
                 'info_bg_photo' => $infoByTheme[$theme],
                 'dresscode_enabled' => true,
-                'dresscode_title' => 'Busana Muslim · Sage & Ivory',
-                'dresscode_note' => 'Tamu dipersilakan mengenakan busana muslim sopan bernuansa putih gading, hijau sage, atau krem hangat.',
+                'dresscode_title' => $isAndalusia ? 'Busana Muslim · Terracotta & Sand Cream' : 'Busana Muslim · Sage & Ivory',
+                'dresscode_note' => $isAndalusia
+                    ? 'Tamu dipersilakan mengenakan busana muslim sopan bernuansa krem pasir, cokelat hangat, terakota lembut, atau zaitun.'
+                    : 'Tamu dipersilakan mengenakan busana muslim sopan bernuansa putih gading, hijau sage, atau krem hangat.',
                 'dresscode_colors' => $palette['colors'],
                 'dresscode_photos' => self::defaultDresscodePhotos(),
                 'video_title' => 'Momen Bahagia Keluarga',
                 'video_youtube_id' => 'ysz5S6PUM-U',
-                'video_poster_photo' => 'img/themes/syukuran-hero.jpg',
-                'video_caption' => 'Cuplikan kehangatan hari-hari pertama kehadiran buah hati tercinta di rumah kami.',
+                'video_poster_photo' => $heroByTheme[$theme],
+                'video_caption' => 'Cuplikan kehangatan momen penuh syukur di tengah keluarga kami.',
                 'is_published' => true,
             ]);
 
             $demo->setRelation('stories', collect([
-                (new InvitationStory())->forceFill(['title' => 'Anugerah Kelahiran', 'event_date' => '12 Oktober 2026', 'body' => 'Alhamdulillah telah lahir dengan selamat putra pertama kami dengan berat 3,4 kg dan panjang 50 cm.', 'photo_path' => 'img/themes/syukuran-hero.jpg']),
-                (new InvitationStory())->forceFill(['title' => 'Doa di Balik Nama', 'event_date' => 'Muhammad Al-Fatih', 'body' => 'Semoga kelak menjadi pribadi pembuka kebaikan, berilmu luas, rendah hati, dan selalu dalam lindungan Allah SWT.', 'photo_path' => 'img/japandi-hero.jpg']),
+                (new InvitationStory())->forceFill(['title' => $isAndalusia ? 'Rasa Syukur Keluarga' : 'Anugerah Kelahiran', 'event_date' => 'Alhamdulillah', 'body' => 'Segala puji bagi Allah SWT atas limpahan kesehatan, kebahagiaan, dan karunia-Nya bagi keluarga kami.', 'photo_path' => $heroByTheme[$theme]]),
+                (new InvitationStory())->forceFill(['title' => 'Doa di Balik Nama', 'event_date' => $isAndalusia ? 'Ibrahim Al-Faruq' : 'Muhammad Al-Fatih', 'body' => 'Semoga kelak menjadi pribadi pembawa kebaikan, berilmu luas, rendah hati, dan selalu dalam lindungan Allah SWT.', 'photo_path' => 'img/japandi-hero.jpg']),
             ]));
             $demo->setRelation('galleries', collect([
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/themes/syukuran-hero.jpg', 'caption' => 'Ruang Tasyakuran']),
+                (new InvitationGallery())->forceFill(['photo_path' => $heroByTheme[$theme], 'caption' => 'Pelataran Tasyakuran']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/themes/syukuran-hero.jpg', 'caption' => 'Ruang Doa Keluarga']),
                 (new InvitationGallery())->forceFill(['photo_path' => 'img/japandi-hero.jpg', 'caption' => 'Nuansa Hangat']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/venue-candle.jpg', 'caption' => 'Lentera & Bunga Putih']),
-                (new InvitationGallery())->forceFill(['photo_path' => 'img/rings-bouquet.jpg', 'caption' => 'Rangkaian Melati']),
+                (new InvitationGallery())->forceFill(['photo_path' => 'img/venue-candle.jpg', 'caption' => 'Lentera & Melati']),
             ]));
             $demo->setRelation('gifts', collect([
                 (new InvitationGift())->forceFill(['bank_name' => 'BSI · TABUNGAN ANANDA', 'account_number' => '7123456789', 'account_holder' => 'FULAN']),
                 (new InvitationGift())->forceFill(['bank_name' => 'QRIS TANDA KASIH', 'account_number' => null, 'account_holder' => 'Scan QR untuk kado digital buah hati', 'qr_image_path' => 'img/saweria.png']),
             ]));
             $demo->setRelation('rsvps', collect([
-                (new Rsvp())->forceFill(['guest_name' => 'Ustadz Ahmad & Keluarga', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Barakallahu fiikum. Semoga ananda Al-Fatih tumbuh menjadi anak shalih penyejuk hati orang tua.']),
+                (new Rsvp())->forceFill(['guest_name' => 'Ustadz Ahmad & Keluarga', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Barakallahu fiikum. Semoga ananda tumbuh menjadi anak shalih penyejuk hati orang tua.']),
                 (new Rsvp())->forceFill(['guest_name' => 'Ibu Rahmawati', 'guest_count' => 3, 'attendance' => 'hadir', 'message' => 'MasyaAllah selamat ya Pak Fulan & Ibu Fulanah! InsyaAllah kami sekeluarga hadir mendoakan.']),
                 (new Rsvp())->forceFill(['guest_name' => 'Hendra & Sari', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Semoga acaranya lancar penuh berkah dan ananda sehat selalu.']),
             ]));

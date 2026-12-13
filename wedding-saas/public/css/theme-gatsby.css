@@ -1,0 +1,394 @@
+/* ==========================================================================
+   Qavya Theme: Art Deco Champagne Gala (gatsby) — Party
+   Palette: Obsidian Noir (#0C0B0E), Art Deco Gold (#DFB968), Burgundy (#5B1427)
+   ========================================================================== */
+:root {
+  --gb-noir: #0c0b0e;
+  --gb-noir-2: #151218;
+  --gb-burgundy: #5b1427;
+  --gb-gold: #dfb968;
+  --gb-gold-dim: rgba(223, 185, 104, 0.36);
+  --gb-cream: #f6efe0;
+  --gb-muted: rgba(246, 239, 224, 0.72);
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+body.theme-gatsby {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--gb-noir);
+  color: var(--gb-cream);
+  margin: 0;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 18% 15%, rgba(91, 20, 39, 0.34), transparent 42%),
+    radial-gradient(circle at 82% 25%, rgba(223, 185, 104, 0.14), transparent 44%);
+}
+
+body.theme-gatsby.has-demo-bar .gb-nav {
+  top: 38px;
+}
+
+.gb-deco {
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+}
+
+/* ---------- Art Deco Cover Gate ---------- */
+.gb-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: #080709;
+  transition: opacity 0.7s ease, visibility 0.7s ease, transform 0.7s ease;
+}
+
+.gb-gate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--gb-hero-bg);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.32;
+}
+
+.gb-gate.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.gb-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 500px;
+  padding: 2.6rem 2.1rem;
+  background: rgba(12, 11, 14, 0.9);
+  border: 2px solid var(--gb-gold);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(223, 185, 104, 0.08);
+  text-align: center;
+}
+
+.gb-frame::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid var(--gb-gold-dim);
+  pointer-events: none;
+}
+
+.gb-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gb-gold);
+}
+
+.gb-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #ebd08c, #c59843);
+  color: #0c0b0e;
+  border: 0;
+  padding: 0.85rem 2.1rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 12px 34px rgba(223, 185, 104, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.gb-btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(223, 185, 104, 0.45);
+  color: #0c0b0e;
+}
+
+/* ---------- Navigation ---------- */
+.gb-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgba(12, 11, 14, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gb-gold-dim);
+  padding: 0.72rem 0;
+}
+
+.gb-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gb-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.gb-nav-link {
+  color: var(--gb-muted);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.85rem;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.gb-nav-link:hover {
+  color: var(--gb-gold);
+}
+
+/* ---------- Hero ---------- */
+.gb-hero {
+  position: relative;
+  min-height: 82vh;
+  display: flex;
+  align-items: center;
+  padding: 5.5rem 0 4.5rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--gb-gold-dim);
+}
+
+.gb-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.36;
+}
+
+.gb-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 11, 14, 0.62) 0%, rgba(12, 11, 14, 0.85) 75%, var(--gb-noir) 100%);
+}
+
+.gb-countdown {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(64px, 86px));
+  gap: 0.7rem;
+  margin-top: 2rem;
+}
+
+.gb-cd-box {
+  background: rgba(21, 18, 24, 0.86);
+  border: 1px solid var(--gb-gold-dim);
+  padding: 0.88rem 0.45rem;
+  text-align: center;
+}
+
+.gb-cd-num {
+  font-family: 'Cinzel', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gb-gold);
+  line-height: 1.1;
+}
+
+.gb-cd-label {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--gb-muted);
+  margin-top: 0.24rem;
+}
+
+/* ---------- Sections & Deco Cards ---------- */
+.gb-section {
+  padding: 4.8rem 0;
+}
+
+.gb-card {
+  position: relative;
+  background: rgba(21, 18, 24, 0.88);
+  border: 1px solid var(--gb-gold-dim);
+  padding: 1.8rem;
+}
+
+.gb-divider {
+  width: 90px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gb-gold), transparent);
+  margin: 0.9rem auto 1.4rem;
+}
+
+.gb-agenda-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--gb-gold-dim);
+}
+
+@media (max-width: 640px) {
+  .gb-agenda-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+.gb-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.48rem;
+  border: 1px solid var(--gb-gold-dim);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.gb-swatch-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.gb-input {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--gb-gold-dim) !important;
+  color: #f6efe0 !important;
+  border-radius: 0 !important;
+}
+
+.gb-input option {
+  background: #151218;
+  color: #f6efe0;
+}
+
+.gb-wishes-scroll {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.gb-wish-item {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(223, 185, 104, 0.2);
+}
+
+.gb-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--gb-gold);
+  background: #060507;
+  overflow: hidden;
+}
+
+.gb-video-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease;
+}
+
+.gb-video-poster.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gb-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.48;
+}
+
+.gb-video-mount iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.gb-audio-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1030;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--gb-gold);
+  background: rgba(12, 11, 14, 0.92);
+  color: var(--gb-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.inv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  z-index: 1100;
+  background: #151218;
+  color: var(--gb-gold);
+  border: 1px solid var(--gb-gold);
+  padding: 0.7rem 1.2rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  pointer-events: none;
+  transition: all 0.28s ease;
+}
+
+.inv-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.owner-preview-pill {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1085;
+  background: #151218;
+  color: var(--gb-gold);
+  border: 1px solid var(--gb-gold);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}

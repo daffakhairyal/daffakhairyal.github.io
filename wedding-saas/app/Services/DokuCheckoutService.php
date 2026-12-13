@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Models\Order;
+use Carbon\Carbon;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 /**
  * Official DOKU Checkout API (Jokul) integration with HMAC-SHA256 Digest + Signature.
@@ -125,7 +128,9 @@ class DokuCheckoutService
             $this->secretKey()
         );
 
-        $response = Http::timeout(20)
+        $response = Http::connectTimeout(8)
+            ->timeout(20)
+            ->retry(2, 400, fn ($e) => $e instanceof ConnectionException, throw: false)
             ->withHeaders([
                 'Client-Id' => $this->clientId(),
                 'Request-Id' => $requestId,
@@ -196,7 +201,108 @@ class DokuCheckoutService
     }
 
     /**
-     * Verify incoming DOKU HTTP Notification webhook signature.
+     * Generate official DOKU HMAC-SHA256 signature for GET requests (no Digest header).
+     */
+    public function generateGetSignature(
+        string $clientId,
+        string $requestId,
+        string $timestamp,
+        string $requestTarget,
+        string $secretKey
+    ): string {
+        $component = "Client-Id:{$clientId}\n"
+            . "Request-Id:{$requestId}\n"
+            . "Request-Timestamp:{$timestamp}\n"
+            . "Request-Target:{$requestTarget}";
+
+        return 'HMACSHA256=' . base64_encode(hash_hmac('sha256', $component, $secretKey, true));
+    }
+
+    /**
+     * Query DOKU Check Status API (GET /orders/v1/status/{invoice_number}) for real-time reconciliation.
+     *
+     * @return array{ok: bool, status: string, channel: ?string, amount: ?int, payload: array, message: string}
+     */
+    public function checkOrderStatus(Order $order): array
+    {
+        if (! $this->isConfigured()) {
+            return [
+                'ok' => false,
+                'status' => strtoupper($order->status),
+                'channel' => $order->payment_channel,
+                'amount' => $order->final_amount,
+                'payload' => [],
+                'message' => 'Mode Simulator Lokal aktif — tidak terhubung ke API DOKU.',
+            ];
+        }
+
+        $targetPath = '/orders/v1/status/' . rawurlencode($order->invoice_number);
+        $requestId = (string) Str::uuid();
+        $timestamp = gmdate('Y-m-d\TH:i:s\Z');
+        $signature = $this->generateGetSignature(
+            $this->clientId(),
+            $requestId,
+            $timestamp,
+            $targetPath,
+            $this->secretKey()
+        );
+
+        try {
+            $response = Http::connectTimeout(6)
+                ->timeout(15)
+                ->retry(2, 350, fn ($e) => $e instanceof ConnectionException, throw: false)
+                ->withHeaders([
+                    'Client-Id' => $this->clientId(),
+                    'Request-Id' => $requestId,
+                    'Request-Timestamp' => $timestamp,
+                    'Signature' => $signature,
+                ])
+                ->get($this->baseUrl() . $targetPath);
+        } catch (Throwable $e) {
+            Log::warning('DOKU Check Status network error', [
+                'invoice' => $order->invoice_number,
+                'error' => $e->getMessage(),
+            ]);
+
+            return [
+                'ok' => false,
+                'status' => 'ERROR',
+                'channel' => null,
+                'amount' => null,
+                'payload' => [],
+                'message' => 'Gagal menghubungi server DOKU. Silakan coba beberapa saat lagi.',
+            ];
+        }
+
+        $data = $response->json() ?? [];
+        if (! $response->successful()) {
+            return [
+                'ok' => false,
+                'status' => $response->status() === 404 ? 'NOT_FOUND' : 'ERROR',
+                'channel' => null,
+                'amount' => null,
+                'payload' => $data,
+                'message' => (string) ($data['error']['message'] ?? $data['message'][0] ?? 'Status transaksi belum tersedia di DOKU.'),
+            ];
+        }
+
+        $rawStatus = strtoupper((string) data_get($data, 'transaction.status', 'PENDING'));
+        $channel = (string) (data_get($data, 'channel.id') ?: data_get($data, 'service.id') ?: 'DOKU');
+        $amountRaw = data_get($data, 'order.amount');
+        $amount = is_numeric($amountRaw) ? (int) round((float) $amountRaw) : null;
+
+        return [
+            'ok' => true,
+            'status' => $rawStatus,
+            'channel' => $channel,
+            'amount' => $amount,
+            'payload' => $data,
+            'message' => "Status DOKU: {$rawStatus}",
+        ];
+    }
+
+    /**
+     * Verify incoming DOKU HTTP Notification webhook signature + replay timestamp freshness.
      */
     public function verifyWebhook(Request $request): bool
     {
@@ -214,6 +320,21 @@ class DokuCheckoutService
         }
 
         if (! hash_equals($this->clientId(), $incomingClientId)) {
+            return false;
+        }
+
+        // Replay-attack protection: reject timestamps older/newer than 15 minutes
+        try {
+            $parsedTs = Carbon::parse($timestamp);
+            if (abs(now()->diffInMinutes($parsedTs, false)) > 15) {
+                Log::warning('DOKU webhook timestamp out of window', [
+                    'timestamp' => $timestamp,
+                    'request_id' => $requestId,
+                ]);
+
+                return false;
+            }
+        } catch (Throwable) {
             return false;
         }
 

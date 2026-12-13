@@ -11,6 +11,7 @@ class Order extends Model
 {
     protected $fillable = [
         'invoice_number',
+        'idempotency_key',
         'user_id',
         'invitation_id',
         'package_id',
@@ -29,6 +30,8 @@ class Order extends Model
         'gateway_payload',
         'paid_at',
         'expires_at',
+        'last_synced_at',
+        'failure_reason',
     ];
 
     protected function casts(): array
@@ -41,12 +44,17 @@ class Order extends Model
             'gateway_payload' => 'array',
             'paid_at' => 'datetime',
             'expires_at' => 'datetime',
+            'last_synced_at' => 'datetime',
         ];
     }
 
     public static function generateInvoiceNumber(): string
     {
-        return 'INV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
+        do {
+            $invoice = 'INV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
+        } while (self::where('invoice_number', $invoice)->exists());
+
+        return $invoice;
     }
 
     public function user(): BelongsTo
@@ -77,6 +85,18 @@ class Order extends Model
     public function affiliateCommission(): HasOne
     {
         return $this->hasOne(AffiliateCommission::class);
+    }
+
+    public function events(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PaymentEvent::class)->latest('created_at');
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->status === 'pending'
+            && $this->expires_at !== null
+            && $this->expires_at->isPast();
     }
 
     public function isPaid(): bool

@@ -12,8 +12,8 @@ class Package extends Model
 {
     public const FEATURE_CATALOG = [
         'all_themes' => [
-            'label' => 'Semua 10 Tema Premium (Pernikahan, Resmi, Pesta & Syukuran)',
-            'short' => 'Semua 10 Tema Multi-Acara',
+            'label' => 'Semua 14 Tema Premium (Pernikahan, Resmi, Pesta & Syukuran)',
+            'short' => 'Semua 14 Tema Multi-Acara',
             'icon' => 'bi-palette',
         ],
         'private_mode' => [

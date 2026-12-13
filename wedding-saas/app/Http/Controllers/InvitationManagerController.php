@@ -80,9 +80,6 @@ class InvitationManagerController extends Controller
             'package_id' => ['nullable', 'integer', 'exists:packages,id'],
         ]);
 
-        // Gunakan kuota bonus gratis jika sudah dimiliki (didapat setelah transaksi berbayar pertama)
-        $useFreeSlot = $user->hasFreeQuota();
-
         $overrides = [
             'event_type' => $eventType,
             'slug' => $validated['slug'] ?? '',
@@ -90,9 +87,7 @@ class InvitationManagerController extends Controller
             'event_date' => $validated['event_date'] ?? null,
             'event_city' => $validated['event_city'] ?? 'Jakarta, Indonesia',
             'is_private' => $request->boolean('is_private'),
-            'package_id' => $useFreeSlot ? null : ($validated['package_id'] ?? null),
-            'payment_status' => $useFreeSlot ? 'free' : 'pending',
-            'is_published' => $useFreeSlot,
+            'package_id' => $validated['package_id'] ?? null,
         ];
 
         if ($isWedding) {
@@ -114,7 +109,26 @@ class InvitationManagerController extends Controller
             $overrides['bride_full_name'] = $validated['title'];
         }
 
-        $invitation = Invitation::createStarterForUser($user, $overrides);
+        // Bungkus pengecekan & pemakaian kuota bonus gratis dalam transaksi DB + row lock agar bebas race condition
+        [$invitation, $useFreeSlot, $left] = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $overrides) {
+            /** @var \App\Models\User $lockedUser */
+            $lockedUser = \App\Models\User::where('id', $user->id)->lockForUpdate()->firstOrFail();
+            $useFree = $lockedUser->hasFreeQuota();
+
+            $overrides['package_id'] = $useFree ? null : ($overrides['package_id'] ?? null);
+            $overrides['payment_status'] = $useFree ? 'free' : 'pending';
+            $overrides['is_published'] = $useFree;
+
+            $inv = Invitation::createStarterForUser($lockedUser, $overrides);
+
+            $remaining = 0;
+            if ($useFree) {
+                $lockedUser->increment('free_used');
+                $remaining = max(0, (int) $lockedUser->free_quota - ((int) $lockedUser->free_used + 1));
+            }
+
+            return [$inv, $useFree, $remaining];
+        });
 
         session(['active_invitation_id' => $invitation->id]);
         session()->forget('preferred_theme');
@@ -122,9 +136,6 @@ class InvitationManagerController extends Controller
         $label = $invitation->displayName();
 
         if ($useFreeSlot) {
-            $user->increment('free_used');
-            $left = $user->fresh()->remainingFreeQuota();
-
             return redirect()
                 ->route('dashboard.content')
                 ->with('success', "Undangan {$label} berhasil dibuat GRATIS dari kuota bonus! Sisa kuota gratis Anda: {$left} undangan.");

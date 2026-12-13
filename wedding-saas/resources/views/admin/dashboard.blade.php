@@ -6,8 +6,14 @@
 @section('content')
   <div class="alert {{ $doku->isConfigured() ? 'alert-success' : 'alert-warning' }} rounded-4 border-0 shadow-sm small d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
     <div>
-      <i class="bi {{ $doku->isConfigured() ? 'bi-check-circle-fill' : 'bi-info-circle-fill' }} me-1"></i>
-      <strong>Status DOKU Checkout:</strong> {{ $doku->modeLabel() }}
+      <div>
+        <i class="bi {{ $doku->isConfigured() ? 'bi-check-circle-fill' : 'bi-info-circle-fill' }} me-1"></i>
+        <strong>DOKU Checkout:</strong> {{ $doku->modeLabel() }}
+      </div>
+      <div class="mt-1">
+        <i class="bi bi-google me-1"></i>
+        <strong>Google OAuth:</strong> {{ $google->isConfigured() ? 'Aktif (' . ($stats['google_users'] ?? 0) . ' akun terhubung)' : 'Belum dikonfigurasi (isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env)' }}
+      </div>
     </div>
     <a href="{{ route('admin.settings') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">Pengaturan DOKU &amp; Promo</a>
   </div>
@@ -29,11 +35,16 @@
       </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-      <div class="adm-card p-3 h-100">
-        <div class="small text-muted">Total User &amp; Undangan</div>
-        <div class="fs-4 fw-bold mt-1">{{ $stats['users'] }} User</div>
-        <div class="small text-muted mt-1">{{ $stats['invitations'] }} undangan pasangan dibuat</div>
-      </div>
+      <a href="{{ route('admin.users') }}" class="text-decoration-none text-reset">
+        <div class="adm-card p-3 h-100">
+          <div class="small text-muted d-flex justify-content-between">
+            <span>Total User &amp; Undangan</span>
+            <span style="color:var(--adm-clay)">Lihat →</span>
+          </div>
+          <div class="fs-4 fw-bold mt-1">{{ $stats['users'] }} User</div>
+          <div class="small text-muted mt-1">{{ $stats['invitations'] }} undangan · {{ $stats['google_users'] ?? 0 }} via Google</div>
+        </div>
+      </a>
     </div>
     <div class="col-sm-6 col-xl-3">
       <div class="adm-card p-3 h-100">
@@ -68,7 +79,7 @@
                   <td>
                     <div>{{ $ord->user?->name }}</div>
                     <div class="text-muted" style="font-size:0.72rem;">
-                      {{ $ord->invitation ? "{$ord->invitation->groom_nickname} & {$ord->invitation->bride_nickname}" : '-' }} · {{ $ord->package?->name }}
+                      {{ $ord->invitation ? $ord->invitation->displayName() : '-' }} · {{ $ord->package?->name }}
                     </div>
                   </td>
                   <td class="fw-semibold">Rp {{ number_format($ord->final_amount, 0, ',', '.') }}</td>

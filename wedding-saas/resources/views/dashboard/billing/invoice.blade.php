@@ -18,8 +18,8 @@
         </div>
 
         <dl class="row small mb-4">
-          <dt class="col-sm-4 text-muted">Pasangan</dt>
-          <dd class="col-sm-8 fw-semibold">{{ $order->invitation ? "{$order->invitation->groom_nickname} & {$order->invitation->bride_nickname}" : '-' }}</dd>
+          <dt class="col-sm-4 text-muted">Undangan</dt>
+          <dd class="col-sm-8 fw-semibold">{{ $order->invitation ? $order->invitation->displayName() : '-' }}</dd>
           <dt class="col-sm-4 text-muted">Paket</dt>
           <dd class="col-sm-8">{{ $order->package?->name ?: '-' }}</dd>
           <dt class="col-sm-4 text-muted">Harga Paket</dt>
@@ -39,6 +39,13 @@
           @if ($order->paid_at)
             <dt class="col-sm-4 text-muted">Waktu Lunas</dt>
             <dd class="col-sm-8">{{ $order->paid_at->format('d M Y H:i') }} WIB</dd>
+          @elseif ($order->status === 'pending' && $order->expires_at)
+            <dt class="col-sm-4 text-muted">Batas Pembayaran</dt>
+            <dd class="col-sm-8 text-warning-emphasis fw-semibold">{{ $order->expires_at->format('d M Y H:i') }} WIB</dd>
+          @endif
+          @if ($order->failure_reason)
+            <dt class="col-sm-4 text-muted">Keterangan</dt>
+            <dd class="col-sm-8 text-danger">{{ $order->failure_reason }}</dd>
           @endif
         </dl>
 
@@ -54,6 +61,14 @@
             <a href="{{ $order->payment_url }}" class="btn btn-clay px-4">
               <i class="bi bi-credit-card me-1"></i> Lanjutkan Pembayaran DOKU
             </a>
+            @if ($order->payment_gateway === 'doku' && ! empty($doku) && $doku->isConfigured())
+              <form method="POST" action="{{ route('dashboard.billing.sync', $order->invoice_number) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-success">
+                  <i class="bi bi-arrow-repeat me-1"></i> Cek Status Pembayaran
+                </button>
+              </form>
+            @endif
           @elseif ($order->invitation && $order->invitation->payment_status === 'pending')
             <a href="{{ route('dashboard.billing.checkout', $order->invitation) }}" class="btn btn-clay px-4">
               Ulangi Pembayaran

@@ -1,25 +1,33 @@
 # Qavya — Platform SaaS Undangan Digital Multi-Acara (Laravel 11 + DOKU)
 
-Platform SaaS undangan digital siap komersialisasi untuk **EO, WO, MUA, korporat, maupun personal** yang mendukung **Pernikahan, Acara Resmi/Korporat (Summit/Gala/Seminar), Pesta & Ulang Tahun, hingga Aqiqah & Syukuran** — lengkap dengan **10 tema interaktif** (termasuk tema ala Netflix, Spotify, Executive Summit, Neon Soirée, & Serene Syukuran), efek parallax mobile & desktop, pembayaran **DOKU Checkout**, panel **Superadmin**, promo **bonus gratis setelah transaksi pertama**, voucher diskon, dan program **Affiliate Referral (komisi 10%)**.
+Platform SaaS undangan digital siap komersialisasi untuk **EO, WO, MUA, korporat, maupun personal** yang mendukung **Pernikahan, Acara Resmi/Korporat (Summit/Gala/Seminar), Pesta & Ulang Tahun, hingga Aqiqah & Syukuran** — lengkap dengan **14 tema interaktif** (8 Pernikahan, 2 Resmi, 2 Pesta, 2 Syukuran), efek parallax mobile & desktop, pembayaran **DOKU Checkout**, panel **Superadmin**, promo **bonus gratis setelah transaksi pertama**, voucher diskon, dan program **Affiliate Referral (komisi 10%)**.
 
 ---
 
 ## Fitur Utama
 
-### 1. 10 Tema Undangan Multi-Acara Siap Pakai (Ganti 1-Klik)
-**Kategori Pernikahan (7 Tema):**
-- **Japandi Arch & Warm Sun** — Parallax 5-layer taman & paviliun travertine
-- **Royal Javanese Heritage** — Parallax Pendopo Joglo, Merapi senja & pohon kamboja
-- **Botanical Sage Garden** — Parallax gerbang bunga mawar putih terbuka
-- **Bali Sunset & Terracotta** — Parallax pantai senja Bali, palem & villa sunset
-- **Celestial Midnight Gala** — Parallax malam berbintang, lentera & bokeh emas
-- **Cinema Stream (ala Netflix)** — Layar *"Siapa yang menonton?"*, intro tirai sinematik, billboard Top 10 & episode kisah cinta
-- **Wedding Playlist (ala Spotify)** — Cover *Now Playing*, intro piringan vinyl berputar, tracklist acara, lirik kisah cinta & pemutar musik lengket di bawah layar
+### 1. 14 Tema Undangan Multi-Acara Siap Pakai (Ganti 1-Klik)
+**Kategori Pernikahan (8 Tema):**
+- **Japandi Arch & Warm Sun** (`japandi`) — Parallax 5-layer taman & paviliun travertine
+- **Royal Javanese Heritage** (`javanese`) — Parallax Pendopo Joglo, Merapi senja & pohon kamboja
+- **Botanical Sage Garden** (`botanical`) — Parallax gerbang bunga mawar putih terbuka
+- **Bali Sunset & Terracotta** (`bali`) — Parallax pantai senja Bali, palem & villa sunset
+- **Celestial Midnight Gala** (`celestial`) — Parallax malam berbintang, lentera & bokeh emas
+- **Cinema Stream (ala Netflix)** (`netflix`) — Layar *"Siapa yang menonton?"*, intro tirai sinematik, billboard Top 10 & episode kisah cinta
+- **Wedding Playlist (ala Spotify)** (`spotify`) — Cover *Now Playing*, intro piringan vinyl berputar, tracklist acara, lirik kisah cinta & pemutar musik lengket
+- **Vogue Editorial Monochrome** (`editorial`) — Gaya majalah mode Paris, tipografi kontras tinggi, monokrom hangat & bingkai editorial
 
-**Kategori Non-Pernikahan (3 Tema Baru):**
-- **Executive Summit & Formal Gala (`corporate`)** — Undangan resmi korporat, seminar, pelantikan, & gala dinner bernuansa Navy & Champagne Gold dengan **Rundown Timeline** & konfirmasi delegasi
-- **Neon Soirée & Birthday Bash (`party`)** — Cover **VIP Digital Party Pass** bernuansa Midnight Neon & Magenta untuk ulang tahun, Sweet 17, anniversary, & rooftop gathering
-- **Serene Aqiqah & Syukuran (`syukuran`)** — Desain lengkung Pearl & Emerald Sage lengkap dengan **Ayat Suci & Doa Aqiqah (Arab Amiri)**, susunan acara tasyakuran, & doa restu
+**Kategori Acara Resmi & Korporat (2 Tema):**
+- **Executive Summit & Formal Gala** (`corporate`) — Navy & Champagne Gold untuk summit, seminar, & gala dinner dengan **Rundown Timeline**
+- **Diplomatic Ivory & Emerald** (`diplomatic`) — Terang & berwibawa untuk pelantikan, wisuda, forum instansi, & seremoni kehormatan
+
+**Kategori Pesta & Ulang Tahun (2 Tema):**
+- **Neon Soirée & Birthday Bash** (`party`) — Cover **VIP Digital Party Pass** bernuansa Midnight Neon & Magenta untuk ulang tahun & rooftop gathering
+- **Art Deco Champagne Gala** (`gatsby`) — Glamor Art Deco emas & beludru untuk Sweet 17, anniversary, prom night, & gala party
+
+**Kategori Aqiqah & Syukuran (2 Tema):**
+- **Serene Aqiqah & Syukuran** (`syukuran`) — Bingkai lengkung Pearl & Emerald Sage lengkap dengan **Ayat Suci & Doa (Arab Amiri)**
+- **Andalusia Terracotta Arch** (`andalusia`) — Pelataran Andalusia hangat, lengkung terakota & lentera untuk khitanan, aqiqah, & tasyakuran
 
 ### 2. Fitur Undangan & Dashboard User (Multi-Acara & Multi-Klien)
 - **1 Akun = Banyak Undangan & Jenis Acara** — Cocok untuk EO, WO, MUA, & Korporat (pindah kelola undangan langsung dari sidebar; form otomatis menyesuaikan Pernikahan vs Non-Pernikahan).
@@ -30,13 +38,20 @@ Platform SaaS undangan digital siap komersialisasi untuk **EO, WO, MUA, korporat
 - **RSVP & Buku Tamu Scrollable** — Dilindungi anti-spam (honeypot, rate-limit, anti-duplikat).
 - **Lupa & Reset Password** — `/forgot-password` & `/reset-password/{token}`.
 
-### 3. Payment Gateway DOKU, Superadmin & Affiliate
-- **Pembayaran per Pasangan via DOKU Checkout (Jokul)** — User isi data pasangan dulu, lalu bayar via QRIS / Virtual Account / E-Wallet DOKU. Jika `DOKU_CLIENT_ID` & `DOKU_SECRET_KEY` kosong, otomatis memakai **DOKU Sandbox Simulator** lokal untuk uji coba.
+### 3. Payment Gateway DOKU (Skala Tinggi), Google OAuth, Superadmin & Affiliate
+- **Daftar & Masuk pakai Akun Google (Google OAuth 2.0)** — Tanpa dependency tambahan, mendukung kode referral otomatis & penautan akun email terverifikasi.
+- **Pembayaran DOKU Checkout yang Diperkuat untuk Traffic Tinggi:**
+  - **Atomic Cache Lock + DB Row Lock** mencegah double-click / double-charge dan race condition pada kuota voucher & kuota bonus gratis.
+  - **Idempotent Pending Order Reuse** memakai ulang link DOKU yang masih aktif jika user menekan bayar lagi dengan paket & nominal sama.
+  - **Proteksi Webhook Berlapis:** verifikasi HMAC-SHA256, proteksi *replay attack* (timestamp window ±15 menit), deduplikasi `Request-Id`, verifikasi **nominal eksak (`order.amount`)**, dan pemulihan aman *late payment*.
+  - **Sinkronisasi Real-Time (DOKU Check Status API):** tombol **Cek Status Pembayaran** di halaman Invoice user & panel Superadmin + auto-sync saat user kembali dari DOKU (mengatasi webhook yang telat/gagal).
+  - **Audit Trail (`payment_events`):** seluruh kejadian checkout, webhook, sinkronisasi, dan peringatan anomali tercatat di menu Transaksi DOKU.
 - **Panel Superadmin (`/admin`):**
+  - **Daftar User (`/admin/users`)** — Lihat seluruh user terdaftar, filter metode daftar (Google/Email), status transaksi, pencarian nama/email/referral, serta halaman detail user (undangan, transaksi, kuota & role).
   - **Paket & Harga (`/admin/packages`)** — Atur harga & **toggle switch ON/OFF tiap fitur** per paket (tema premium, mode privat, video, galeri, musik custom, batas tamu/foto, bonus gratis per paket) — otomatis ditegakkan di sistem & sinkron ke Landing Page.
   - **Dashboard Bonus Gratis Pasangan (`/admin/bonus-promo`)** — Aktif/nonaktifkan fitur **Gratis 3 Pasangan Setelah Transaksi Pertama**, ubah jumlah gratis, pantau & sesuaikan kuota per user.
   - **Diskon & Voucher (`/admin/discounts`)** — Buat kode promo persen/nominal, min. transaksi, batas kuota & masa berlaku.
-  - **Transaksi DOKU (`/admin/orders`)** — Pantau invoice & verifikasi manual darurat.
+  - **Transaksi DOKU (`/admin/orders`)** — Pantau invoice, tombol **Sync DOKU**, verifikasi manual darurat, serta **Log Audit Transaksi & Webhook**.
   - **Affiliate & Komisi (`/admin/affiliates`)** — User daftar pakai kode referral dapat diskon di transaksi pertama; pemberi kode referral dapat **komisi 10%** dari transaksi pertama user baru tersebut, lengkap dengan **kode bank + rekening pencairan** & tombol **Tandai Cair**.
 
 ---
@@ -85,7 +100,7 @@ Container `undanganku-app` akan otomatis memasang `vendor` (jika belum ada), mem
 
 ### 3. Akses Aplikasi
 - **Landing Page:** http://localhost:8787
-- **Live Demo Tema:** http://localhost:8787/demo/japandi (tersedia 10 tema: `japandi`, `javanese`, `botanical`, `bali`, `celestial`, `netflix`, `spotify`, `corporate`, `party`, `syukuran`)
+- **Live Demo Tema:** http://localhost:8787/demo/japandi (tersedia 14 tema: `japandi`, `javanese`, `botanical`, `bali`, `celestial`, `netflix`, `spotify`, `editorial`, `corporate`, `diplomatic`, `party`, `gatsby`, `syukuran`, `andalusia`)
 - **Dashboard User:** http://localhost:8787/login
 - **Panel Superadmin:** http://localhost:8787/admin
 - **MySQL Forward Port (lokal):** `127.0.0.1:3301`
@@ -140,7 +155,17 @@ DOKU_CLIENT_ID=BRN-XXXX-XXXXXXXXX
 DOKU_SECRET_KEY=SK-XXXXXXXXXXXXXXXXXXXX
 DOKU_IS_PRODUCTION=true
 DOKU_PAYMENT_DUE_MINUTES=60
+
+# Google OAuth 2.0 (Daftar & Login pakai Akun Google)
+GOOGLE_CLIENT_ID=ISI_GOOGLE_CLIENT_ID.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=ISI_GOOGLE_CLIENT_SECRET
+GOOGLE_REDIRECT_URI=https://domainanda.com/auth/google/callback
 ```
+
+> **Cara Mengaktifkan Login/Daftar dengan Google:**
+> 1. Buka [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials) dan buat **OAuth 2.0 Client ID (Web application)**.
+> 2. Masukkan `https://domainanda.com/auth/google/callback` (atau `http://localhost:8787/auth/google/callback` untuk lokal) ke **Authorized redirect URIs**.
+> 3. Salin `Client ID` & `Client Secret` ke `wedding-saas/.env` di atas.
 
 > Untuk mengubah password root MySQL & port yang di-ekspos Docker, buat file `.env` kecil di **root** (sebelah `docker-compose.yml`):
 > ```env

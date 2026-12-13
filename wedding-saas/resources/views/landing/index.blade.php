@@ -234,7 +234,7 @@
               ['bi-stars', 'Dresscode, Video & Galeri HD', 'Lengkapi undangan dengan palet warna & foto contoh dresscode, video teaser YouTube, serta galeri foto Lightbox.'],
               ['bi-check2-circle', 'Buku Tamu & RSVP Real-time', 'Tamu bisa konfirmasi kehadiran, jumlah delegasi/pax, dan mengirim ucapan atau doa yang langsung terekap di dashboard.'],
               ['bi-gift', 'Amplop / Kado Digital & QRIS', 'Sertakan nomor rekening bank (BCA, Mandiri, BSI, dll.) dengan tombol salin cepat serta QRIS sesuai kebutuhan acara.'],
-              ['bi-palette', '10 Tema Multi-Acara Siap Pakai', 'Pilih 7 tema Pernikahan (termasuk ala Netflix & Spotify) ditambah tema Acara Resmi/Korporat, Pesta/Ulang Tahun, dan Aqiqah/Syukuran.'],
+              ['bi-palette', '14 Tema Multi-Acara Siap Pakai', 'Pilih 8 tema Pernikahan (termasuk Vogue Editorial, Netflix & Spotify), 2 tema Resmi/Korporat, 2 tema Pesta/Ultah, dan 2 tema Aqiqah/Syukuran.'],
             ];
           @endphp
           @foreach ($features as [$icon, $title, $desc])

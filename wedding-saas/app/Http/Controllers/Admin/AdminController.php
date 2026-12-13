@@ -8,23 +8,27 @@ use App\Models\Discount;
 use App\Models\Invitation;
 use App\Models\Order;
 use App\Models\Package;
+use App\Models\PaymentEvent;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\BillingService;
 use App\Services\DokuCheckoutService;
+use App\Services\GoogleOAuthService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    public function dashboard(DokuCheckoutService $doku)
+    public function dashboard(DokuCheckoutService $doku, GoogleOAuthService $google)
     {
         $stats = [
             'revenue' => (int) Order::where('status', 'paid')->sum('final_amount'),
             'paid_orders' => Order::where('status', 'paid')->count(),
             'pending_orders' => Order::where('status', 'pending')->count(),
             'users' => User::where('is_superadmin', false)->count(),
+            'google_users' => Schema::hasColumn('users', 'google_id') ? User::whereNotNull('google_id')->count() : 0,
             'invitations' => Invitation::count(),
             'affiliate_unpaid' => (int) AffiliateCommission::where('status', 'approved')->sum('commission_amount'),
             'affiliate_paid' => (int) AffiliateCommission::where('status', 'paid_out')->sum('commission_amount'),
@@ -35,7 +39,91 @@ class AdminController extends Controller
         $recentOrders = Order::with(['user', 'invitation', 'package'])->latest()->take(8)->get();
         $recentCommissions = AffiliateCommission::with(['referrer', 'referredUser', 'order'])->latest()->take(6)->get();
 
-        return view('admin.dashboard', compact('stats', 'recentOrders', 'recentCommissions', 'doku'));
+        return view('admin.dashboard', compact('stats', 'recentOrders', 'recentCommissions', 'doku', 'google'));
+    }
+
+    /* ================= REGISTERED USERS ================= */
+    public function users(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $role = (string) $request->query('role', 'all');
+        $provider = (string) $request->query('provider', 'all');
+        $billingFilter = (string) $request->query('billing', 'all');
+        $hasGoogleCol = Schema::hasColumn('users', 'google_id');
+
+        $kpi = [
+            'total' => User::count(),
+            'regular' => User::where('is_superadmin', false)->count(),
+            'new_this_month' => User::where('created_at', '>=', now()->startOfMonth())->count(),
+            'google' => $hasGoogleCol ? User::whereNotNull('google_id')->count() : 0,
+            'paying' => User::whereHas('orders', fn ($q) => $q->where('status', 'paid'))->count(),
+        ];
+
+        $query = User::query()
+            ->with(['referrer'])
+            ->withCount([
+                'invitations',
+                'referrals',
+                'orders as paid_orders_count' => fn ($q) => $q->where('status', 'paid'),
+            ])
+            ->withSum(['orders as total_spent' => fn ($q) => $q->where('status', 'paid')], 'final_amount')
+            ->latest();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('referral_code', 'like', "%{$search}%");
+            });
+        }
+
+        if ($role === 'superadmin') {
+            $query->where('is_superadmin', true);
+        } elseif ($role === 'user') {
+            $query->where('is_superadmin', false);
+        }
+
+        if ($hasGoogleCol && $provider === 'google') {
+            $query->whereNotNull('google_id');
+        } elseif ($hasGoogleCol && $provider === 'email') {
+            $query->whereNull('google_id');
+        }
+
+        if ($billingFilter === 'paid') {
+            $query->whereHas('orders', fn ($q) => $q->where('status', 'paid'));
+        } elseif ($billingFilter === 'unpaid') {
+            $query->whereDoesntHave('orders', fn ($q) => $q->where('status', 'paid'));
+        }
+
+        $users = $query->paginate(20)->withQueryString();
+
+        return view('admin.users', compact('users', 'kpi', 'search', 'role', 'provider', 'billingFilter'));
+    }
+
+    public function showUser(User $user)
+    {
+        $user->load([
+            'referrer',
+            'invitations' => fn ($q) => $q->with('package')->withCount(['guests', 'rsvps'])->latest(),
+            'orders' => fn ($q) => $q->with(['invitation', 'package'])->latest(),
+            'referrals' => fn ($q) => $q->latest(),
+            'affiliateCommissions' => fn ($q) => $q->with(['referredUser', 'order'])->latest(),
+        ]);
+
+        return view('admin.user-show', compact('user'));
+    }
+
+    public function toggleUserAdmin(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->withErrors(['user' => 'Anda tidak dapat mengubah status Superadmin milik akun sendiri.']);
+        }
+
+        $user->update(['is_superadmin' => ! $user->is_superadmin]);
+
+        return back()->with('success', $user->is_superadmin
+            ? "{$user->name} sekarang memiliki akses Superadmin."
+            : "Akses Superadmin untuk {$user->name} telah dicabut.");
     }
 
     /* ================= PACKAGES ================= */
@@ -224,24 +312,52 @@ class AdminController extends Controller
         return redirect()->route('admin.discounts')->with('success', "Voucher '{$code}' berhasil dihapus.");
     }
 
-    /* ================= ORDERS ================= */
-    public function orders(Request $request)
+    /* ================= ORDERS & AUDIT LOG ================= */
+    public function orders(Request $request, BillingService $billing, DokuCheckoutService $doku)
     {
+        $billing->expireStaleOrders();
+
         $status = $request->query('status');
+        $search = trim((string) $request->query('q', ''));
         $query = Order::with(['user', 'invitation', 'package', 'referrer'])->latest();
+
         if (in_array($status, ['pending', 'paid', 'failed', 'expired', 'cancelled'], true)) {
             $query->where('status', $status);
         }
-        $orders = $query->get();
 
-        return view('admin.orders', compact('orders', 'status'));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('invoice_number', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+            });
+        }
+
+        $orders = $query->paginate(25)->withQueryString();
+        $recentEvents = Schema::hasTable('payment_events')
+            ? PaymentEvent::latest('created_at')->take(20)->get()
+            : collect();
+
+        return view('admin.orders', compact('orders', 'status', 'search', 'recentEvents', 'doku'));
     }
 
-    public function markOrderPaid(Order $order, BillingService $billing)
+    public function syncOrderStatus(Request $request, Order $order, BillingService $billing, DokuCheckoutService $doku)
     {
-        $billing->markOrderPaid($order, 'ADMIN-MANUAL', ['verified_by' => auth()->user()->email]);
+        $result = $billing->syncOrderWithDoku($order, $doku, $request->ip());
 
-        return redirect()->route('admin.orders')->with('success', "Invoice {$order->invoice_number} ditandai LUNAS dan undangan diaktifkan.");
+        return back()->with('success', "[{$order->invoice_number}] {$result['message']}");
+    }
+
+    public function markOrderPaid(Request $request, Order $order, BillingService $billing)
+    {
+        $billing->markOrderPaid(
+            $order,
+            'ADMIN-MANUAL',
+            ['verified_by' => auth()->user()->email],
+            'admin_manual',
+            $request->ip()
+        );
+
+        return back()->with('success', "Invoice {$order->invoice_number} ditandai LUNAS dan undangan diaktifkan.");
     }
 
     /* ================= AFFILIATES & COMMISSIONS ================= */

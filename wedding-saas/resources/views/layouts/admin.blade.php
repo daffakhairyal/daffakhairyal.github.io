@@ -52,6 +52,9 @@
           <a href="{{ route('admin.dashboard') }}" class="adm-nav-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
             <span><i class="bi bi-speedometer2 me-2"></i>Ringkasan</span>
           </a>
+          <a href="{{ route('admin.users') }}" class="adm-nav-link {{ request()->routeIs('admin.users*') ? 'is-active' : '' }}">
+            <span><i class="bi bi-person-lines-fill me-2"></i>Daftar User</span>
+          </a>
           <a href="{{ route('admin.packages') }}" class="adm-nav-link {{ request()->routeIs('admin.packages*') ? 'is-active' : '' }}">
             <span><i class="bi bi-box-seam me-2"></i>Paket &amp; Harga</span>
           </a>
@@ -140,6 +143,7 @@
       </div>
       <div class="offcanvas-body d-flex flex-column gap-1">
         <a href="{{ route('admin.dashboard') }}" class="adm-nav-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}"><span><i class="bi bi-speedometer2 me-2"></i>Ringkasan</span></a>
+        <a href="{{ route('admin.users') }}" class="adm-nav-link {{ request()->routeIs('admin.users*') ? 'is-active' : '' }}"><span><i class="bi bi-person-lines-fill me-2"></i>Daftar User</span></a>
         <a href="{{ route('admin.packages') }}" class="adm-nav-link {{ request()->routeIs('admin.packages*') ? 'is-active' : '' }}"><span><i class="bi bi-box-seam me-2"></i>Paket &amp; Harga</span></a>
         <a href="{{ route('admin.bonus-promo') }}" class="adm-nav-link {{ request()->routeIs('admin.bonus-promo*') ? 'is-active' : '' }}"><span><i class="bi bi-gift-fill me-2"></i>Bonus Gratis Pasangan</span></a>
         <a href="{{ route('admin.discounts') }}" class="adm-nav-link {{ request()->routeIs('admin.discounts*') ? 'is-active' : '' }}"><span><i class="bi bi-ticket-perforated me-2"></i>Diskon &amp; Voucher</span></a>

@@ -5,6 +5,7 @@ use App\Http\Controllers\AffiliateController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationManagerController;
 use App\Http\Controllers\LandingController;
@@ -34,6 +35,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+
+    // Google OAuth 2.0 (Daftar & Masuk pakai Akun Google)
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -54,12 +59,13 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     Route::post('/invitations/{invitation}/switch', [InvitationManagerController::class, 'switch'])->name('invitations.switch');
     Route::delete('/invitations/{invitation}', [InvitationManagerController::class, 'destroy'])->name('invitations.destroy');
 
-    // Billing & DOKU Checkout per Pasangan
+    // Billing & DOKU Checkout per Undangan (rate-limited untuk keamanan transaksi)
     Route::get('/billing', [BillingController::class, 'index'])->name('billing');
     Route::get('/billing/checkout/{invitation}', [BillingController::class, 'checkout'])->name('billing.checkout');
-    Route::post('/billing/preview', [BillingController::class, 'preview'])->name('billing.preview');
-    Route::post('/billing/checkout/{invitation}/pay', [BillingController::class, 'pay'])->name('billing.pay');
+    Route::post('/billing/preview', [BillingController::class, 'preview'])->middleware('throttle:30,1')->name('billing.preview');
+    Route::post('/billing/checkout/{invitation}/pay', [BillingController::class, 'pay'])->middleware('throttle:12,1')->name('billing.pay');
     Route::get('/billing/invoice/{invoiceNumber}', [BillingController::class, 'show'])->name('billing.show');
+    Route::post('/billing/invoice/{invoiceNumber}/sync', [BillingController::class, 'syncStatus'])->middleware('throttle:10,1')->name('billing.sync');
 
     // Affiliate & Referral Program (Komisi 10%)
     Route::get('/affiliate', [AffiliateController::class, 'index'])->name('affiliate');
@@ -110,6 +116,10 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
 Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
 
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
+    Route::post('/users/{user}/toggle-admin', [AdminController::class, 'toggleUserAdmin'])->name('users.toggle-admin');
+
     Route::get('/packages', [AdminController::class, 'packages'])->name('packages');
     Route::post('/packages', [AdminController::class, 'storePackage'])->name('packages.store');
     Route::put('/packages/{package}', [AdminController::class, 'updatePackage'])->name('packages.update');
@@ -125,6 +135,7 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/discounts/{discount}', [AdminController::class, 'destroyDiscount'])->name('discounts.destroy');
 
     Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
+    Route::post('/orders/{order}/sync', [AdminController::class, 'syncOrderStatus'])->name('orders.sync');
     Route::post('/orders/{order}/mark-paid', [AdminController::class, 'markOrderPaid'])->name('orders.mark-paid');
 
     Route::get('/affiliates', [AdminController::class, 'affiliates'])->name('affiliates');

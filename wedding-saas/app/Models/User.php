@@ -18,6 +18,9 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'google_id',
+        'avatar_url',
+        'email_verified_at',
         'password',
         'is_superadmin',
         'free_quota',
@@ -134,6 +137,11 @@ class User extends Authenticatable
     public function hasReceivedBonusQuota(): bool
     {
         return $this->bonus_quota_granted_at !== null;
+    }
+
+    public function hasGoogleAccount(): bool
+    {
+        return ! empty($this->google_id);
     }
 
     public function formattedPayoutBank(): string
