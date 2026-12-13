@@ -213,7 +213,7 @@
       @endif
 
       <div class="qavya-closing-credit">
-        Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none fw-semibold" style="color: {{ $accentColor }};">{{ config('app.name', 'Qavya') }}</a>
+        Dibuat dengan <a href="{{ route('landing') }}" class="text-decoration-none fw-semibold" style="color: {{ $accentColor }};">Qavya</a>
       </div>
     </div>
   </div>
