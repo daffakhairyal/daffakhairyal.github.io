@@ -39,14 +39,21 @@ class Guest extends Model
     }
 
     /**
-     * Normalize Indonesian phone/WA number into 628... format for wa.me links.
+     * Normalize Indonesian phone/WA number into 628... format,
+     * while preserving WhatsApp Group JIDs (e.g. 120363042188812345@g.us) for API Gateway blast.
      */
     public static function normalizeWhatsapp(?string $number): ?string
     {
         if (! $number) {
             return null;
         }
-        $digits = preg_replace('/\D+/', '', $number);
+        $trimmed = trim($number);
+        if (str_ends_with(strtolower($trimmed), '@g.us')) {
+            $cleanJid = preg_replace('/[^0-9\-]/', '', substr($trimmed, 0, -5));
+
+            return $cleanJid !== '' ? $cleanJid . '@g.us' : null;
+        }
+        $digits = preg_replace('/\D+/', '', $trimmed);
         if (! $digits) {
             return null;
         }
@@ -58,6 +65,11 @@ class Guest extends Model
         }
 
         return $digits;
+    }
+
+    public static function isGroupJid(?string $value): bool
+    {
+        return $value !== null && str_ends_with(strtolower(trim($value)), '@g.us');
     }
 
     /**
@@ -143,7 +155,8 @@ class Guest extends Model
         $waNumber = self::normalizeWhatsapp($this->whatsapp ?: $this->phone);
         $text = rawurlencode($this->whatsappMessage($invitation));
 
-        if ($waNumber) {
+        // Untuk grup WA (@g.us) atau nomor kosong, buka pemilih grup/kontak WhatsApp langsung
+        if ($waNumber && ! self::isGroupJid($waNumber)) {
             return "https://wa.me/{$waNumber}?text={$text}";
         }
 

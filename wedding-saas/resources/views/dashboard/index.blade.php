@@ -7,6 +7,7 @@
   @php
     $publicUrl = route('invitation.show', $invitation->slug);
     $activeTheme = $themes[$invitation->theme] ?? ['name' => ucfirst($invitation->theme)];
+    $isUnpaid = $invitation->isPendingPayment();
   @endphp
 
   <!-- Live Link Banner -->
@@ -14,27 +15,46 @@
     <div class="row align-items-center g-3">
       <div class="col-lg-8">
         <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
-          <span class="badge rounded-pill {{ $invitation->is_published ? 'text-bg-success' : 'text-bg-secondary' }}">
-            {{ $invitation->is_published ? 'Aktif / Dipublikasikan' : 'Draft' }}
-          </span>
+          @if ($isUnpaid)
+            <span class="badge rounded-pill text-bg-warning">
+              <i class="bi bi-lock-fill me-1"></i>Menunggu Pembayaran
+            </span>
+          @else
+            <span class="badge rounded-pill {{ $invitation->is_published ? 'text-bg-success' : 'text-bg-secondary' }}">
+              {{ $invitation->is_published ? 'Aktif / Dipublikasikan' : 'Draft' }}
+            </span>
+          @endif
           <span class="badge rounded-pill {{ $invitation->is_private ? 'text-bg-dark' : 'text-bg-light border' }}">
             <i class="bi {{ $invitation->is_private ? 'bi-shield-lock' : 'bi-globe' }} me-1"></i>
             {{ $invitation->is_private ? 'Privat (1 Undangan = 1 Device)' : 'Publik' }}
           </span>
           <span class="badge rounded-pill text-bg-light border">Tema: {{ $activeTheme['name'] }}</span>
         </div>
-        <h2 class="font-serif fst-italic fs-2 mb-1">{{ $invitation->groom_nickname }} &amp; {{ $invitation->bride_nickname }}</h2>
+        <h2 class="font-serif fst-italic fs-2 mb-1">{{ $invitation->displayName() }}</h2>
         <div class="small text-muted text-break">
-          Link publik: <a href="{{ $publicUrl }}" target="_blank" class="fw-medium text-decoration-none" style="color:var(--clay)">{{ $publicUrl }}</a>
+          @if ($isUnpaid)
+            <i class="bi bi-lock-fill text-warning me-1"></i>Link publik <code>/u/{{ $invitation->slug }}</code> belum aktif sampai pembayaran lunas.
+          @else
+            Link publik: <a href="{{ $publicUrl }}" target="_blank" class="fw-medium text-decoration-none" style="color:var(--clay)">{{ $publicUrl }}</a>
+          @endif
         </div>
       </div>
       <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
-        <button type="button" onclick="copyToClipboard('{{ $publicUrl }}', 'Link undangan berhasil disalin!')" class="btn btn-outline-secondary btn-sm px-3 rounded-3">
-          <i class="bi bi-copy me-1"></i> Salin Link
-        </button>
-        <a href="{{ route('dashboard.guests') }}" class="btn btn-wa btn-sm px-3">
-          <i class="bi bi-whatsapp me-1"></i> Kirim ke Tamu
-        </a>
+        @if ($isUnpaid)
+          <a href="{{ route('demo.show', $invitation->theme) }}" target="_blank" class="btn btn-outline-secondary btn-sm px-3 rounded-3">
+            <i class="bi bi-eye me-1"></i> Preview Demo
+          </a>
+          <a href="{{ route('dashboard.billing.checkout', $invitation) }}" class="btn btn-warning btn-sm px-3 fw-semibold rounded-3">
+            <i class="bi bi-credit-card me-1"></i> Bayar Sekarang
+          </a>
+        @else
+          <button type="button" onclick="copyToClipboard('{{ $publicUrl }}', 'Link undangan berhasil disalin!')" class="btn btn-outline-secondary btn-sm px-3 rounded-3">
+            <i class="bi bi-copy me-1"></i> Salin Link
+          </button>
+          <a href="{{ route('dashboard.guests') }}" class="btn btn-wa btn-sm px-3">
+            <i class="bi bi-whatsapp me-1"></i> Kirim ke Tamu
+          </a>
+        @endif
       </div>
     </div>
   </div>

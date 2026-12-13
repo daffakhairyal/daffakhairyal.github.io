@@ -94,18 +94,20 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     Route::post('/gifts', [DashboardController::class, 'storeGift'])->name('gifts.store');
     Route::delete('/gifts/{gift}', [DashboardController::class, 'destroyGift'])->name('gifts.destroy');
 
-    // Guest List & WhatsApp Sender CRUD
+    // Guest List & WhatsApp Sender CRUD (static routes MUST be declared before {guest} wildcard)
     Route::get('/guests', [GuestController::class, 'index'])->name('guests');
     Route::post('/guests', [GuestController::class, 'store'])->name('guests.store');
-    Route::put('/guests/{guest}', [GuestController::class, 'update'])->name('guests.update');
-    Route::delete('/guests/{guest}', [GuestController::class, 'destroy'])->name('guests.destroy');
-    Route::patch('/guests/{guest}/toggle-sent', [GuestController::class, 'toggleSent'])->name('guests.toggle-sent');
-    Route::patch('/guests/{guest}/toggle-device-lock', [GuestController::class, 'toggleDeviceLock'])->name('guests.toggle-device-lock');
-    Route::post('/guests/{guest}/reset-device', [GuestController::class, 'resetDevice'])->name('guests.reset-device');
     Route::post('/guests/toggle-privacy', [GuestController::class, 'togglePrivacy'])->name('guests.toggle-privacy');
     Route::put('/guests/wa-template', [GuestController::class, 'updateWaTemplate'])->name('guests.wa-template');
     Route::post('/guests/bulk-import', [GuestController::class, 'bulkImport'])->name('guests.bulk');
+    Route::post('/guests/bulk-mark-sent', [GuestController::class, 'bulkMarkSent'])->name('guests.bulk-mark-sent');
+    Route::post('/guests/bulk-send-api', [GuestController::class, 'bulkSendApi'])->middleware('throttle:10,1')->name('guests.bulk-send-api');
     Route::get('/guests/export-csv', [GuestController::class, 'exportCsv'])->name('guests.export');
+    Route::put('/guests/{guest}', [GuestController::class, 'update'])->whereNumber('guest')->name('guests.update');
+    Route::delete('/guests/{guest}', [GuestController::class, 'destroy'])->whereNumber('guest')->name('guests.destroy');
+    Route::patch('/guests/{guest}/toggle-sent', [GuestController::class, 'toggleSent'])->whereNumber('guest')->name('guests.toggle-sent');
+    Route::patch('/guests/{guest}/toggle-device-lock', [GuestController::class, 'toggleDeviceLock'])->whereNumber('guest')->name('guests.toggle-device-lock');
+    Route::post('/guests/{guest}/reset-device', [GuestController::class, 'resetDevice'])->whereNumber('guest')->name('guests.reset-device');
 
     // RSVP & Guestbook Wishes
     Route::get('/rsvps', [RsvpController::class, 'index'])->name('rsvps');

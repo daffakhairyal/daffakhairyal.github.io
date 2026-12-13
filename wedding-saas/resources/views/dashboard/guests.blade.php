@@ -4,6 +4,27 @@
 @section('heading', 'Daftar Tamu Undangan & WhatsApp')
 
 @section('content')
+  @php $isUnpaid = $invitation->isPendingPayment(); @endphp
+
+  @if ($isUnpaid)
+    <div class="alert alert-warning rounded-4 border-0 shadow-sm p-3 p-lg-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <div class="fw-semibold mb-1"><i class="bi bi-lock-fill me-1"></i> Tautan Undangan Tamu Terkunci (Menunggu Pembayaran)</div>
+        <div class="small">
+          Anda tetap bisa menyusun daftar tamu sekarang, namun <strong>generate link personal, kirim WhatsApp, dan Export CSV</strong> baru akan aktif otomatis setelah pembayaran lunas. Sementara itu, Anda dapat melihat <strong>Preview Demo Tema</strong>.
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('demo.show', $invitation->theme) }}" target="_blank" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+          <i class="bi bi-eye me-1"></i> Preview Demo Tema
+        </a>
+        <a href="{{ route('dashboard.billing.checkout', $invitation) }}" class="btn btn-clay btn-sm rounded-pill px-3">
+          <i class="bi bi-credit-card me-1"></i> Bayar Sekarang
+        </a>
+      </div>
+    </div>
+  @endif
+
   <!-- Privacy / 1-Device Feature Toggle Card -->
   <div class="dash-card p-3 p-lg-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="{{ $invitation->is_private ? 'border-color: var(--clay); background: #fffaf6;' : '' }}">
     <div>
@@ -58,15 +79,22 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <h2 class="h6 fw-semibold mb-0">Tambah Tamu Undangan Baru</h2>
       <div class="d-flex flex-wrap gap-2">
+        @if (! $isUnpaid)
+          <button class="btn btn-wa btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#groupWaModal">
+            <i class="bi bi-people-fill me-1"></i> Kirim ke Grup WA
+          </button>
+        @endif
         <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#bulkImportBox">
           <i class="bi bi-upload me-1"></i> Import Banyak Tamu
         </button>
         <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#waTemplateBox">
           <i class="bi bi-whatsapp me-1"></i> Edit Template Pesan WA
         </button>
-        <a href="{{ route('dashboard.guests.export') }}" class="btn btn-outline-secondary btn-sm">
-          <i class="bi bi-download me-1"></i> Export CSV
-        </a>
+        @if (! $isUnpaid)
+          <a href="{{ route('dashboard.guests.export') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download me-1"></i> Export CSV
+          </a>
+        @endif
       </div>
     </div>
 
@@ -83,15 +111,15 @@
         </div>
         <div class="col-md-4 col-7">
           <label class="form-label small fw-medium">Nama Tamu <span class="text-danger">*</span></label>
-          <input type="text" name="name" class="form-control" placeholder="Contoh: Budi Santoso" required />
+          <input type="text" name="name" class="form-control" placeholder="Contoh: Daffa Khairy" required />
         </div>
         <div class="col-md-3 col-6">
           <label class="form-label small fw-medium">Nomor Telepon</label>
           <input type="text" name="phone" class="form-control" placeholder="081234567890" />
         </div>
         <div class="col-md-3 col-6">
-          <label class="form-label small fw-medium">Nomor WhatsApp</label>
-          <input type="text" name="whatsapp" class="form-control" placeholder="0812... (sama dgn telp jika kosong)" />
+          <label class="form-label small fw-medium">Nomor WhatsApp / ID Grup</label>
+          <input type="text" name="whatsapp" class="form-control" placeholder="0812... atau 12036...@g.us" />
         </div>
         <div class="col-md-3 col-6">
           <label class="form-label small fw-medium">Kategori / Grup</label>
@@ -152,7 +180,7 @@
             </div>
           </div>
         </div>
-        <textarea name="bulk_lines" rows="4" class="form-control form-control-sm mb-2" placeholder="Budi Santoso | 081234567890 | 081234567890 | Kantor&#10;Rina Permata | 081398765432 | | Sahabat" required></textarea>
+        <textarea name="bulk_lines" rows="4" class="form-control form-control-sm mb-2" placeholder="Daffa Khairy | 081234567890 | 081234567890 | Kantor&#10;Rina Permata | 081398765432 | | Sahabat" required></textarea>
         <button type="submit" class="btn btn-clay btn-sm px-3">Import Semua Baris</button>
       </form>
     </div>
@@ -196,10 +224,42 @@
       </div>
     </form>
 
+    @if (! $isUnpaid && $guests->count() > 0)
+      <!-- Bulk Send WhatsApp Action Bar -->
+      <div class="p-3 rounded-4 border mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background:#f4fbf6; border-color:rgba(30,142,73,0.28)!important;">
+        <div class="d-flex flex-wrap align-items-center gap-2 small">
+          <strong class="text-success"><i class="bi bi-whatsapp me-1"></i>Kirim Massal WA:</strong>
+          <button type="button" class="btn btn-outline-success btn-sm rounded-pill py-0 px-2.5" id="btnSelectUnsent">
+            Pilih Belum Dikirim
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2.5" id="btnSelectAll">
+            Pilih Semua
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2.5 d-none" id="btnClearSelect">
+            Batal Pilih
+          </button>
+          <span class="text-muted" id="bulkSelectedInfo">0 tamu dipilih</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="btnBulkMarkSent">
+            <i class="bi bi-check2-all me-1"></i> Tandai Terkirim
+          </button>
+          <button type="button" class="btn btn-wa btn-sm px-3" id="btnOpenBulkWa" disabled>
+            <i class="bi bi-send-fill me-1"></i> Kirim Massal WA (<span id="bulkBtnCount">0</span>)
+          </button>
+        </div>
+      </div>
+    @endif
+
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead class="table-light small">
           <tr>
+            @if (! $isUnpaid)
+              <th style="width:36px;">
+                <input type="checkbox" class="form-check-input" id="checkAllGuests" title="Pilih semua tamu di halaman ini" />
+              </th>
+            @endif
             <th>Tamu Undangan</th>
             <th>Telepon &amp; WhatsApp</th>
             <th>Status Kirim &amp; Perangkat</th>
@@ -209,11 +269,27 @@
         <tbody class="small">
           @forelse ($guests as $guest)
             @php
-              $guestLink = $guest->invitationLink($invitation);
-              $guestWaUrl = $guest->whatsappUrl($invitation);
-              $guestWaText = $guest->whatsappMessage($invitation);
+              $guestLink = $isUnpaid ? null : $guest->invitationLink($invitation);
+              $guestWaUrl = $isUnpaid ? null : $guest->whatsappUrl($invitation);
+              $guestWaText = $isUnpaid ? null : $guest->whatsappMessage($invitation);
+              $normalizedWa = \App\Models\Guest::normalizeWhatsapp($guest->whatsapp ?: $guest->phone);
             @endphp
-            <tr>
+            <tr data-guest-row="{{ $guest->id }}">
+              @if (! $isUnpaid)
+                <td>
+                  <input
+                    type="checkbox"
+                    class="form-check-input guest-bulk-check"
+                    value="{{ $guest->id }}"
+                    data-id="{{ $guest->id }}"
+                    data-name="{{ $guest->salutation }} {{ $guest->name }}"
+                    data-phone="{{ $normalizedWa ?: '' }}"
+                    data-sent="{{ $guest->is_sent ? '1' : '0' }}"
+                    data-wa-url="{{ $guestWaUrl }}"
+                    data-wa-text="{{ $guestWaText }}"
+                  />
+                </td>
+              @endif
               <td>
                 <div class="fw-semibold">{{ $guest->salutation }} {{ $guest->name }}</div>
                 <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
@@ -228,7 +304,13 @@
               </td>
               <td>
                 <div><i class="bi bi-telephone text-muted me-1"></i>{{ $guest->phone ?: '-' }}</div>
-                <div class="text-success"><i class="bi bi-whatsapp me-1"></i>{{ $guest->whatsapp ?: '-' }}</div>
+                <div class="text-success">
+                  @if (\App\Models\Guest::isGroupJid($guest->whatsapp))
+                    <i class="bi bi-people-fill me-1"></i><span class="font-monospace" style="font-size:0.74rem;">{{ $guest->whatsapp }}</span>
+                  @else
+                    <i class="bi bi-whatsapp me-1"></i>{{ $guest->whatsapp ?: '-' }}
+                  @endif
+                </div>
               </td>
               <td>
                 <form method="POST" action="{{ route('dashboard.guests.toggle-sent', $guest) }}">
@@ -274,16 +356,22 @@
                 @endif
               </td>
               <td class="text-end">
-                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
-                  <a href="{{ $guestWaUrl }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm px-2.5">
-                    <i class="bi bi-whatsapp me-1"></i> Kirim WA
-                  </a>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Link Personal" onclick="copyToClipboard(@js($guestLink), 'Link personal {{ $guest->name }} tersalin!')">
-                    <i class="bi bi-link-45deg"></i>
-                  </button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Teks Undangan WA" onclick="copyToClipboard(@js($guestWaText), 'Teks pesan WA tersalin!')">
-                    <i class="bi bi-chat-text"></i>
-                  </button>
+                <div class="d-inline-flex flex-wrap gap-1 justify-content-end align-items-center">
+                  @if ($isUnpaid)
+                    <a href="{{ route('dashboard.billing.checkout', $invitation) }}" class="badge rounded-pill text-bg-warning text-decoration-none px-2.5 py-1.5" title="Selesaikan pembayaran untuk mengaktifkan link tamu">
+                      <i class="bi bi-lock-fill me-1"></i>Link terkunci · Bayar dulu
+                    </a>
+                  @else
+                    <a href="{{ $guestWaUrl }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm px-2.5">
+                      <i class="bi bi-whatsapp me-1"></i> Kirim WA
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Link Personal" onclick="copyToClipboard(@js($guestLink), 'Link personal {{ $guest->name }} tersalin!')">
+                      <i class="bi bi-link-45deg"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" title="Salin Teks Undangan WA" onclick="copyToClipboard(@js($guestWaText), 'Teks pesan WA tersalin!')">
+                      <i class="bi bi-chat-text"></i>
+                    </button>
+                  @endif
                   <button type="button" class="btn btn-outline-primary btn-sm" title="Edit Tamu" data-bs-toggle="modal" data-bs-target="#editGuestModal{{ $guest->id }}">
                     <i class="bi bi-pencil"></i>
                   </button>
@@ -355,11 +443,550 @@
             </div>
           @empty
             <tr>
-              <td colspan="4" class="text-center py-4 text-muted">Belum ada data tamu. Tambahkan tamu pertama Anda di formulir atas.</td>
+              <td colspan="{{ $isUnpaid ? 4 : 5 }}" class="text-center py-4 text-muted">Belum ada data tamu. Tambahkan tamu pertama Anda di formulir atas.</td>
             </tr>
           @endforelse
         </tbody>
       </table>
     </div>
   </div>
+
+  @if (! $isUnpaid)
+    <!-- Modal Kirim Cepat ke Grup WhatsApp (Multi-Device / Rombongan) -->
+    <div class="modal fade" id="groupWaModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+          <div class="modal-header border-bottom">
+            <div>
+              <h5 class="modal-title fs-6 fw-bold mb-0"><i class="bi bi-people-fill text-success me-1"></i> Kirim Undangan ke Grup WhatsApp</h5>
+              <div class="text-muted" style="font-size:0.75rem;">Otomatis mode Multi-Device (tidak terkunci 1 HP) agar semua anggota grup bisa membuka.</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            @if ($invitation->is_private)
+              <div class="alert alert-info small py-2 mb-3" style="font-size:0.77rem;">
+                <i class="bi bi-info-circle me-1"></i> <strong>Mode Privat (1 Device) sedang aktif.</strong> Agar tautan grup bisa dibuka semua anggota grup, tambahkan grup ke daftar tamu di bawah (otomatis ditandai <strong>Rombongan / Multi-Device</strong>), lalu klik tombol <strong>Kirim WA</strong> pada baris grup tersebut.
+              </div>
+              <form method="POST" action="{{ route('dashboard.guests.store') }}">
+                @csrf
+                <input type="hidden" name="salutation" value="Keluarga Besar / Rekan-rekan" />
+                <input type="hidden" name="category" value="Grup WA" />
+                <input type="hidden" name="with_partner" value="0" />
+                <input type="hidden" name="lock_one_device" value="0" />
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Nama Grup WhatsApp <span class="text-danger">*</span></label>
+                  <input type="text" name="name" class="form-control" placeholder="Contoh: Grup Alumni Kampus / Divisi IT" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Group ID Fonnte (opsional — khusus Auto-Blast API)</label>
+                  <input type="text" name="whatsapp" class="form-control font-monospace" placeholder="120363042188812345@g.us (kosongkan jika kirim via WA Web)" />
+                  <div class="form-text">Jika kosong, tombol <strong>Kirim WA</strong> akan langsung membuka layar <em>Pilih Grup</em> di WhatsApp Anda.</div>
+                </div>
+                <button type="submit" class="btn btn-wa w-100 fw-semibold">
+                  <i class="bi bi-plus-circle me-1"></i> Buat Tautan Grup (Multi-Device)
+                </button>
+              </form>
+            @else
+              @php
+                $groupDefaultLink = route('invitation.show', $invitation->slug);
+                $groupTemplate = $invitation->wa_message_template ?: \App\Models\Invitation::defaultWaTemplate($invitation->event_type ?: 'wedding');
+              @endphp
+              <div class="mb-2">
+                <label class="form-label small fw-semibold">Nama Grup / Sapaan Tujuan</label>
+                <input type="text" id="quickGroupName" class="form-control form-control-sm" value="Keluarga Besar & Rekan-rekan" placeholder="Contoh: Grup Alumni / Keluarga Besar" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Preview Pesan Grup (Siap Teruskan ke Banyak Grup)</label>
+                <textarea id="quickGroupPreview" rows="6" class="form-control form-control-sm"></textarea>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <a href="#" id="btnOpenGroupWaShare" target="_blank" rel="noopener" class="btn btn-wa btn-sm flex-fill fw-semibold">
+                  <i class="bi bi-whatsapp me-1"></i> Pilih Grup di WhatsApp →
+                </a>
+                <button type="button" id="btnCopyGroupMsg" class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-clipboard me-1"></i> Salin Teks
+                </button>
+              </div>
+              <div class="small text-muted border-top pt-2" style="font-size:0.74rem;">
+                <i class="bi bi-robot me-1"></i><strong>Ingin Auto-Blast ke banyak grup via Fonnte?</strong> Tambahkan grup di form Daftar Tamu, isi kolom Nomor WA dengan <code>120363...@g.us</code> (ID Grup dari Fonnte), lalu pilih di <strong>Kirim Massal WA → Auto-Blast API</strong>.
+              </div>
+            @endif
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Bulk Send WhatsApp (Dual Mode: Smart Queue Gratis + API Gateway Otomatis) -->
+    <div class="modal fade" id="bulkWaModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+          <div class="modal-header border-bottom">
+            <div>
+              <h5 class="modal-title fs-6 fw-bold mb-0"><i class="bi bi-whatsapp text-success me-1"></i> Kirim Massal WhatsApp (<span id="modalTotalSelected">0</span> Tamu)</h5>
+              <div class="text-muted" style="font-size:0.75rem;" id="modalPhoneSummary">Siap mengirim undangan personal secara massal.</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Mode Tabs -->
+            <ul class="nav nav-pills nav-fill gap-2 mb-3 p-1 rounded-3" style="background:#f5f2eb;" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active small fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#paneWaQueue" type="button" role="tab">
+                  <i class="bi bi-lightning-charge me-1"></i> Smart Queue WA Web (Gratis)
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link small fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#paneWaApi" type="button" role="tab">
+                  <i class="bi bi-robot me-1"></i> Auto-Blast 100% Otomatis (API Fonnte / Gateway)
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <!-- TAB 1: SMART QUEUE WA WEB (GRATIS) -->
+              <div class="tab-pane fade show active" id="paneWaQueue" role="tabpanel">
+                <div class="alert alert-light border small mb-3" style="font-size:0.78rem;">
+                  <strong>Cara kerja Mode Gratis:</strong> Tidak perlu API berbayar. Semua pesan dibuka pada <strong>1 tab WhatsApp yang sama</strong> secara berurutan dan otomatis ditandai <strong>✓ Sudah Dikirim</strong> di sistem.
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                  <span id="queueStatusLabel">Siap memulai antrean</span>
+                  <span id="queueProgressText">0 / 0</span>
+                </div>
+                <div class="progress mb-3" style="height:10px; border-radius:999px;">
+                  <div class="progress-bar bg-success" id="queueProgressBar" style="width:0%; transition:width 0.3s ease;"></div>
+                </div>
+
+                <!-- Current Guest Card -->
+                <div class="p-3 rounded-4 border mb-3" style="background:#faf8f4;" id="queueCurrentCard">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                      <span class="badge rounded-pill text-bg-dark me-1" id="queueStepBadge">#1</span>
+                      <strong id="queueGuestName">-</strong>
+                    </div>
+                    <span class="small text-success fw-semibold" id="queueGuestPhone">-</span>
+                  </div>
+                  <pre class="small text-muted mb-0 p-2 rounded-3 bg-white border" id="queueMsgPreview" style="white-space:pre-wrap; max-height:130px; overflow-y:auto; font-family:inherit;"></pre>
+                </div>
+
+                <!-- Popup Blocker Notice (Hidden unless triggered) -->
+                <div class="alert alert-warning small py-2 d-none" id="popupBlockedAlert">
+                  <i class="bi bi-exclamation-triangle me-1"></i> Browser memblokir pop-up otomatis. Izinkan pop-up untuk situs ini atau gunakan tombol <strong>Kirim &amp; Lanjut (1-Klik)</strong> di bawah.
+                </div>
+
+                <!-- Action Controls -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2 small">
+                    <label for="queueDelaySec" class="text-muted text-nowrap">Jeda Auto:</label>
+                    <select id="queueDelaySec" class="form-select form-select-sm" style="width:auto;">
+                      <option value="3">3 detik</option>
+                      <option value="5" selected>5 detik (disarankan)</option>
+                      <option value="8">8 detik</option>
+                      <option value="12">12 detik</option>
+                    </select>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnQueueSkip">
+                      Lewati
+                    </button>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="btnQueueAuto">
+                      <i class="bi bi-play-fill me-1"></i> Jalankan Auto-Timer
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm d-none" id="btnQueueStop">
+                      <i class="bi bi-pause-fill me-1"></i> Jeda Auto
+                    </button>
+                    <button type="button" class="btn btn-wa btn-sm px-3 fw-semibold" id="btnQueueSendNext">
+                      <i class="bi bi-whatsapp me-1"></i> Kirim &amp; Lanjut →
+                    </button>
+                  </div>
+                </div>
+                <div class="text-muted" style="font-size:0.73rem;">
+                  <i class="bi bi-keyboard me-1"></i>Tips: Cukup klik tombol <strong>Kirim &amp; Lanjut</strong> (atau tekan <code>Enter</code>) berulang kali, atau klik <strong>Jalankan Auto-Timer</strong> untuk otomatis berpindah ke tamu berikutnya.
+                </div>
+              </div>
+
+              <!-- TAB 2: AUTO-BLAST 100% OTOMATIS VIA API GATEWAY -->
+              <div class="tab-pane fade" id="paneWaApi" role="tabpanel">
+                <div class="alert alert-success border-0 small mb-3" style="font-size:0.78rem;">
+                  <strong>100% Otomatis di Latar Belakang:</strong> 1 klik langsung mengirim pesan WA personal ke seluruh tamu terpilih tanpa membuka jendela browser — mendukung <strong>Fonnte</strong> atau <strong>Webhook WA Gateway</strong> (n8n / WAHA / Wablas).
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Provider Gateway</label>
+                    <select id="apiProvider" class="form-select form-select-sm">
+                      <option value="fonnte">Fonnte (api.fonnte.com)</option>
+                      <option value="webhook">Custom Webhook (n8n / WAHA / Wablas)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Jeda Aman Anti-Ban (detik)</label>
+                    <input type="number" id="apiDelaySec" class="form-control form-control-sm" min="2" max="15" value="4" />
+                  </div>
+                  <div class="col-12" id="apiTokenWrap">
+                    <label class="form-label small fw-semibold">API Token Fonnte / Bearer Token</label>
+                    <input type="password" id="apiTokenInput" class="form-control form-control-sm" placeholder="{{ ! empty($hasDefaultFonnte) ? 'Kosongkan untuk pakai FONNTE_TOKEN default server' : 'Tempel token device dari dashboard Fonnte Anda' }}" />
+                    @if (! empty($hasDefaultFonnte))
+                      <div class="form-text text-success"><i class="bi bi-check-circle me-1"></i>Server sudah memiliki <code>FONNTE_TOKEN</code> default.</div>
+                    @endif
+                  </div>
+                  <div class="col-12 d-none" id="apiWebhookWrap">
+                    <label class="form-label small fw-semibold">URL Webhook WA Gateway</label>
+                    <input type="url" id="apiWebhookUrl" value="{{ $defaultWaWebhook ?? '' }}" class="form-control form-control-sm" placeholder="https://gateway-anda.com/send-wa" />
+                  </div>
+                </div>
+
+                <div class="d-grid mb-3">
+                  <button type="button" class="btn btn-wa fw-semibold" id="btnRunApiBlast">
+                    <i class="bi bi-send-check-fill me-1"></i> Kirim Semua Otomatis Sekarang
+                  </button>
+                </div>
+
+                <div id="apiBlastResult" class="d-none">
+                  <div class="alert small py-2 mb-2" id="apiBlastSummary"></div>
+                  <div class="border rounded-3 p-2 small" style="max-height:170px; overflow-y:auto; background:#faf8f4;" id="apiBlastLog"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Tutup &amp; Segarkan Daftar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @push('scripts')
+    <script>
+      (function () {
+        const csrfToken = @json(csrf_token());
+        const bulkMarkUrl = @json(route('dashboard.guests.bulk-mark-sent'));
+        const bulkApiUrl = @json(route('dashboard.guests.bulk-send-api'));
+
+        // Quick Share to WA Group (when Mode Privat is OFF)
+        const quickGroupInput = document.getElementById('quickGroupName');
+        const quickGroupPreview = document.getElementById('quickGroupPreview');
+        const btnOpenGroupWa = document.getElementById('btnOpenGroupWaShare');
+        const btnCopyGroupMsg = document.getElementById('btnCopyGroupMsg');
+        if (quickGroupInput && quickGroupPreview) {
+          const baseGroupUrl = @json(route('invitation.show', $invitation->slug));
+          const groupEventLabel = @json($invitation->displayName());
+          const groupRawTpl = @json($invitation->wa_message_template ?: \App\Models\Invitation::defaultWaTemplate($invitation->event_type ?: 'wedding'));
+          function syncQuickGroup() {
+            const gName = quickGroupInput.value.trim() || 'Keluarga Besar & Rekan-rekan';
+            const link = baseGroupUrl + '?p=' + encodeURIComponent('Yth.') + '&n=' + encodeURIComponent(gName) + '&partner=0';
+            const msg = groupRawTpl
+              .replaceAll('{sapaan}', 'Bapak/Ibu/Rekan-rekan')
+              .replaceAll('{nama}', gName)
+              .replaceAll('{mempelai}', groupEventLabel)
+              .replaceAll('{acara}', groupEventLabel)
+              .replaceAll('{link}', link);
+            quickGroupPreview.value = msg;
+            if (btnOpenGroupWa) btnOpenGroupWa.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+          }
+          quickGroupInput.addEventListener('input', syncQuickGroup);
+          quickGroupPreview.addEventListener('input', () => {
+            if (btnOpenGroupWa) btnOpenGroupWa.href = 'https://wa.me/?text=' + encodeURIComponent(quickGroupPreview.value);
+          });
+          btnCopyGroupMsg?.addEventListener('click', () => copyToClipboard(quickGroupPreview.value, 'Teks undangan grup tersalin!'));
+          syncQuickGroup();
+        }
+
+        const checks = Array.from(document.querySelectorAll('.guest-bulk-check'));
+        const checkAll = document.getElementById('checkAllGuests');
+        const infoEl = document.getElementById('bulkSelectedInfo');
+        const btnOpen = document.getElementById('btnOpenBulkWa');
+        const btnCount = document.getElementById('bulkBtnCount');
+        const btnClear = document.getElementById('btnClearSelect');
+        const btnMark = document.getElementById('btnBulkMarkSent');
+
+        let queue = [];
+        let queueIdx = 0;
+        let sentInSession = 0;
+        let autoTimer = null;
+        let waPopupWin = null;
+        let didMutate = false;
+
+        function getSelectedGuests() {
+          return checks.filter((c) => c.checked).map((c) => ({
+            id: Number(c.dataset.id),
+            name: c.dataset.name || 'Tamu',
+            phone: c.dataset.phone || '',
+            sent: c.dataset.sent === '1',
+            waUrl: c.dataset.waUrl || '',
+            waText: c.dataset.waText || '',
+          }));
+        }
+
+        function syncSelectionUI() {
+          const sel = getSelectedGuests();
+          const count = sel.length;
+          if (infoEl) infoEl.textContent = count + ' tamu dipilih';
+          if (btnCount) btnCount.textContent = String(count);
+          if (btnOpen) btnOpen.disabled = count === 0;
+          if (btnClear) btnClear.classList.toggle('d-none', count === 0);
+          if (btnMark) btnMark.classList.toggle('d-none', count === 0);
+          if (checkAll) checkAll.checked = count > 0 && count === checks.length;
+        }
+
+        checks.forEach((c) => c.addEventListener('change', syncSelectionUI));
+        checkAll?.addEventListener('change', () => {
+          checks.forEach((c) => { c.checked = checkAll.checked; });
+          syncSelectionUI();
+        });
+
+        document.getElementById('btnSelectUnsent')?.addEventListener('click', () => {
+          let matched = 0;
+          checks.forEach((c) => {
+            const pick = c.dataset.sent === '0' && c.dataset.phone !== '';
+            c.checked = pick;
+            if (pick) matched++;
+          });
+          if (matched === 0) {
+            checks.forEach((c) => { c.checked = c.dataset.sent === '0'; });
+          }
+          syncSelectionUI();
+        });
+
+        document.getElementById('btnSelectAll')?.addEventListener('click', () => {
+          checks.forEach((c) => { c.checked = true; });
+          syncSelectionUI();
+        });
+
+        btnClear?.addEventListener('click', () => {
+          checks.forEach((c) => { c.checked = false; });
+          syncSelectionUI();
+        });
+
+        async function markGuestsSent(ids) {
+          if (!ids.length) return;
+          try {
+            const res = await fetch(bulkMarkUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+              },
+              body: JSON.stringify({ guest_ids: ids }),
+            });
+            if (res.ok) {
+              didMutate = true;
+              ids.forEach((id) => {
+                const cb = checks.find((c) => Number(c.dataset.id) === Number(id));
+                if (cb) cb.dataset.sent = '1';
+                const row = document.querySelector('[data-guest-row="' + id + '"]');
+                const badge = row?.querySelector('button.badge');
+                if (badge) {
+                  badge.classList.remove('text-bg-warning');
+                  badge.classList.add('text-bg-success');
+                  badge.textContent = '✓ Sudah Dikirim';
+                }
+              });
+            }
+          } catch (e) { /* noop */ }
+        }
+
+        btnMark?.addEventListener('click', async () => {
+          const ids = getSelectedGuests().map((g) => g.id);
+          if (!ids.length) return;
+          btnMark.disabled = true;
+          await markGuestsSent(ids);
+          btnMark.disabled = false;
+          dashToast(ids.length + ' tamu ditandai sudah dikirim!');
+        });
+
+        function stopAuto() {
+          if (autoTimer) {
+            clearTimeout(autoTimer);
+            autoTimer = null;
+          }
+          document.getElementById('btnQueueAuto')?.classList.remove('d-none');
+          document.getElementById('btnQueueStop')?.classList.add('d-none');
+        }
+
+        function renderQueueStep() {
+          const total = queue.length;
+          const pct = total > 0 ? Math.round((queueIdx / total) * 100) : 0;
+          document.getElementById('queueProgressText').textContent = Math.min(queueIdx, total) + ' / ' + total;
+          document.getElementById('queueProgressBar').style.width = pct + '%';
+
+          const sendBtn = document.getElementById('btnQueueSendNext');
+          const skipBtn = document.getElementById('btnQueueSkip');
+          const autoBtn = document.getElementById('btnQueueAuto');
+
+          if (queueIdx >= total) {
+            stopAuto();
+            document.getElementById('queueStatusLabel').textContent = 'Antrean selesai! (' + sentInSession + ' terkirim)';
+            document.getElementById('queueStepBadge').textContent = '✓ SELESAI';
+            document.getElementById('queueGuestName').textContent = 'Semua tamu terpilih telah diproses.';
+            document.getElementById('queueGuestPhone').textContent = '';
+            document.getElementById('queueMsgPreview').textContent = 'Anda dapat menutup jendela ini.';
+            if (sendBtn) sendBtn.disabled = true;
+            if (skipBtn) skipBtn.disabled = true;
+            if (autoBtn) autoBtn.disabled = true;
+            return;
+          }
+
+          const g = queue[queueIdx];
+          document.getElementById('queueStatusLabel').textContent = 'Antrean aktif · Siap kirim ke tamu #' + (queueIdx + 1);
+          document.getElementById('queueStepBadge').textContent = '#' + (queueIdx + 1) + ' dari ' + total;
+          document.getElementById('queueGuestName').textContent = g.name;
+          document.getElementById('queueGuestPhone').textContent = g.phone ? '+' + g.phone : 'Tanpa nomor (pilih kontak di WA)';
+          document.getElementById('queueMsgPreview').textContent = g.waText;
+          if (sendBtn) sendBtn.disabled = false;
+          if (skipBtn) skipBtn.disabled = false;
+          if (autoBtn) autoBtn.disabled = false;
+        }
+
+        function sendCurrentGuest(isAuto) {
+          if (queueIdx >= queue.length) {
+            stopAuto();
+            return;
+          }
+          const g = queue[queueIdx];
+          const win = window.open(g.waUrl, 'qavya_wa_sender');
+          if (!win) {
+            document.getElementById('popupBlockedAlert')?.classList.remove('d-none');
+            if (isAuto) stopAuto();
+            return;
+          }
+          waPopupWin = win;
+          document.getElementById('popupBlockedAlert')?.classList.add('d-none');
+          markGuestsSent([g.id]);
+          sentInSession++;
+          queueIdx++;
+          renderQueueStep();
+
+          if (isAuto && queueIdx < queue.length) {
+            const delayMs = Math.max(3, Number(document.getElementById('queueDelaySec')?.value || 5)) * 1000;
+            document.getElementById('queueStatusLabel').textContent = 'Auto-Timer aktif · Lanjut tamu #' + (queueIdx + 1) + ' dalam ' + (delayMs / 1000) + ' detik...';
+            autoTimer = setTimeout(() => sendCurrentGuest(true), delayMs);
+          } else if (isAuto) {
+            stopAuto();
+          }
+        }
+
+        const modalEl = document.getElementById('bulkWaModal');
+        const modalInst = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+        btnOpen?.addEventListener('click', () => {
+          const sel = getSelectedGuests();
+          if (!sel.length) return;
+          stopAuto();
+          queue = sel;
+          queueIdx = 0;
+          sentInSession = 0;
+          const withPhone = sel.filter((g) => g.phone !== '').length;
+          document.getElementById('modalTotalSelected').textContent = String(sel.length);
+          document.getElementById('modalPhoneSummary').textContent = withPhone + ' punya nomor WA · ' + (sel.length - withPhone) + ' tanpa nomor (tetap bisa pilih kontak manual di WA).';
+          document.getElementById('popupBlockedAlert')?.classList.add('d-none');
+          document.getElementById('apiBlastResult')?.classList.add('d-none');
+          renderQueueStep();
+          modalInst?.show();
+        });
+
+        document.getElementById('btnQueueSendNext')?.addEventListener('click', () => {
+          stopAuto();
+          sendCurrentGuest(false);
+        });
+
+        document.getElementById('btnQueueSkip')?.addEventListener('click', () => {
+          if (queueIdx < queue.length) {
+            queueIdx++;
+            renderQueueStep();
+          }
+        });
+
+        document.getElementById('btnQueueAuto')?.addEventListener('click', () => {
+          document.getElementById('btnQueueAuto')?.classList.add('d-none');
+          document.getElementById('btnQueueStop')?.classList.remove('d-none');
+          sendCurrentGuest(true);
+        });
+
+        document.getElementById('btnQueueStop')?.addEventListener('click', stopAuto);
+
+        modalEl?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && document.getElementById('paneWaQueue')?.classList.contains('active')) {
+            if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            e.preventDefault();
+            stopAuto();
+            sendCurrentGuest(false);
+          }
+        });
+
+        modalEl?.addEventListener('hidden.bs.modal', () => {
+          stopAuto();
+          if (didMutate) window.location.reload();
+        });
+
+        // Mode 2: API Gateway Toggle & Execute
+        const apiProvider = document.getElementById('apiProvider');
+        const apiWebhookWrap = document.getElementById('apiWebhookWrap');
+        apiProvider?.addEventListener('change', () => {
+          apiWebhookWrap?.classList.toggle('d-none', apiProvider.value !== 'webhook');
+        });
+
+        const btnRunApi = document.getElementById('btnRunApiBlast');
+        btnRunApi?.addEventListener('click', async () => {
+          const ids = queue.map((g) => g.id);
+          if (!ids.length) return;
+
+          const origHtml = btnRunApi.innerHTML;
+          btnRunApi.disabled = true;
+          btnRunApi.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mengirim ke ' + ids.length + ' tamu...';
+
+          const resultBox = document.getElementById('apiBlastResult');
+          const summaryEl = document.getElementById('apiBlastSummary');
+          const logEl = document.getElementById('apiBlastLog');
+
+          try {
+            const res = await fetch(bulkApiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+              },
+              body: JSON.stringify({
+                guest_ids: ids,
+                provider: apiProvider?.value || 'fonnte',
+                api_token: document.getElementById('apiTokenInput')?.value || '',
+                webhook_url: document.getElementById('apiWebhookUrl')?.value || '',
+                delay_seconds: Number(document.getElementById('apiDelaySec')?.value || 4),
+              }),
+            });
+            const data = await res.json();
+            resultBox?.classList.remove('d-none');
+            summaryEl.className = 'alert small py-2 mb-2 ' + (res.ok && data.ok ? 'alert-success' : 'alert-warning');
+            summaryEl.textContent = data.message || 'Proses selesai.';
+
+            logEl.innerHTML = '';
+            (data.results || []).forEach((item) => {
+              const row = document.createElement('div');
+              row.className = 'd-flex justify-content-between align-items-center py-1 border-bottom';
+              const left = document.createElement('span');
+              left.textContent = item.name;
+              const right = document.createElement('span');
+              right.className = item.status === 'sent' ? 'text-success fw-semibold' : (item.status === 'failed' ? 'text-danger' : 'text-muted');
+              right.textContent = item.reason || item.status;
+              row.append(left, right);
+              logEl.appendChild(row);
+              if (item.status === 'sent') didMutate = true;
+            });
+          } catch (err) {
+            resultBox?.classList.remove('d-none');
+            summaryEl.className = 'alert alert-danger small py-2 mb-2';
+            summaryEl.textContent = 'Terjadi kesalahan jaringan saat menghubungi server.';
+          } finally {
+            btnRunApi.disabled = false;
+            btnRunApi.innerHTML = origHtml;
+          }
+        });
+      })();
+    </script>
+    @endpush
+  @endif
 @endsection

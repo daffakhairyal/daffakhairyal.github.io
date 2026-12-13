@@ -34,7 +34,7 @@ Platform SaaS undangan digital siap komersialisasi untuk **EO, WO, MUA, korporat
 - **Section Ayat & Rohani Lintas Agama** — Tepat setelah tab Umum & Tema, lengkap dengan preset cepat (Islam QS. Ar-Rum:21 & Adz-Dzariyat:49 dengan tulisan Arab font *Amiri*, Kristen, Katolik, Hindu, Buddha, Universal) & live preview.
 - **Informasi Acara + Dresscode** — Akad, Resepsi, Google Maps, plus **Dresscode** (pilihan beberapa warna + preset palet + upload beberapa foto contoh busana dengan Lightbox zoom).
 - **Our Story, Video Pre-Wedding, Galeri HD, Amplop Digital & QRIS**.
-- **Daftar Tamu & Kirim WhatsApp 1-Klik** — Bulk import, ekspor CSV, template WA personal, serta fitur opsional **Mode Privat (1 Undangan = 1 Perangkat)** lengkap dengan pengecualian tamu **Rombongan (Multi-Device)** & tombol Reset Perangkat.
+- **Daftar Tamu & Bulk Send WhatsApp (Kirim Massal)** — Bulk import, ekspor CSV, template WA personal, **Bulk Send WA** 2 mode (*Smart Queue WA Web* gratis dengan jeda auto-timer & *Auto-Blast 100% otomatis* via API Fonnte / Custom Webhook), serta fitur opsional **Mode Privat (1 Undangan = 1 Perangkat)** lengkap dengan pengecualian tamu **Rombongan (Multi-Device)** & tombol Reset Perangkat.
 - **RSVP & Buku Tamu Scrollable** — Dilindungi anti-spam (honeypot, rate-limit, anti-duplikat).
 - **Lupa & Reset Password** — `/forgot-password` & `/reset-password/{token}`.
 

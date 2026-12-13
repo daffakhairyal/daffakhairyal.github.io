@@ -17,7 +17,18 @@ class PublicInvitationController extends Controller
 
         $isOwner = auth()->check() && auth()->id() === $invitation->user_id;
 
-        if (($invitation->payment_status === 'pending' || ! $invitation->is_published) && ! $isOwner) {
+        // Undangan yang belum lunas TIDAK BOLEH diakses siapa pun (termasuk pemilik & link bertoken tamu)
+        // Pemilik hanya dapat melihat Preview Demo Tema hingga pembayaran lunas.
+        if ($invitation->isPendingPayment()) {
+            return response()->view('invitation.blocked', [
+                'invitation' => $invitation,
+                'reason' => 'unpaid',
+                'guest' => null,
+                'isOwner' => $isOwner,
+            ], 403);
+        }
+
+        if (! $invitation->is_published && ! $isOwner) {
             abort(404, 'Undangan belum aktif atau belum dipublikasikan.');
         }
 
@@ -124,6 +135,14 @@ class PublicInvitationController extends Controller
     public function storeRsvp(Request $request, string $slug)
     {
         $invitation = Invitation::with('package')->where('slug', $slug)->firstOrFail();
+        if ($invitation->isPendingPayment() || ! $invitation->is_published) {
+            $msg = 'Undangan belum aktif sehingga belum dapat menerima RSVP.';
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => $msg], 403);
+            }
+
+            abort(403, $msg);
+        }
         if (! $invitation->hasFeature('rsvp')) {
             return response()->json(['ok' => false, 'message' => 'Fitur RSVP tidak aktif pada undangan ini.'], 403);
         }

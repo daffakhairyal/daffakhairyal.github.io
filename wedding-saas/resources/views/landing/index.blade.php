@@ -207,7 +207,7 @@
               <div class="hero-phone-overlay">
                 <span class="small text-uppercase" style="letter-spacing:0.22em; color:#f2dec5">Live Theme Preview</span>
                 <h3 class="font-serif fst-italic fs-2 my-1">Fulan &amp; Fulanah</h3>
-                <p class="small opacity-75 mb-3">Kepada Yth. Bapak Budi Santoso dan Pasangan</p>
+                <p class="small opacity-75 mb-3">Kepada Yth. Bapak Daffa Khairy dan Pasangan</p>
                 <a href="{{ route('demo.show', 'japandi') }}" class="btn btn-sm rounded-pill px-4 fw-semibold mx-auto" style="background:#faf6ee; color:#24201d;">
                   Buka Live Demo →
                 </a>

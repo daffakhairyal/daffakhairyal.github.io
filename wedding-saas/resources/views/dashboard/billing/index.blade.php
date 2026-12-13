@@ -58,7 +58,7 @@
               <div class="small text-muted">Slug: <code>/u/{{ $inv->slug }}</code> · Belum aktif untuk tamu sampai pembayaran lunas</div>
             </div>
             <a href="{{ route('dashboard.billing.checkout', $inv) }}" class="btn btn-clay btn-sm px-3">
-              <i class="bi bi-credit-card me-1"></i> Bayar via DOKU
+              <i class="bi bi-credit-card me-1"></i> Bayar Sekarang
             </a>
           </div>
         @endforeach

@@ -147,7 +147,7 @@ class InvitationManagerController extends Controller
 
         return redirect()
             ->route('dashboard.billing.checkout', $invitation)
-            ->with('success', "Data undangan {$label} tersimpan! Silakan pilih paket & bayar via DOKU.{$bonusHint}");
+            ->with('success', "Data undangan {$label} tersimpan! Silakan pilih paket & bayar.{$bonusHint}");
     }
 
     public function switch(Request $request, Invitation $invitation)

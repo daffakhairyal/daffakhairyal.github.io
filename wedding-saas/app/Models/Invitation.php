@@ -1401,7 +1401,7 @@ class Invitation extends Model
 
         $demo->setRelation('rsvps', collect([
             (new Rsvp())->forceFill(['guest_name' => 'Raka & Dina', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'Selamat menempuh hidup baru Fulan & Fulanah! Semoga sakinah, mawaddah, warahmah selamanya.']),
-            (new Rsvp())->forceFill(['guest_name' => 'Budi Santoso', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'MasyaAllah, lancar sampai hari H ya! InsyaAllah hadir bersama istri.']),
+            (new Rsvp())->forceFill(['guest_name' => 'Daffa Khairy', 'guest_count' => 2, 'attendance' => 'hadir', 'message' => 'MasyaAllah, lancar sampai hari H ya! InsyaAllah hadir bersama istri.']),
             (new Rsvp())->forceFill(['guest_name' => 'Nadia Kusuma', 'guest_count' => 1, 'attendance' => 'hadir', 'message' => 'Desain undangannya cantik banget! Doa terbaik untuk kalian berdua.']),
         ]));
 

@@ -36,7 +36,7 @@ class LandingController extends Controller
         }
 
         $invitation = Invitation::buildDemo($theme);
-        $guestName = $request->query('n', 'Budi Santoso');
+        $guestName = $request->query('n', 'Daffa Khairy');
         $guestSalutation = $request->query('p', 'Bapak');
         $withPartner = $request->query('partner', '1') !== '0';
 

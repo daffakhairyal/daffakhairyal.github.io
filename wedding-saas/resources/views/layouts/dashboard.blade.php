@@ -170,7 +170,7 @@
 
           <hr class="my-3" />
 
-          @if ($userInvitation)
+          @if ($userInvitation && ! $userInvitation->isPendingPayment())
             <a href="{{ route('invitation.show', $userInvitation->slug) }}" target="_blank" class="dash-nav-link">
               <span><i class="bi bi-box-arrow-up-right me-2"></i>Buka Undangan Live</span>
             </a>
@@ -215,11 +215,13 @@
 
           <div class="d-flex align-items-center gap-2">
             @if ($userInvitation && $userInvitation->isPendingPayment())
-              <a href="{{ route('dashboard.billing.checkout', $userInvitation) }}" class="btn btn-warning btn-sm px-3 fw-semibold">
-                <i class="bi bi-credit-card me-1"></i> Bayar DOKU
+              <a href="{{ route('demo.show', $userInvitation->theme) }}" target="_blank" class="btn btn-outline-secondary btn-sm px-3">
+                <i class="bi bi-eye me-1"></i> Preview Demo
               </a>
-            @endif
-            @if ($userInvitation)
+              <a href="{{ route('dashboard.billing.checkout', $userInvitation) }}" class="btn btn-warning btn-sm px-3 fw-semibold">
+                <i class="bi bi-credit-card me-1"></i> Bayar Sekarang
+              </a>
+            @elseif ($userInvitation)
               <a href="{{ route('invitation.show', $userInvitation->slug) }}" target="_blank" class="btn btn-clay btn-sm px-3">
                 <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Undangan
               </a>

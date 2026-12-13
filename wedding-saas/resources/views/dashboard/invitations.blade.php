@@ -162,7 +162,7 @@
               @if ($remainingFree > 0)
                 <i class="bi bi-check2-circle me-1"></i> Simpan Gratis (Sisa {{ $remainingFree }} Kuota)
               @else
-                <i class="bi bi-credit-card me-1"></i> Simpan &amp; Lanjut Bayar DOKU →
+                <i class="bi bi-credit-card me-1"></i> Simpan &amp; Lanjut ke Proses Pembayaran →
               @endif
             </button>
           </div>
@@ -231,15 +231,22 @@
             </div>
 
             <div class="small text-truncate mb-3">
-              <a href="{{ $liveUrl }}" target="_blank" class="text-decoration-none" style="color:var(--clay)">
-                <i class="bi bi-link-45deg"></i>{{ $liveUrl }}
-              </a>
+              @if ($inv->isPendingPayment())
+                <span class="text-muted"><i class="bi bi-lock-fill text-warning me-1"></i>/u/{{ $inv->slug }} · Terkunci sampai pembayaran lunas</span>
+              @else
+                <a href="{{ $liveUrl }}" target="_blank" class="text-decoration-none" style="color:var(--clay)">
+                  <i class="bi bi-link-45deg"></i>{{ $liveUrl }}
+                </a>
+              @endif
             </div>
 
             <div class="mt-auto d-flex flex-wrap gap-1.5">
               @if ($inv->isPendingPayment())
                 <a href="{{ route('dashboard.billing.checkout', $inv) }}" class="btn btn-warning btn-sm flex-fill fw-semibold">
-                  <i class="bi bi-credit-card me-1"></i> Bayar via DOKU
+                  <i class="bi bi-credit-card me-1"></i> Bayar Sekarang
+                </a>
+                <a href="{{ route('demo.show', $inv->theme) }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Preview Demo Tema">
+                  <i class="bi bi-eye"></i>
                 </a>
               @else
                 <form method="POST" action="{{ route('dashboard.invitations.switch', $inv) }}" class="flex-fill">
@@ -256,10 +263,10 @@
                     <i class="bi bi-people me-1"></i> Tamu WA
                   </button>
                 </form>
+                <a href="{{ $liveUrl }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Lihat Undangan Live">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                </a>
               @endif
-              <a href="{{ $liveUrl }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Lihat Undangan Live">
-                <i class="bi bi-box-arrow-up-right"></i>
-              </a>
               <form method="POST" action="{{ route('dashboard.invitations.destroy', $inv) }}" onsubmit="return confirm('Hapus undangan {{ addslashes($inv->displayName()) }} beserta seluruh tamu dan RSVP-nya?')">
                 @csrf
                 @method('DELETE')

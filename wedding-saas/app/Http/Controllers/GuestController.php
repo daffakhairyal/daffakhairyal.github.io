@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Guest;
 use App\Models\Invitation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class GuestController extends Controller
 {
@@ -60,6 +62,8 @@ class GuestController extends Controller
             'search' => $search,
             'activeCategory' => $category,
             'activeStatus' => $status,
+            'hasDefaultFonnte' => trim((string) config('services.whatsapp.fonnte_token', '')) !== '',
+            'defaultWaWebhook' => trim((string) config('services.whatsapp.webhook_url', '')),
         ]);
     }
 
@@ -160,6 +164,9 @@ class GuestController extends Controller
     {
         $invitation = $this->getInvitation();
         abort_unless($guest->invitation_id === $invitation->id, 403);
+        if ($invitation->isPendingPayment()) {
+            return back()->withErrors(['guests' => 'Selesaikan pembayaran terlebih dahulu sebelum mengirim undangan ke tamu.']);
+        }
 
         $next = ! $guest->is_sent;
         $guest->update([
@@ -295,9 +302,191 @@ class GuestController extends Controller
             ->with('success', "{$added} tamu berhasil diimpor sekaligus ke daftar undangan.");
     }
 
+    /**
+     * Mark one or multiple selected guests as sent (used by Smart Queue Bulk WA sender).
+     */
+    public function bulkMarkSent(Request $request)
+    {
+        $invitation = $this->getInvitation();
+        if ($invitation->isPendingPayment()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Undangan belum aktif. Selesaikan pembayaran terlebih dahulu.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'guest_ids' => ['required', 'array', 'min:1', 'max:200'],
+            'guest_ids.*' => ['integer'],
+        ]);
+
+        $updated = $invitation->guests()
+            ->whereIn('id', $validated['guest_ids'])
+            ->update([
+                'is_sent' => true,
+                'sent_at' => now(),
+            ]);
+
+        return response()->json([
+            'ok' => true,
+            'updated' => $updated,
+        ]);
+    }
+
+    /**
+     * Fully automated 1-click Bulk WhatsApp Blast via Fonnte API or Custom WA Gateway Webhook.
+     */
+    public function bulkSendApi(Request $request)
+    {
+        $invitation = $this->getInvitation();
+        if ($invitation->isPendingPayment()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Undangan belum aktif. Selesaikan pembayaran terlebih dahulu sebelum mengirim WA massal.',
+            ], 403);
+        }
+        if (! $invitation->hasFeature('wa_blast')) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Fitur Kirim WA Massal tidak aktif pada paket undangan ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'guest_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'guest_ids.*' => ['integer'],
+            'provider' => ['required', 'in:fonnte,webhook'],
+            'api_token' => ['nullable', 'string', 'max:255'],
+            'webhook_url' => ['nullable', 'url', 'max:500'],
+            'delay_seconds' => ['nullable', 'integer', 'min:2', 'max:15'],
+        ]);
+
+        $provider = $validated['provider'];
+        $token = trim((string) ($validated['api_token'] ?? ''));
+        if ($provider === 'fonnte' && $token === '') {
+            $token = trim((string) config('services.whatsapp.fonnte_token', ''));
+        }
+
+        $webhookUrl = trim((string) ($validated['webhook_url'] ?? ''));
+        if ($provider === 'webhook' && $webhookUrl === '') {
+            $webhookUrl = trim((string) config('services.whatsapp.webhook_url', ''));
+        }
+
+        if ($provider === 'fonnte' && $token === '') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Masukkan API Token Fonnte Anda terlebih dahulu (atau gunakan tab Mode Gratis WA Web di sebelah).',
+            ], 422);
+        }
+
+        if ($provider === 'webhook' && $webhookUrl === '') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Masukkan URL Webhook WA Gateway (n8n / WAHA / Wablas) terlebih dahulu.',
+            ], 422);
+        }
+
+        $delay = (int) ($validated['delay_seconds'] ?? 4);
+        $guests = $invitation->guests()
+            ->whereIn('id', $validated['guest_ids'])
+            ->orderBy('id')
+            ->get();
+
+        $sentCount = 0;
+        $failedCount = 0;
+        $skippedNoPhone = 0;
+        $results = [];
+
+        foreach ($guests as $guest) {
+            $target = Guest::normalizeWhatsapp($guest->whatsapp ?: $guest->phone);
+            if (! $target) {
+                $skippedNoPhone++;
+                $results[] = [
+                    'id' => $guest->id,
+                    'name' => $guest->name,
+                    'status' => 'skipped',
+                    'reason' => 'Nomor WhatsApp kosong',
+                ];
+                continue;
+            }
+
+            $message = $guest->whatsappMessage($invitation);
+
+            try {
+                if ($provider === 'fonnte') {
+                    $fonntePayload = [
+                        'target' => $target,
+                        'message' => $message,
+                        'delay' => (string) $delay,
+                    ];
+                    // countryCode hanya untuk nomor perorangan, bukan WhatsApp Group JID (@g.us)
+                    if (! Guest::isGroupJid($target)) {
+                        $fonntePayload['countryCode'] = '62';
+                    }
+
+                    $res = Http::connectTimeout(8)
+                        ->timeout(20)
+                        ->withHeaders(['Authorization' => $token])
+                        ->asForm()
+                        ->post('https://api.fonnte.com/send', $fonntePayload);
+
+                    $body = $res->json() ?? [];
+                    $ok = $res->successful() && (($body['status'] ?? false) === true || ($body['status'] ?? '') === 'true');
+                    $reason = (string) ($body['reason'] ?? $body['detail'] ?? ($ok ? 'Terkirim' : 'Gagal dari Fonnte'));
+                } else {
+                    $http = Http::connectTimeout(8)->timeout(20);
+                    if ($token !== '') {
+                        $http = $http->withToken($token);
+                    }
+                    $res = $http->post($webhookUrl, [
+                        'target' => $target,
+                        'salutation' => $guest->salutation,
+                        'name' => $guest->name,
+                        'message' => $message,
+                        'link' => $guest->invitationLink($invitation),
+                        'invitation_slug' => $invitation->slug,
+                    ]);
+                    $ok = $res->successful();
+                    $reason = $ok ? 'Terkirim via Webhook' : 'HTTP ' . $res->status();
+                }
+
+                if ($ok) {
+                    $guest->update(['is_sent' => true, 'sent_at' => now()]);
+                    $sentCount++;
+                    $results[] = ['id' => $guest->id, 'name' => $guest->name, 'status' => 'sent', 'reason' => $reason];
+                } else {
+                    $failedCount++;
+                    $results[] = ['id' => $guest->id, 'name' => $guest->name, 'status' => 'failed', 'reason' => $reason];
+                }
+            } catch (Throwable $e) {
+                $failedCount++;
+                $results[] = [
+                    'id' => $guest->id,
+                    'name' => $guest->name,
+                    'status' => 'failed',
+                    'reason' => 'Koneksi gagal: ' . $e->getMessage(),
+                ];
+            }
+        }
+
+        return response()->json([
+            'ok' => $sentCount > 0,
+            'sent_count' => $sentCount,
+            'failed_count' => $failedCount,
+            'skipped_no_phone' => $skippedNoPhone,
+            'message' => "Selesai! {$sentCount} terkirim, {$failedCount} gagal, {$skippedNoPhone} dilewati (tanpa nomor WA).",
+            'results' => $results,
+        ]);
+    }
+
     public function exportCsv()
     {
         $invitation = $this->getInvitation();
+        if ($invitation->isPendingPayment()) {
+            return redirect()
+                ->route('dashboard.guests')
+                ->withErrors(['guests' => 'Export CSV beserta tautan tamu terkunci sampai pembayaran undangan lunas.']);
+        }
         $guests = $invitation->guests()->orderBy('name')->get();
 
         $headers = [

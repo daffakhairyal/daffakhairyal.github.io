@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
             $inv1->guests()->createMany([
                 [
                     'salutation' => 'Bapak',
-                    'name' => 'Budi Santoso',
+                    'name' => 'Daffa Khairy',
                     'phone' => '081234567890',
                     'whatsapp' => '6281234567890',
                     'category' => 'Keluarga',
@@ -116,7 +116,7 @@ class DatabaseSeeder extends Seeder
 
             $inv1->rsvps()->createMany([
                 [
-                    'guest_name' => 'Budi Santoso',
+                    'guest_name' => 'Daffa Khairy',
                     'guest_count' => 2,
                     'attendance' => 'hadir',
                     'message' => 'Selamat menempuh hidup baru Fulan & Fulanah! Semoga sakinah, mawaddah, warahmah.',
