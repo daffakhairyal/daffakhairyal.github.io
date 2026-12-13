@@ -182,9 +182,9 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-          <a href="{{ $invitation->video_youtube_id ? '#trailer' : '#schedule' }}" class="nf-btn-play">
+          <a href="{{ (filled($invitation->video_youtube_id) && $invitation->hasFeature('video')) ? '#trailer' : '#schedule' }}" class="nf-btn-play">
             <i class="bi bi-play-fill fs-5"></i>
-            <span>{{ $invitation->video_youtube_id ? 'Putar Trailer' : 'Lihat Jadwal' }}</span>
+            <span>{{ (filled($invitation->video_youtube_id) && $invitation->hasFeature('video')) ? 'Putar Trailer' : 'Lihat Jadwal' }}</span>
           </a>
           <a href="#rsvp" class="nf-btn-info">
             <i class="bi bi-check2-circle"></i>

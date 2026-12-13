@@ -1,0 +1,352 @@
+/* =========================================================
+   THEME: MINIMALIS & MODERN · SWISS ARCHITECTURAL GALLERY
+   Pure alabaster, 1px hairline Swiss grid, crisp geometric sans
+   ========================================================= */
+:root {
+  --mn-bg: #fafafa;
+  --mn-stone: #f1f0ec;
+  --mn-ink: #141414;
+  --mn-muted: #6f6d68;
+  --mn-line: rgba(20, 20, 20, 0.12);
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+body.theme-minimalist {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--mn-bg);
+  color: var(--mn-ink);
+  line-height: 1.72;
+  letter-spacing: -0.005em;
+}
+
+.mn-grotesk {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.mn-mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mn-muted);
+}
+
+/* ---------- Gate Cover (Architectural Swiss Split) ---------- */
+.mn-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background: #141414;
+  overflow-y: auto;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+
+.mn-gate.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mn-gate-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(20, 20, 20, 0.56);
+}
+
+.mn-gate-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  background: var(--mn-bg);
+  color: var(--mn-ink);
+  padding: 2.5rem 2.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: left;
+}
+
+.mn-guest-plate {
+  margin: 1.5rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--mn-line);
+  border-bottom: 1px solid var(--mn-line);
+}
+
+.mn-btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background: var(--mn-ink);
+  color: #fff;
+  border: 1px solid var(--mn-ink);
+  padding: 0.88rem 1.85rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.mn-btn-ink:hover {
+  background: transparent;
+  color: var(--mn-ink);
+}
+
+/* ---------- Sticky Nav ---------- */
+.mn-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgba(250, 250, 250, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mn-line);
+  padding: 0.75rem 0;
+}
+
+body.theme-minimalist.has-demo-bar .mn-nav {
+  top: 38px;
+}
+
+.mn-nav-links {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mn-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.mn-nav-link {
+  color: var(--mn-muted);
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+}
+
+.mn-nav-link:hover {
+  color: var(--mn-ink);
+}
+
+/* ---------- Swiss Grid Sections ---------- */
+.mn-hero {
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--mn-line);
+}
+
+.mn-hero-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--mn-line);
+  background: var(--mn-stone);
+}
+
+.mn-section {
+  position: relative;
+  overflow: hidden;
+  padding: 5.2rem 0;
+  border-bottom: 1px solid var(--mn-line);
+}
+
+.mn-section-stone {
+  background: var(--mn-stone);
+}
+
+.mn-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--mn-line);
+  padding: 2rem 1.75rem;
+  color: var(--mn-ink);
+}
+
+.mn-portrait {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--mn-line);
+}
+
+.mn-countdown {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(64px, 84px));
+  border: 1px solid var(--mn-line);
+  background: #fff;
+  margin-top: 1.5rem;
+}
+
+.mn-cd-box {
+  padding: 0.85rem 0.45rem;
+  text-align: center;
+  border-right: 1px solid var(--mn-line);
+}
+
+.mn-cd-box:last-child {
+  border-right: 0;
+}
+
+.mn-cd-num {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mn-cd-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mn-muted);
+  margin-top: 0.3rem;
+}
+
+.mn-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--mn-line);
+  background: #fff;
+  font-size: 0.74rem;
+}
+
+.mn-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.mn-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--mn-line);
+  overflow: hidden;
+  background: var(--mn-ink);
+}
+
+.mn-video-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mn-video-poster.is-hidden {
+  display: none;
+}
+
+.mn-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(18%) brightness(0.62);
+}
+
+.mn-video-mount iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.mn-wishes-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.mn-wish-item {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--mn-line);
+}
+
+.mn-has-photo-bg > .container .mn-mono {
+  color: rgba(250, 250, 250, 0.82);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.mn-has-photo-bg > .container h2,
+.mn-has-photo-bg > .container .mn-lead {
+  color: #fff !important;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.5);
+}
+
+.mn-audio-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1040;
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+  background: var(--mn-ink);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.inv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 16px);
+  background: var(--mn-ink);
+  color: #fff;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1090;
+  transition: all 0.3s ease;
+}
+
+.inv-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

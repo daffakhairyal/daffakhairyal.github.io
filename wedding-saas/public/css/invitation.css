@@ -425,7 +425,19 @@ body.has-demo-bar .hero {
   opacity: 1;
 }
 
-/* Separated Parallax Asset Layers (ZERO CSS transition so rAF stays 60fps silky) */
+/* True Retina 2D Canvas Parallax Stage (eliminates Chrome/Safari CSS scale() GPU texture blur!) */
+.px-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+/* Separated Parallax Asset Layers (fallback / legacy reference) */
 .px-layer {
   position: absolute;
   pointer-events: none;

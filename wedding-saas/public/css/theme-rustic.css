@@ -1,0 +1,372 @@
+/* =========================================================
+   THEME: RUSTIC & BOHO · PAMPAS TERRACOTTA
+   Organic raw linen, dried pampas, stitched kraft frames & clay
+   ========================================================= */
+:root {
+  --ru-linen: #f4ece2;
+  --ru-sand: #e7dacb;
+  --ru-paper: #fbf7f2;
+  --ru-clay: #a85a3b;
+  --ru-clay-dark: #864227;
+  --ru-bark: #2d211b;
+  --ru-muted: #725d51;
+  --ru-line: rgba(168, 90, 59, 0.24);
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+body.theme-rustic {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--ru-linen);
+  color: var(--ru-bark);
+  line-height: 1.75;
+}
+
+.ru-serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.ru-script {
+  font-family: 'Sacramento', cursive;
+}
+
+/* ---------- Gate Cover (Bohemian Arch) ---------- */
+.ru-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background: #231914;
+  color: var(--ru-paper);
+  overflow-y: auto;
+  transition: opacity 0.75s ease, visibility 0.75s ease;
+}
+
+.ru-gate.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ru-gate-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(35, 25, 20, 0.62) 0%, rgba(35, 25, 20, 0.44) 48%, rgba(35, 25, 20, 0.86) 100%);
+}
+
+.ru-gate-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+  padding: 2.8rem 2rem 2.2rem;
+  border-radius: 230px 230px 24px 24px;
+  background: rgba(45, 33, 27, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px dashed rgba(244, 236, 226, 0.42);
+  text-align: center;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.42);
+}
+
+.ru-kicker {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ru-clay);
+}
+
+.ru-guest-plate {
+  margin: 1.25rem auto 1.35rem;
+  padding: 0.85rem 1.1rem;
+  border-top: 1px dashed rgba(244, 236, 226, 0.35);
+  border-bottom: 1px dashed rgba(244, 236, 226, 0.35);
+  background: rgba(251, 247, 242, 0.06);
+}
+
+.ru-btn-clay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--ru-clay);
+  color: var(--ru-paper);
+  border: 1px solid var(--ru-clay);
+  border-radius: 999px;
+  padding: 0.8rem 2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.ru-btn-clay:hover {
+  background: var(--ru-clay-dark);
+  border-color: var(--ru-clay-dark);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ---------- Sticky Nav ---------- */
+.ru-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgba(244, 236, 226, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ru-line);
+  padding: 0.65rem 0;
+}
+
+body.theme-rustic.has-demo-bar .ru-nav {
+  top: 38px;
+}
+
+.ru-nav-links {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ru-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.ru-nav-link {
+  color: var(--ru-muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.75rem;
+  white-space: nowrap;
+}
+
+.ru-nav-link:hover {
+  color: var(--ru-clay);
+}
+
+/* ---------- Sections & Tactile Boho Cards ---------- */
+.ru-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0;
+  color: var(--ru-paper);
+}
+
+.ru-section {
+  position: relative;
+  overflow: hidden;
+  padding: 4.8rem 0;
+}
+
+.ru-section-sand {
+  background: var(--ru-sand);
+}
+
+.ru-card {
+  position: relative;
+  background: rgba(251, 247, 242, 0.95);
+  border: 1px solid var(--ru-line);
+  border-radius: 22px;
+  padding: 2rem 1.65rem;
+  box-shadow: 0 14px 36px rgba(45, 33, 27, 0.08);
+  color: var(--ru-bark);
+}
+
+.ru-card::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 16px;
+  border: 1px dashed rgba(168, 90, 59, 0.22);
+  pointer-events: none;
+}
+
+.ru-portrait {
+  width: 190px;
+  height: 240px;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 120px 120px 24px 24px;
+  border: 6px solid var(--ru-paper);
+  box-shadow: 0 14px 32px rgba(45, 33, 27, 0.14);
+}
+
+.ru-countdown {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(66px, 84px));
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.ru-cd-box {
+  background: rgba(45, 33, 27, 0.52);
+  backdrop-filter: blur(8px);
+  border: 1px dashed rgba(244, 236, 226, 0.42);
+  border-radius: 16px;
+  padding: 0.75rem 0.4rem;
+  text-align: center;
+}
+
+.ru-cd-num {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f4dec8;
+}
+
+.ru-cd-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(251, 247, 242, 0.8);
+  margin-top: 0.25rem;
+}
+
+.ru-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--ru-line);
+  border-radius: 999px;
+  background: var(--ru-paper);
+  font-size: 0.76rem;
+}
+
+.ru-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.ru-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--ru-bark);
+}
+
+.ru-video-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ru-video-poster.is-hidden {
+  display: none;
+}
+
+.ru-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62);
+}
+
+.ru-video-mount iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ru-wishes-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.ru-wish-item {
+  padding: 0.85rem 0;
+  border-bottom: 1px dashed var(--ru-line);
+}
+
+.ru-has-photo-bg > .container .ru-kicker {
+  color: #f4dec8;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.ru-has-photo-bg > .container h2,
+.ru-has-photo-bg > .container .ru-lead {
+  color: var(--ru-paper) !important;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ru-audio-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1040;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ru-clay);
+  color: var(--ru-paper);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(45, 33, 27, 0.28);
+  cursor: pointer;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.inv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 16px);
+  background: var(--ru-bark);
+  color: var(--ru-paper);
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1090;
+  transition: all 0.3s ease;
+}
+
+.inv-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

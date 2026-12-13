@@ -137,36 +137,9 @@
       data-px-mode="{{ $px['mode'] }}"
       aria-label="Pemandangan Parallax Tema {{ $invitation->theme }}"
     >
-      <!-- Distinct Per-Theme Separated Artwork Layers (2K HD + Portrait Mobile Sky) -->
+      <!-- True Native-Retina 2D Canvas Parallax Stage (1:1 DPR Sharpness at Every Zoom Frame!) -->
       <div class="scenery-reveal-wrap" aria-hidden="true">
-        <!-- Layer 1: Theme World Backdrop / Sky (Portrait 1512x2688 on Mobile, 2560x1429 on Desktop) -->
-        <picture class="px-layer px-sky" id="pxSky">
-          <source media="(max-width: 768px)" srcset="{{ asset($px['sky_mobile']) }}?v=6" />
-          <img src="{{ asset($px['sky']) }}?v=6" alt="" class="px-sky-img" decoding="sync" fetchpriority="high" />
-        </picture>
-
-        @if ($px['mode'] === 'courtyard_gates')
-          <!-- Botanical Theme: Parting Left & Right White Rose Garden Gates revealing Floral Archway -->
-          <img src="{{ asset($px['gate_left']) }}?v=6" alt="" class="px-layer px-gate-left" id="pxGateLeft" decoding="sync" />
-          <img src="{{ asset($px['gate_right']) }}?v=6" alt="" class="px-layer px-gate-right" id="pxGateRight" decoding="sync" />
-        @elseif ($px['mode'] === 'ocean_palms')
-          <!-- Bali Theme: Golden Ocean Sunset + Bali Sunset Pavilion + Tropical Palms + Sunset Garden FG -->
-          <img src="{{ asset($px['trees_left']) }}?v=6" alt="" class="px-layer px-trees-left px-bali-palm-l" id="pxTreesLeft" decoding="sync" />
-          <img src="{{ asset($px['trees_right']) }}?v=6" alt="" class="px-layer px-trees-right px-bali-palm-r" id="pxTreesRight" decoding="sync" />
-          <img src="{{ asset($px['house']) }}?v=6" alt="" class="px-layer px-house" id="pxHouse" decoding="sync" />
-          <img src="{{ asset($px['flowers']) }}?v=6" alt="" class="px-layer px-flowers" id="pxFlowers" decoding="sync" />
-        @elseif ($px['mode'] === 'starry_lanterns')
-          <!-- Celestial Theme: Starry Twilight Lantern Pavilion + Fairy-Light Night Cypresses + Rising Bokeh -->
-          <img src="{{ asset($px['trees_left']) }}?v=6" alt="" class="px-layer px-trees-left px-celestial-tree-l" id="pxTreesLeft" decoding="sync" />
-          <img src="{{ asset($px['trees_right']) }}?v=6" alt="" class="px-layer px-trees-right px-celestial-tree-r" id="pxTreesRight" decoding="sync" />
-          <img src="{{ asset($px['flowers']) }}?v=6" alt="" class="px-layer px-bokeh" id="pxBokeh" decoding="sync" />
-        @else
-          <!-- Japandi (Travertine Pavilion) & Javanese (Pendopo Joglo + Merapi) Full 5-Layer Cutout Stage -->
-          <img src="{{ asset($px['trees_left']) }}?v=6" alt="" class="px-layer px-trees-left" id="pxTreesLeft" decoding="sync" />
-          <img src="{{ asset($px['trees_right']) }}?v=6" alt="" class="px-layer px-trees-right" id="pxTreesRight" decoding="sync" />
-          <img src="{{ asset($px['house']) }}?v=6" alt="" class="px-layer px-house" id="pxHouse" decoding="sync" />
-          <img src="{{ asset($px['flowers']) }}?v=6" alt="" class="px-layer px-flowers" id="pxFlowers" decoding="sync" />
-        @endif
+        <canvas id="pxCanvas" class="px-canvas"></canvas>
       </div>
 
       <!-- Layer 2: Couple Title Floating in Open Sunlit Sky -->
@@ -769,21 +742,111 @@
       let wasPlayingBeforeVideo = false;
       let stage = 'hero'; // 'hero' | 'scenery' | 'content'
 
-      // Separated Parallax Layer Refs
-      const pxSky = document.getElementById('pxSky');
+      // True Native-Retina 2D Canvas Parallax Engine (ZERO CSS scale() GPU texture blur on Laptop & Mobile!)
+      const pxCanvas = document.getElementById('pxCanvas');
+      const pxCtx = pxCanvas ? pxCanvas.getContext('2d', { alpha: false }) : null;
       const pxText = document.getElementById('pxText');
-      const pxTreesLeft = document.getElementById('pxTreesLeft');
-      const pxTreesRight = document.getElementById('pxTreesRight');
-      const pxHouse = document.getElementById('pxHouse');
-      const pxFlowers = document.getElementById('pxFlowers');
-      const pxGateLeft = document.getElementById('pxGateLeft');
-      const pxGateRight = document.getElementById('pxGateRight');
-      const pxBokeh = document.getElementById('pxBokeh');
       const pxExitVeil = document.getElementById('pxExitVeil');
       const pxProgressBar = document.getElementById('pxProgressBar');
       const pxMode = sceneryEl ? (sceneryEl.dataset.pxMode || 'pavilion') : 'pavilion';
+      const pxTheme = @json($invitation->theme);
       const scrollHintEl = document.querySelector('.scenery-scroll-hint');
       const parallaxImgs = document.querySelectorAll('[data-parallax-img]');
+
+      const PX_URLS = {
+        sky: @json(asset($px['sky']) . '?v=7'),
+        sky_mobile: @json(asset($px['sky_mobile']) . '?v=7'),
+        house: @json(asset($px['house']) . '?v=7'),
+        trees_left: @json(asset($px['trees_left']) . '?v=7'),
+        trees_right: @json(asset($px['trees_right']) . '?v=7'),
+        gate_left: @json(asset($px['gate_left']) . '?v=7'),
+        gate_right: @json(asset($px['gate_right']) . '?v=7'),
+        flowers: @json(asset($px['flowers']) . '?v=7'),
+      };
+
+      const pxBitmaps = {};
+      let pxViewW = 0;
+      let pxViewH = 0;
+      let pxDpr = 1;
+
+      function clampNum(minV, val, maxV) {
+        return Math.max(minV, Math.min(maxV, val));
+      }
+
+      function sizePxCanvas() {
+        if (!pxCanvas || !pxCtx) return;
+        const rect = sceneryEl ? sceneryEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        pxViewW = Math.max(1, rect.width || window.innerWidth || 390);
+        pxViewH = Math.max(1, rect.height || window.innerHeight || 800);
+        pxDpr = Math.min(window.devicePixelRatio || 1, 3);
+        const targetW = Math.round(pxViewW * pxDpr);
+        const targetH = Math.round(pxViewH * pxDpr);
+        if (pxCanvas.width !== targetW || pxCanvas.height !== targetH) {
+          pxCanvas.width = targetW;
+          pxCanvas.height = targetH;
+        }
+        pxCtx.setTransform(pxDpr, 0, 0, pxDpr, 0, 0);
+        pxCtx.imageSmoothingEnabled = true;
+        pxCtx.imageSmoothingQuality = 'high';
+      }
+
+      function preloadPxLayer(key) {
+        const url = PX_URLS[key];
+        if (!url || pxBitmaps[key]) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          pxBitmaps[key] = img;
+          renderSceneryProgress(currentProgress);
+        };
+        img.src = url;
+      }
+
+      // Preload only the layers needed for active theme + both desktop/mobile skies
+      preloadPxLayer('sky');
+      preloadPxLayer('sky_mobile');
+      if (pxMode === 'courtyard_gates') {
+        preloadPxLayer('gate_left');
+        preloadPxLayer('gate_right');
+      } else if (pxMode === 'starry_lanterns') {
+        preloadPxLayer('trees_left');
+        preloadPxLayer('trees_right');
+        preloadPxLayer('flowers');
+      } else {
+        preloadPxLayer('trees_left');
+        preloadPxLayer('trees_right');
+        preloadPxLayer('house');
+        preloadPxLayer('flowers');
+      }
+
+      function drawCoverBitmap(img, boxX, boxY, boxW, boxH, anchorY, tx, ty, scale, originX, originY, alpha = 1, composite = 'source-over') {
+        if (!pxCtx || !img || !img.naturalWidth || alpha <= 0.001) return;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const coverScale = Math.max(boxW / iw, boxH / ih);
+        const dw = iw * coverScale;
+        const dh = ih * coverScale;
+        const dx = boxX + (boxW - dw) * 0.5;
+        const dy = boxY + (boxH - dh) * anchorY;
+
+        pxCtx.save();
+        pxCtx.globalAlpha = alpha;
+        pxCtx.globalCompositeOperation = composite;
+        pxCtx.translate(originX + tx, originY + ty);
+        pxCtx.scale(scale, scale);
+        pxCtx.drawImage(img, dx - originX, dy - originY, dw, dh);
+        pxCtx.restore();
+      }
+
+      function drawCutoutBitmap(img, x, y, w, h, ox, oy, tx, ty, scale, alpha = 1) {
+        if (!pxCtx || !img || !img.naturalWidth || alpha <= 0.001) return;
+        pxCtx.save();
+        pxCtx.globalAlpha = alpha;
+        pxCtx.translate(ox + tx, oy + ty);
+        pxCtx.scale(scale, scale);
+        pxCtx.drawImage(img, x - ox, y - oy, w, h);
+        pxCtx.restore();
+      }
 
       // Locked Interactive Scenery Progress (0.0 -> 1.0)
       let currentProgress = 0;
@@ -811,7 +874,11 @@
       }
 
       function renderSceneryProgress(p) {
-        const isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 768;
+        sizePxCanvas();
+        const vw = pxViewW || window.innerWidth || 390;
+        const vh = pxViewH || window.innerHeight || 800;
+        const isMobile = vw <= 768;
+        const isJavanese = pxTheme === 'javanese';
         const clamped = Math.min(Math.max(p, 0), 1);
         const easeP = clamped * (2 - clamped);
 
@@ -825,73 +892,171 @@
           pxText.style.opacity = Math.max(0, 1 - clamped * 2.1).toFixed(3);
         }
 
-        if (pxMode === 'courtyard_gates') {
-          // Botanical: White rose gates part wide + floral courtyard archway zooms deeply closer
-          if (pxSky) {
-            pxSky.style.transform = `translate3d(0, ${(clamped * 26).toFixed(1)}px, 0) scale(${(1 + easeP * (isMobile ? 0.88 : 0.7)).toFixed(4)})`;
-          }
-          const gateSpread = isMobile ? 255 : 370;
-          if (pxGateLeft) {
-            pxGateLeft.style.transform = `translate3d(${(-clamped * gateSpread).toFixed(1)}px, ${(clamped * 125).toFixed(1)}px, 0) scale(${(1 + clamped * 0.95).toFixed(4)})`;
-            pxGateLeft.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.65) * 3.0).toFixed(3);
-          }
-          if (pxGateRight) {
-            pxGateRight.style.transform = `translate3d(${(clamped * gateSpread).toFixed(1)}px, ${(clamped * 125).toFixed(1)}px, 0) scale(${(1 + clamped * 0.95).toFixed(4)})`;
-            pxGateRight.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.65) * 3.0).toFixed(3);
-          }
-        } else if (pxMode === 'ocean_palms') {
-          // Bali: Golden ocean sunset, tropical palms sweep past sides, sunset villa zooms 2.25x closer
-          if (pxSky) {
-            pxSky.style.transform = `translate3d(0, ${(-clamped * 34).toFixed(1)}px, 0) scale(${(1 + easeP * 0.24).toFixed(4)})`;
-          }
-          const spread = isMobile ? 250 : 340;
-          if (pxTreesLeft) {
-            pxTreesLeft.style.transform = `translate3d(${(-clamped * spread).toFixed(1)}px, ${(clamped * 80).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
-          }
-          if (pxTreesRight) {
-            pxTreesRight.style.transform = `translate3d(${(clamped * spread).toFixed(1)}px, ${(clamped * 80).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
-          }
-          if (pxHouse) {
-            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(0.5 * (1 + easeP * (isMobile ? 1.24 : 1.14))).toFixed(4)})`;
-          }
-          if (pxFlowers) {
-            pxFlowers.style.transform = `translate3d(0, ${(clamped * (isMobile ? 175 : 225)).toFixed(1)}px, 0) scale(${(1 + clamped * 1.12).toFixed(4)})`;
-            pxFlowers.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.68) * 3.2).toFixed(3);
-          }
-        } else if (pxMode === 'starry_lanterns') {
-          // Celestial: Night cypresses sweep past, golden bokeh rises, glowing lantern pavilion zooms deeply closer
-          if (pxSky) {
-            pxSky.style.transform = `translate3d(0, ${(clamped * 26).toFixed(1)}px, 0) scale(${(1 + easeP * (isMobile ? 0.88 : 0.7)).toFixed(4)})`;
-          }
-          const spread = isMobile ? 245 : 330;
-          if (pxTreesLeft) {
-            pxTreesLeft.style.transform = `translate3d(${(-clamped * spread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
-          }
-          if (pxTreesRight) {
-            pxTreesRight.style.transform = `translate3d(${(clamped * spread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
-          }
-          if (pxBokeh) {
-            pxBokeh.style.transform = `translate3d(0, ${(-clamped * 210).toFixed(1)}px, 0) scale(${(1 + clamped * 0.64).toFixed(4)})`;
-          }
-        } else {
-          // Japandi (Travertine Pavilion) & Javanese (Pendopo Joglo + Merapi) Full 5-Layer Deep Zoom Parallax
-          if (pxSky) {
-            pxSky.style.transform = `translate3d(0, ${(-clamped * 38).toFixed(1)}px, 0) scale(${(1 + clamped * 0.24).toFixed(4)})`;
-          }
-          const treeSpread = isMobile ? 260 : 340;
-          if (pxTreesLeft) {
-            pxTreesLeft.style.transform = `translate3d(${(-clamped * treeSpread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.86).toFixed(4)})`;
-          }
-          if (pxTreesRight) {
-            pxTreesRight.style.transform = `translate3d(${(clamped * treeSpread).toFixed(1)}px, ${(clamped * 78).toFixed(1)}px, 0) scale(${(1 + clamped * 0.86).toFixed(4)})`;
-          }
-          const houseZoom = isMobile ? 1.26 : 1.16;
-          if (pxHouse) {
-            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(0.5 * (1 + easeP * houseZoom)).toFixed(4)})`;
-          }
-          if (pxFlowers) {
-            pxFlowers.style.transform = `translate3d(0, ${(clamped * (isMobile ? 175 : 225)).toFixed(1)}px, 0) scale(${(1 + clamped * 1.14).toFixed(4)})`;
-            pxFlowers.style.opacity = Math.max(0, 1 - Math.max(0, clamped - 0.68) * 3.2).toFixed(3);
+        if (pxCtx) {
+          pxCtx.setTransform(pxDpr, 0, 0, pxDpr, 0, 0);
+          pxCtx.imageSmoothingEnabled = true;
+          pxCtx.imageSmoothingQuality = 'high';
+          pxCtx.fillStyle = pxTheme === 'celestial' ? '#0f1833' : '#f3efe7';
+          pxCtx.fillRect(0, 0, vw, vh);
+
+          const skyImg = (isMobile && pxBitmaps.sky_mobile) ? pxBitmaps.sky_mobile : (pxBitmaps.sky || pxBitmaps.sky_mobile);
+          const skyBoxX = -0.03 * vw;
+          const skyBoxY = -0.06 * vh;
+          const skyBoxW = 1.06 * vw;
+          const skyBoxH = 1.14 * vh;
+
+          if (pxMode === 'courtyard_gates') {
+            // Botanical: Portrait/QHD garden sky + parting white rose gates
+            drawCoverBitmap(
+              skyImg, skyBoxX, skyBoxY, skyBoxW, skyBoxH,
+              0.62, 0, clamped * 24, 1 + easeP * (isMobile ? 0.56 : 0.48),
+              vw * 0.5, vh * 0.58
+            );
+            const gateSpread = isMobile ? 245 : 360;
+            const gateAlpha = Math.max(0, 1 - Math.max(0, clamped - 0.65) * 3.0);
+            const gateScale = 1 + clamped * 0.78;
+            if (pxBitmaps.gate_left) {
+              const g = pxBitmaps.gate_left;
+              const gw = isMobile ? vw * 0.56 : clampNum(240, vw * 0.40, 600);
+              const gh = gw * (g.naturalHeight / g.naturalWidth);
+              const gx = isMobile ? -0.06 * vw : -0.03 * vw;
+              const gy = vh - (isMobile ? -0.01 * vh : -0.04 * vh) - gh;
+              drawCutoutBitmap(g, gx, gy, gw, gh, gx, gy + gh, -clamped * gateSpread, clamped * 115, gateScale, gateAlpha);
+            }
+            if (pxBitmaps.gate_right) {
+              const g = pxBitmaps.gate_right;
+              const gw = isMobile ? vw * 0.56 : clampNum(240, vw * 0.40, 600);
+              const gh = gw * (g.naturalHeight / g.naturalWidth);
+              const gx = vw - (isMobile ? -0.06 * vw : -0.03 * vw) - gw;
+              const gy = vh - (isMobile ? -0.01 * vh : -0.04 * vh) - gh;
+              drawCutoutBitmap(g, gx, gy, gw, gh, gx + gw, gy + gh, clamped * gateSpread, clamped * 115, gateScale, gateAlpha);
+            }
+          } else if (pxMode === 'ocean_palms') {
+            // Bali: Ocean sunset + palms + sunset villa + foreground blooms
+            drawCoverBitmap(
+              skyImg, skyBoxX, skyBoxY, skyBoxW, skyBoxH,
+              0.60, 0, -clamped * 30, 1 + easeP * 0.22,
+              vw * 0.5, vh * 0.58
+            );
+            const spread = isMobile ? 245 : 335;
+            const treeScale = 1 + clamped * 0.74;
+            if (pxBitmaps.trees_left) {
+              const t = pxBitmaps.trees_left;
+              const ar = t.naturalWidth / t.naturalHeight;
+              const tw = isMobile ? vw * 0.46 : clampNum(280, vh * 0.62, 560) * ar;
+              const th = tw / ar;
+              const tx0 = isMobile ? -0.10 * vw : clampNum(0, vw * 0.04, vw * 0.06);
+              const ty0 = vh - (isMobile ? 0.06 * vh : 0.07 * vh) - th;
+              drawCutoutBitmap(t, tx0, ty0, tw, th, tx0 + tw * 0.5, ty0 + th, -clamped * spread, clamped * 76, treeScale);
+            }
+            if (pxBitmaps.trees_right) {
+              const t = pxBitmaps.trees_right;
+              const ar = t.naturalWidth / t.naturalHeight;
+              const tw = isMobile ? vw * 0.46 : clampNum(280, vh * 0.62, 560) * ar;
+              const th = tw / ar;
+              const tx0 = vw - (isMobile ? -0.10 * vw : clampNum(0, vw * 0.04, vw * 0.06)) - tw;
+              const ty0 = vh - (isMobile ? 0.06 * vh : 0.07 * vh) - th;
+              drawCutoutBitmap(t, tx0, ty0, tw, th, tx0 + tw * 0.5, ty0 + th, clamped * spread, clamped * 76, treeScale);
+            }
+            if (pxBitmaps.house) {
+              const hImg = pxBitmaps.house;
+              const hw = isMobile ? vw * 0.92 : clampNum(320, vw * 0.48, 740);
+              const hh = hw * (hImg.naturalHeight / hImg.naturalWidth);
+              const hx = (vw - hw) * 0.5;
+              const hy = vh - (isMobile ? 0.10 * vh : 0.11 * vh) - hh;
+              const hZoom = isMobile ? 0.96 : 0.92;
+              drawCutoutBitmap(hImg, hx, hy, hw, hh, vw * 0.5, hy + hh * 0.78, 0, clamped * (isMobile ? 22 : 34), 1 + easeP * hZoom);
+            }
+            if (pxBitmaps.flowers) {
+              const f = pxBitmaps.flowers;
+              const fw = isMobile ? vw * 1.48 : vw * 1.06;
+              const fh = fw * (f.naturalHeight / f.naturalWidth);
+              const fx = isMobile ? -0.24 * vw : -0.03 * vw;
+              const fy = vh - (isMobile ? -0.02 * vh : clampNum(-140, -0.16 * vh, -28)) - fh;
+              const fAlpha = Math.max(0, 1 - Math.max(0, clamped - 0.68) * 3.2);
+              drawCutoutBitmap(f, fx, fy, fw, fh, vw * 0.5, fy + fh, 0, clamped * (isMobile ? 165 : 210), 1 + clamped * 0.88, fAlpha);
+            }
+          } else if (pxMode === 'starry_lanterns') {
+            // Celestial: Midnight starry sky + night cypresses + rising golden bokeh
+            drawCoverBitmap(
+              skyImg, skyBoxX, skyBoxY, skyBoxW, skyBoxH,
+              0.62, 0, clamped * 24, 1 + easeP * (isMobile ? 0.56 : 0.48),
+              vw * 0.5, vh * 0.58
+            );
+            const spread = isMobile ? 240 : 325;
+            const treeScale = 1 + clamped * 0.74;
+            if (pxBitmaps.trees_left) {
+              const t = pxBitmaps.trees_left;
+              const ar = t.naturalWidth / t.naturalHeight;
+              const tw = isMobile ? vw * 0.36 : clampNum(280, vh * 0.62, 560) * ar;
+              const th = tw / ar;
+              const tx0 = isMobile ? -0.10 * vw : -0.03 * vw;
+              const ty0 = vh - th;
+              drawCutoutBitmap(t, tx0, ty0, tw, th, tx0 + tw * 0.5, ty0 + th, -clamped * spread, clamped * 74, treeScale);
+            }
+            if (pxBitmaps.trees_right) {
+              const t = pxBitmaps.trees_right;
+              const ar = t.naturalWidth / t.naturalHeight;
+              const tw = isMobile ? vw * 0.36 : clampNum(280, vh * 0.64, 580) * ar;
+              const th = tw / ar;
+              const tx0 = vw - (isMobile ? -0.10 * vw : -0.03 * vw) - tw;
+              const ty0 = vh - th;
+              drawCutoutBitmap(t, tx0, ty0, tw, th, tx0 + tw * 0.5, ty0 + th, clamped * spread, clamped * 74, treeScale);
+            }
+            if (pxBitmaps.flowers) {
+              drawCoverBitmap(
+                pxBitmaps.flowers, -0.06 * vw, -0.06 * vh, 1.12 * vw, 1.12 * vh,
+                0.5, 0, -clamped * 195, 1 + clamped * 0.54,
+                vw * 0.5, vh * 0.5, 0.92, 'screen'
+              );
+            }
+          } else {
+            // Japandi (Travertine Pavilion) & Javanese (Pendopo Joglo + Merapi) Full 5-Layer HD Stage
+            drawCoverBitmap(
+              skyImg, skyBoxX, skyBoxY, skyBoxW, skyBoxH,
+              1.0, 0, -clamped * 34, 1 + clamped * 0.22,
+              vw * 0.5, vh * 0.55
+            );
+            const treeSpread = isMobile ? 255 : 335;
+            const treeScale = 1 + clamped * 0.74;
+            if (pxBitmaps.trees_left) {
+              const t = pxBitmaps.trees_left;
+              const ar = t.naturalWidth / t.naturalHeight;
+              const tw = isMobile ? vw * 0.48 : clampNum(250, vh * 0.56, 520) * ar;
+              const th = tw / ar;
+              const tx0 = isMobile ? -0.14 * vw : clampNum(0.02 * vw, 0.07 * vw, 0.10 * vw);
+              const ty0 = vh - (isMobile ? 0.08 * vh : 0.09 * vh) - th;
+              drawCutoutBitmap(t, tx0, ty0, tw, th, tx0 + tw * 0.5, ty0 + th, -clamped * treeSpread, clamped * 76, treeScale);
+            }
+            if (pxBitmaps.trees_right) {
+              const t = pxBitmaps.trees_right;
+              const ar = t.naturalWidth / t.naturalHeight;
+              const tw = isMobile ? vw * 0.44 : clampNum(270, vh * 0.60, 550) * ar;
+              const th = tw / ar;
+              const tx0 = vw - (isMobile ? -0.14 * vw : clampNum(0.02 * vw, 0.07 * vw, 0.10 * vw)) - tw;
+              const ty0 = vh - (isMobile ? 0.08 * vh : 0.09 * vh) - th;
+              drawCutoutBitmap(t, tx0, ty0, tw, th, tx0 + tw * 0.5, ty0 + th, clamped * treeSpread, clamped * 76, treeScale);
+            }
+            if (pxBitmaps.house) {
+              const hImg = pxBitmaps.house;
+              const hw = isMobile
+                ? vw * (isJavanese ? 0.94 : 0.92)
+                : clampNum(320, vw * (isJavanese ? 0.50 : 0.48), isJavanese ? 760 : 740);
+              const hh = hw * (hImg.naturalHeight / hImg.naturalWidth);
+              const hx = (vw - hw) * 0.5;
+              const hy = vh - (isMobile ? (isJavanese ? 0.09 : 0.10) * vh : (isJavanese ? 0.10 : 0.11) * vh) - hh;
+              const hZoom = isMobile ? 0.98 : 0.94;
+              drawCutoutBitmap(hImg, hx, hy, hw, hh, vw * 0.5, hy + hh * 0.78, 0, clamped * (isMobile ? 22 : 34), 1 + easeP * hZoom);
+            }
+            if (pxBitmaps.flowers) {
+              const f = pxBitmaps.flowers;
+              const fw = isMobile ? vw * 1.48 : vw * 1.06;
+              const fh = fw * (f.naturalHeight / f.naturalWidth);
+              const fx = isMobile ? -0.24 * vw : -0.03 * vw;
+              const fy = vh - (isMobile ? -0.02 * vh : clampNum(-140, -0.16 * vh, -28)) - fh;
+              const fAlpha = Math.max(0, 1 - Math.max(0, clamped - 0.68) * 3.2);
+              drawCutoutBitmap(f, fx, fy, fw, fh, vw * 0.5, fy + fh, 0, clamped * (isMobile ? 165 : 210), 1 + clamped * 0.88, fAlpha);
+            }
           }
         }
 
@@ -1114,8 +1279,8 @@
       }, { passive: true });
 
       window.addEventListener('resize', () => {
-        if (stage === 'scenery') renderSceneryProgress(currentProgress);
-        else if (stage === 'content') updateContentParallax();
+        if (stage !== 'content') renderSceneryProgress(currentProgress);
+        else updateContentParallax();
       }, { passive: true });
 
       window.addEventListener('load', () => {
@@ -1124,6 +1289,7 @@
             history.replaceState(null, '', window.location.pathname + window.location.search);
           }
           lockPageScroll();
+          renderSceneryProgress(currentProgress);
         }
       });
 

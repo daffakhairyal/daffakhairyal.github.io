@@ -1,0 +1,426 @@
+/* =========================================================
+   THEME: COMIC MARVEL · SUPERHERO ISSUE #01
+   Bold ink comic panels, Ben-Day halftone dots, crimson & gold
+   ========================================================= */
+:root {
+  --cm-red: #d71920;
+  --cm-red-dark: #a60f15;
+  --cm-gold: #ffd21f;
+  --cm-blue: #1649a8;
+  --cm-ink: #111111;
+  --cm-paper: #fffdf5;
+  --cm-news: #f5efe0;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+body.theme-marvel {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--cm-paper);
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+  color: var(--cm-ink);
+  line-height: 1.65;
+}
+
+.cm-display {
+  font-family: 'Bangers', 'Bebas Neue', Impact, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.cm-condensed {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Comic Issue Cover Gate ---------- */
+.cm-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem;
+  background: #141418;
+  overflow-y: auto;
+  transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+}
+
+.cm-gate.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.cm-gate-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(rgba(17, 17, 17, 0.25) 1.5px, transparent 1.5px),
+    linear-gradient(180deg, rgba(14, 14, 18, 0.56) 0%, rgba(14, 14, 18, 0.72) 100%);
+  background-size: 10px 10px, 100% 100%;
+}
+
+.cm-issue-cover {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 450px;
+  background: var(--cm-paper);
+  border: 4px solid var(--cm-ink);
+  box-shadow: 10px 10px 0 var(--cm-red), 14px 14px 0 var(--cm-ink);
+  overflow: hidden;
+  text-align: center;
+}
+
+.cm-masthead {
+  background: var(--cm-red);
+  color: #fff;
+  padding: 0.7rem 1rem;
+  border-bottom: 4px solid var(--cm-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cm-masthead-badge {
+  background: var(--cm-gold);
+  color: var(--cm-ink);
+  border: 2px solid var(--cm-ink);
+  padding: 0.1rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cm-caption-box {
+  background: var(--cm-gold);
+  color: var(--cm-ink);
+  border: 3px solid var(--cm-ink);
+  box-shadow: 4px 4px 0 var(--cm-ink);
+  padding: 0.55rem 0.95rem;
+  display: inline-block;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+
+.cm-guest-box {
+  margin: 1rem 0 1.2rem;
+  padding: 0.85rem 1rem;
+  background: var(--cm-news);
+  border: 3px solid var(--cm-ink);
+  box-shadow: 4px 4px 0 var(--cm-ink);
+}
+
+.cm-btn-hero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--cm-red);
+  color: #fff;
+  border: 3px solid var(--cm-ink);
+  box-shadow: 5px 5px 0 var(--cm-ink);
+  padding: 0.78rem 1.9rem;
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cm-btn-hero:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--cm-ink);
+  color: var(--cm-gold);
+}
+
+.cm-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: var(--cm-gold);
+  color: var(--cm-ink);
+  border: 3px solid var(--cm-ink);
+  box-shadow: 4px 4px 0 var(--cm-ink);
+  padding: 0.65rem 1.4rem;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cm-btn-gold:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--cm-ink);
+  color: var(--cm-ink);
+}
+
+/* ---------- Sticky Comic Strip Nav ---------- */
+.cm-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: var(--cm-ink);
+  border-bottom: 4px solid var(--cm-red);
+  padding: 0.55rem 0;
+}
+
+body.theme-marvel.has-demo-bar .cm-nav {
+  top: 38px;
+}
+
+.cm-nav-links {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cm-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.cm-nav-link {
+  color: #fff;
+  text-decoration: none;
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: 0.96rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.75rem;
+  white-space: nowrap;
+}
+
+.cm-nav-link:hover {
+  color: var(--cm-gold);
+}
+
+/* ---------- Comic Panels & Sections ---------- */
+.cm-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0;
+  color: #fff;
+  border-bottom: 5px solid var(--cm-ink);
+}
+
+.cm-section {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0;
+  border-bottom: 4px solid var(--cm-ink);
+}
+
+.cm-section-alt {
+  background-color: var(--cm-news);
+  background-image: radial-gradient(rgba(215, 25, 32, 0.08) 1.5px, transparent 1.5px);
+  background-size: 12px 12px;
+}
+
+.cm-panel {
+  background: #ffffff;
+  border: 3.5px solid var(--cm-ink);
+  box-shadow: 7px 7px 0 var(--cm-ink);
+  padding: 1.75rem 1.5rem;
+  color: var(--cm-ink);
+}
+
+.cm-panel-red {
+  background: var(--cm-red);
+  color: #fff;
+  border: 3.5px solid var(--cm-ink);
+  box-shadow: 7px 7px 0 var(--cm-ink);
+}
+
+.cm-portrait {
+  width: 185px;
+  height: 230px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 4px solid var(--cm-ink);
+  box-shadow: 6px 6px 0 var(--cm-red);
+}
+
+.cm-countdown {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(66px, 86px));
+  gap: 0.65rem;
+  margin-top: 1.4rem;
+}
+
+.cm-cd-box {
+  background: var(--cm-gold);
+  color: var(--cm-ink);
+  border: 3px solid var(--cm-ink);
+  box-shadow: 4px 4px 0 var(--cm-ink);
+  padding: 0.6rem 0.35rem;
+  text-align: center;
+}
+
+.cm-cd-num {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.cm-cd-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cm-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid var(--cm-ink);
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.cm-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--cm-ink);
+}
+
+.cm-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 4px solid var(--cm-ink);
+  box-shadow: 8px 8px 0 var(--cm-red);
+  overflow: hidden;
+  background: var(--cm-ink);
+}
+
+.cm-video-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cm-video-poster.is-hidden {
+  display: none;
+}
+
+.cm-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6) contrast(1.1);
+}
+
+.cm-video-mount iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.cm-wishes-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.cm-speech-bubble {
+  position: relative;
+  background: var(--cm-news);
+  border: 2.5px solid var(--cm-ink);
+  box-shadow: 3px 3px 0 var(--cm-ink);
+  padding: 0.8rem 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.cm-has-photo-bg > .container h2 {
+  color: #fff !important;
+  text-shadow: 3px 3px 0 var(--cm-ink);
+}
+
+.cm-has-photo-bg > .container .cm-lead {
+  color: #fff !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.cm-audio-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1040;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cm-gold);
+  color: var(--cm-ink);
+  border: 3px solid var(--cm-ink);
+  box-shadow: 4px 4px 0 var(--cm-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.inv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 16px);
+  background: var(--cm-ink);
+  color: var(--cm-gold);
+  border: 2px solid var(--cm-gold);
+  padding: 0.65rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1090;
+  transition: all 0.3s ease;
+}
+
+.inv-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
