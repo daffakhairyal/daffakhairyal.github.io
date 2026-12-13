@@ -8,6 +8,7 @@
     use App\Models\Invitation;
     $allowedList = $allowedThemeKeys ?? array_keys($invitation->allowedThemes());
     $canAllThemes = $invitation->hasFeature('all_themes');
+    $canGameMode = $invitation->hasFeature('game_mode');
     $canPrivateMode = $invitation->hasFeature('private_mode');
     $canCustomMusic = $invitation->hasFeature('custom_music');
     $canMaps = $invitation->hasFeature('maps');
@@ -104,20 +105,23 @@
               <label class="form-label small fw-medium mb-0">
                 Pilih Tema Visual ({{ count($allowedList) }} dari {{ count($themes) }} Tema Aktif di Paket {{ $invitation->packageName() }})
               </label>
-              @if (! $canAllThemes)
+              @if (! $canAllThemes || ! $canGameMode)
                 <span class="badge rounded-pill text-bg-light border" style="font-size:0.72rem;">
-                  <i class="bi bi-lock-fill me-1 text-muted"></i>Tema terkunci khusus paket dengan fitur Semua Tema
+                  <i class="bi bi-lock-fill me-1 text-muted"></i>{{ ! $canGameMode && $canAllThemes ? 'Tema Game khusus paket Eksklusif (fitur Game Interaktif)' : 'Tema terkunci khusus paket dengan fitur Semua Tema / Game Eksklusif' }}
                 </span>
               @endif
             </div>
             <div class="row g-3">
               @foreach ($themes as $key => $t)
-                @php $themeUnlocked = in_array($key, $allowedList, true); @endphp
+                @php
+                  $themeUnlocked = in_array($key, $allowedList, true);
+                  $isGameTheme = in_array($key, Invitation::GAME_THEMES, true);
+                @endphp
                 <div class="col-md-4">
                   <label class="d-block border rounded-4 p-2 h-100 position-relative {{ $invitation->theme === $key ? 'border-2' : '' }} {{ $themeUnlocked ? '' : 'opacity-50' }}" style="cursor:{{ $themeUnlocked ? 'pointer' : 'not-allowed' }}; {{ $invitation->theme === $key ? 'border-color:var(--clay)!important; background:var(--clay-soft);' : 'background:#fff;' }}">
                     @if (! $themeUnlocked)
                       <span class="badge text-bg-dark position-absolute top-0 end-0 m-3" style="font-size:0.65rem;">
-                        <i class="bi bi-lock-fill me-1"></i>Terkunci
+                        <i class="bi bi-lock-fill me-1"></i>{{ $isGameTheme ? 'Eksklusif' : 'Terkunci' }}
                       </span>
                     @endif
                     <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-3 mb-2" style="height:105px; object-fit:cover; {{ $themeUnlocked ? '' : 'filter:grayscale(0.65);' }}" />
@@ -125,7 +129,7 @@
                       <input type="radio" name="theme" value="{{ $key }}" {{ old('theme', $invitation->theme) === $key ? 'checked' : '' }} {{ $themeUnlocked ? '' : 'disabled' }} />
                       <div>
                         <div class="small fw-semibold">{{ $t['name'] }}</div>
-                        <div class="text-muted" style="font-size:0.72rem">{{ $themeUnlocked ? $t['badge'] : 'Tidak termasuk di paket ini' }}</div>
+                        <div class="text-muted" style="font-size:0.72rem">{{ $themeUnlocked ? $t['badge'] : ($isGameTheme ? 'Khusus paket fitur Game Interaktif' : 'Tidak termasuk di paket ini') }}</div>
                       </div>
                     </div>
                   </label>

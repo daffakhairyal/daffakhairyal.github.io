@@ -85,8 +85,8 @@ class SyncInvitationPackages extends Command
                 $changes[] = 'is_private: true -> false';
             }
 
-            // 3. Turunkan tema ke tema standar jika paket tidak mengaktifkan all_themes
-            if (! $pkg->hasFeature('all_themes') && ! in_array($inv->theme, Invitation::STARTER_THEMES, true)) {
+            // 3. Turunkan tema ke tema standar jika paket tidak mengaktifkan all_themes / game_mode
+            if (! Invitation::isThemeAllowedForPackage($pkg, (string) $inv->theme)) {
                 $fallbackTheme = Invitation::defaultStarterThemeFor($inv->event_type);
                 $updates['theme'] = $fallbackTheme;
                 $changes[] = "theme: {$inv->theme} -> {$fallbackTheme}";

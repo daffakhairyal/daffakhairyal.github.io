@@ -153,7 +153,7 @@ class BillingService
                         if ($paidPkg && ! $paidPkg->hasFeature('private_mode')) {
                             $invUpdates['is_private'] = false;
                         }
-                        if ($paidPkg && ! $paidPkg->hasFeature('all_themes') && ! in_array($invitation->theme, Invitation::STARTER_THEMES, true)) {
+                        if ($paidPkg && ! Invitation::isThemeAllowedForPackage($paidPkg, (string) $invitation->theme)) {
                             $fallbackTheme = Invitation::defaultStarterThemeFor($invitation->event_type);
                             $invUpdates['theme'] = $fallbackTheme;
                             if (! $invitation->hero_photo || ! str_starts_with($invitation->hero_photo, 'uploads/')) {

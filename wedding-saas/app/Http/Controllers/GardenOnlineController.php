@@ -29,12 +29,12 @@ class GardenOnlineController extends Controller
             return $clean;
         }
 
-        $inv = Invitation::where('slug', $clean)->first();
+        $inv = Invitation::with('package')->where('slug', $clean)->first();
         if (! $inv) {
             return null;
         }
         $isOwner = auth()->check() && auth()->id() === $inv->user_id;
-        if ($inv->isPendingPayment() || (! $inv->is_published && ! $isOwner)) {
+        if ($inv->isPendingPayment() || (! $inv->is_published && ! $isOwner) || ! $inv->hasFeature('game_mode')) {
             return null;
         }
 

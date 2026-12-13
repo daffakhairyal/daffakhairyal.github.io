@@ -156,18 +156,21 @@
               </label>
               @if (! empty($selectedPackage) && count($allowedList) < count($themes))
                 <span class="badge rounded-pill text-bg-light border" style="font-size:0.7rem;">
-                  <i class="bi bi-lock-fill me-1 text-muted"></i>Tema lain khusus paket dengan fitur Semua Tema
+                  <i class="bi bi-lock-fill me-1 text-muted"></i>Tema terkunci khusus paket dengan fitur Semua Tema / Game Eksklusif
                 </span>
               @endif
             </div>
             <div class="row g-2">
               @foreach ($themes as $key => $t)
-                @php $themeUnlocked = in_array($key, $allowedList, true); @endphp
+                @php
+                  $themeUnlocked = in_array($key, $allowedList, true);
+                  $isGameTheme = in_array($key, Invitation::GAME_THEMES, true);
+                @endphp
                 <div class="col-6 col-md-4 col-lg-3 theme-pick-col" data-theme-cat="{{ $t['category'] ?? 'wedding' }}">
                   <label class="d-block border rounded-3 p-2 h-100 position-relative {{ $themeUnlocked ? '' : 'opacity-50' }}" style="cursor:{{ $themeUnlocked ? 'pointer' : 'not-allowed' }}; background:#faf8f4;">
                     @if (! $themeUnlocked)
                       <span class="badge text-bg-dark position-absolute top-0 end-0 m-2" style="font-size:0.62rem;">
-                        <i class="bi bi-lock-fill me-1"></i>Terkunci
+                        <i class="bi bi-lock-fill me-1"></i>{{ $isGameTheme ? 'Eksklusif' : 'Terkunci' }}
                       </span>
                     @endif
                     <img src="{{ asset($t['preview_image']) }}" alt="{{ $t['name'] }}" class="w-100 rounded-2 mb-1" style="height:76px; object-fit:cover; {{ $themeUnlocked ? '' : 'filter:grayscale(0.6);' }}" />

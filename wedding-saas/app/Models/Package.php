@@ -16,6 +16,11 @@ class Package extends Model
             'short' => 'Semua 19 Tema Multi-Acara',
             'icon' => 'bi-palette',
         ],
+        'game_mode' => [
+            'label' => 'Tema Game Taman Interaktif (ala Harvest Moon), Online Multiplayer & Photobooth',
+            'short' => 'Tema Game Interaktif & Photobooth (Eksklusif)',
+            'icon' => 'bi-controller',
+        ],
         'private_mode' => [
             'label' => 'Mode Privat (1 Undangan = 1 Perangkat)',
             'short' => 'Mode Privat 1-Perangkat',
@@ -296,6 +301,7 @@ class Package extends Model
                 'features' => ['Aktif Selamanya & Bebas Edit Konten'],
                 'feature_flags' => [
                     'all_themes' => false,
+                    'game_mode' => false,
                     'private_mode' => false,
                     'wa_blast' => true,
                     'rsvp' => true,
@@ -319,7 +325,9 @@ class Package extends Model
                 'badge' => 'Paling Diminati',
                 'description' => 'Paket lengkap untuk EO, WO, MUA, maupun pasangan tanpa batas tamu.',
                 'features' => ['Aktif Selamanya & Bebas Ganti Tema'],
-                'feature_flags' => self::allEnabledFlags(),
+                'feature_flags' => array_merge(self::allEnabledFlags(), [
+                    'game_mode' => false,
+                ]),
                 'max_guests' => null,
                 'max_galleries' => null,
                 'is_featured' => true,
@@ -330,8 +338,8 @@ class Package extends Model
                 'name' => 'Exclusive',
                 'slug' => 'exclusive',
                 'price' => 299000,
-                'badge' => 'Prioritas',
-                'description' => 'Terima beres dibantu setup penuh & prioritas dukungan hingga hari H.',
+                'badge' => 'Eksklusif · Game RPG',
+                'description' => 'Akses eksklusif Tema Game Taman ala Harvest Moon (Online + Photobooth) & setup penuh prioritas hingga hari H.',
                 'features' => [
                     'Bantuan Input Data & Foto Penuh',
                     'Dukungan Teknis Prioritas Hingga Hari H',

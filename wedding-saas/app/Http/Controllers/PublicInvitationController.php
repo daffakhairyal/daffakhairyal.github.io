@@ -119,7 +119,7 @@ class PublicInvitationController extends Controller
         if ($galleryLimit !== null && $invitation->galleries->count() > $galleryLimit) {
             $invitation->setRelation('galleries', $invitation->galleries->take($galleryLimit)->values());
         }
-        $renderTheme = (! $invitation->hasFeature('all_themes') && ! in_array($invitation->theme, Invitation::STARTER_THEMES, true))
+        $renderTheme = ! $invitation->isThemeAllowed($invitation->theme)
             ? Invitation::defaultStarterThemeFor($invitation->event_type)
             : $invitation->theme;
 

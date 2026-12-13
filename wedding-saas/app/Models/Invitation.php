@@ -544,7 +544,7 @@ class Invitation extends Model
                 'category' => 'wedding',
                 'layout' => 'harvest',
                 'tagline' => 'Undangan interaktif ala Harvest Moon! Jelajahi taman pernikahan, pelaminan, kursi tamu, pojok galeri foto, paviliun kado & buku tamu',
-                'badge' => 'Baru · Game RPG',
+                'badge' => 'Eksklusif · Game RPG',
                 'preview_image' => 'img/themes/harvest-hero.jpg',
                 'default_hero' => 'img/themes/harvest-hero.jpg',
                 'swatches' => ['#76B852', '#FDF7EA', '#D9526B', '#4A2C1A'],
@@ -788,7 +788,9 @@ class Invitation extends Model
         return preg_match('/^binti\b/i', $raw) ? $raw : 'binti ' . $raw;
     }
 
-    public const STARTER_THEMES = ['japandi', 'botanical', 'harvest', 'corporate', 'party', 'syukuran'];
+    public const STARTER_THEMES = ['japandi', 'botanical', 'corporate', 'party', 'syukuran'];
+
+    public const GAME_THEMES = ['harvest'];
 
     /**
      * Check whether a feature is unlocked for this invitation's package.
@@ -864,21 +866,46 @@ class Invitation extends Model
     public static function allowedThemesForPackage(?Package $package): array
     {
         $all = self::availableThemes();
-        if (! $package || $package->hasFeature('all_themes')) {
+        if (! $package) {
             return $all;
         }
 
-        return array_intersect_key($all, array_flip(self::STARTER_THEMES));
+        $allowed = $package->hasFeature('all_themes')
+            ? array_diff_key($all, array_flip(self::GAME_THEMES))
+            : array_intersect_key($all, array_flip(self::STARTER_THEMES));
+
+        if ($package->hasFeature('game_mode')) {
+            foreach (self::GAME_THEMES as $gameKey) {
+                if (isset($all[$gameKey])) {
+                    $allowed[$gameKey] = $all[$gameKey];
+                }
+            }
+        }
+
+        return $allowed;
+    }
+
+    public static function isThemeAllowedForPackage(?Package $package, string $theme): bool
+    {
+        return array_key_exists($theme, self::allowedThemesForPackage($package));
     }
 
     public function allowedThemes(): array
     {
-        $all = self::availableThemes();
-        if ($this->hasFeature('all_themes')) {
-            return $all;
+        if (! $this->package_id) {
+            return self::availableThemes();
         }
 
-        return array_intersect_key($all, array_flip(self::STARTER_THEMES));
+        $pkg = $this->relationLoaded('package') ? $this->package : $this->package()->first();
+
+        return self::allowedThemesForPackage($pkg);
+    }
+
+    public function isThemeAllowed(?string $theme = null): bool
+    {
+        $target = (string) ($theme ?? $this->theme);
+
+        return array_key_exists($target, $this->allowedThemes());
     }
 
     public function stories(): HasMany
