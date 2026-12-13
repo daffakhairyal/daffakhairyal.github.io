@@ -47,18 +47,32 @@
     t._timer = setTimeout(() => t.classList.remove('is-visible'), 2600);
   };
 
-  /* ---------- Audio ---------- */
+  /* ---------- Audio (auto-pause saat keluar browser / pindah tab / kunci layar) ---------- */
   Core.createAudio = function (audioEl, onState) {
     let playing = false;
+    let pausedBySystem = false;
+
     const api = {
       play() {
         if (!audioEl) return;
+        pausedBySystem = false;
         audioEl.volume = 0.2;
-        audioEl.play().catch(() => {});
-        playing = true;
-        onState && onState(true);
+        const p = audioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            playing = true;
+            onState && onState(true);
+          }).catch(() => {
+            playing = false;
+            onState && onState(false);
+          });
+        } else {
+          playing = true;
+          onState && onState(true);
+        }
       },
       pause() {
+        pausedBySystem = false;
         if (!audioEl) return;
         audioEl.pause();
         playing = false;
@@ -71,6 +85,53 @@
         return playing;
       },
     };
+
+    function handleLeave(permanent) {
+      if (!audioEl) return;
+      const wasActive = playing || !audioEl.paused;
+      if (!wasActive) return;
+      audioEl.pause();
+      playing = false;
+      pausedBySystem = !permanent;
+      onState && onState(false);
+    }
+
+    function handleReturn() {
+      if (!pausedBySystem || d.hidden) return;
+      api.play();
+    }
+
+    d.addEventListener('visibilitychange', () => {
+      if (d.hidden) handleLeave(false);
+      else handleReturn();
+    });
+
+    w.addEventListener('pagehide', () => handleLeave(true));
+    w.addEventListener('beforeunload', () => handleLeave(true));
+    w.addEventListener('freeze', () => handleLeave(false));
+
+    w.addEventListener('blur', () => {
+      setTimeout(() => {
+        const activeTag = d.activeElement ? d.activeElement.tagName : '';
+        if (d.hidden || (!d.hasFocus() && activeTag !== 'IFRAME')) {
+          handleLeave(false);
+        }
+      }, 120);
+    });
+
+    w.addEventListener('focus', () => {
+      if (!d.hidden) handleReturn();
+    });
+
+    if (audioEl) {
+      audioEl.addEventListener('pause', () => {
+        if (!pausedBySystem && playing) {
+          playing = false;
+          onState && onState(false);
+        }
+      });
+    }
+
     return api;
   };
 
@@ -263,7 +324,7 @@
           o.unobserve(e.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.01, rootMargin: '0px 0px 90px 0px' });
     items.forEach((el) => obs.observe(el));
   };
 

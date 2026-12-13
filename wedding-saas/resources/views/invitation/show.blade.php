@@ -1127,20 +1127,68 @@
 
       lockPageScroll();
 
+      let pausedAudioBySystem = false;
+
       function playAudio() {
+        pausedAudioBySystem = false;
         song.volume = 0.15;
         audioBtn.style.display = 'flex';
-        song.play().catch(() => {});
-        isPlaying = true;
-        audioBtn.classList.add('is-spinning');
-        audioIcon.className = 'bi bi-disc';
+        const p = song.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            isPlaying = true;
+            audioBtn.classList.add('is-spinning');
+            audioIcon.className = 'bi bi-disc';
+          }).catch(() => {
+            isPlaying = false;
+            audioBtn.classList.remove('is-spinning');
+            audioIcon.className = 'bi bi-pause-circle';
+          });
+        } else {
+          isPlaying = true;
+          audioBtn.classList.add('is-spinning');
+          audioIcon.className = 'bi bi-disc';
+        }
       }
       function pauseAudio() {
+        pausedAudioBySystem = false;
         song.pause();
         isPlaying = false;
         audioBtn.classList.remove('is-spinning');
         audioIcon.className = 'bi bi-pause-circle';
       }
+      function autoPauseOnLeave(permanent = false) {
+        if (!song) return;
+        const wasActive = isPlaying || !song.paused;
+        if (!wasActive) return;
+        song.pause();
+        isPlaying = false;
+        pausedAudioBySystem = !permanent;
+        audioBtn.classList.remove('is-spinning');
+        audioIcon.className = 'bi bi-pause-circle';
+      }
+      function autoResumeOnReturn() {
+        if (!pausedAudioBySystem || document.hidden) return;
+        playAudio();
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) autoPauseOnLeave(false);
+        else autoResumeOnReturn();
+      });
+      window.addEventListener('pagehide', () => autoPauseOnLeave(true));
+      window.addEventListener('beforeunload', () => autoPauseOnLeave(true));
+      window.addEventListener('freeze', () => autoPauseOnLeave(false));
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (document.hidden || (!document.hasFocus() && activeTag !== 'IFRAME')) {
+            autoPauseOnLeave(false);
+          }
+        }, 120);
+      });
+      window.addEventListener('focus', () => {
+        if (!document.hidden) autoResumeOnReturn();
+      });
       audioBtn.onclick = () => (isPlaying ? pauseAudio() : playAudio());
 
       // Dynamic Blurred Our Story
