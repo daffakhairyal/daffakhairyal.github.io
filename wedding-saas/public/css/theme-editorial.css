@@ -11,6 +11,11 @@
   --ed-line: rgba(17, 17, 17, 0.16);
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 html.scroll-locked,
 body.scroll-locked {
   overflow: hidden !important;
@@ -22,7 +27,8 @@ body.theme-editorial {
   background: var(--ed-paper);
   color: var(--ed-ink);
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body.theme-editorial.has-demo-bar .ed-nav {

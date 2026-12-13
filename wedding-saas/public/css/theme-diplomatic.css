@@ -387,3 +387,5 @@ body.theme-diplomatic.has-demo-bar .dp-nav {
   font-size: 0.74rem;
   font-weight: 600;
 }
+
+html, body { overflow-x: clip; max-width: 100%; }

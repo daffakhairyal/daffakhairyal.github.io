@@ -398,3 +398,5 @@ body.theme-syukuran.has-demo-bar .sy-nav {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+html, body { overflow-x: clip; max-width: 100%; }

@@ -21,6 +21,8 @@
 html {
   scroll-behavior: smooth;
   background-color: var(--nf-bg);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 html.scroll-locked,
@@ -38,7 +40,8 @@ body.theme-netflix {
   background-color: var(--nf-bg);
   color: var(--nf-text);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body.theme-netflix.has-demo-bar {

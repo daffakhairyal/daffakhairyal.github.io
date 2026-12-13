@@ -121,6 +121,8 @@ body.theme-celestial .story-nav-btn {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 html.scroll-locked,
@@ -138,6 +140,8 @@ body {
   line-height: 1.75;
   color: var(--ink);
   background-color: var(--washi);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 h1, h2, h3, h4, .font-serif {
@@ -723,7 +727,8 @@ body.theme-celestial .scenery-scroll-hint {
   .px-gate-right { right: -6vw; bottom: -1%; width: 56vw; height: auto; }
 }
 
-/* Prevent any horizontal scroll from reveal animations WITHOUT putting overflow-x on body (keeps sticky working!) */
+/* Prevent any horizontal scroll from reveal animations WITHOUT breaking sticky */
+.spiritual-section,
 .home,
 .info,
 .story-interactive,
@@ -732,7 +737,8 @@ body.theme-celestial .scenery-scroll-hint {
 .rsvp,
 .gifts,
 .site-footer {
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Clean Section Image Parallax Layer (strictly clipped inside overflow:hidden parent) */
@@ -912,13 +918,27 @@ body.theme-celestial .scenery-scroll-hint {
   margin-top: 0.3rem;
 }
 
-/* Navbar */
+/* Navbar (blur ditaruh di ::before agar TIDAK memerangkap .offcanvas-end menjadi containing block di mobile!) */
 .mynavbar {
-  background-color: rgba(243, 239, 231, 0.84) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: transparent !important;
   border-bottom: 1px solid var(--hairline);
   padding: 0.65rem 0;
+  z-index: 1030;
+}
+
+.mynavbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(243, 239, 231, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+body.theme-celestial .mynavbar::before {
+  background-color: rgba(11, 19, 43, 0.88);
 }
 
 .mynavbar .navbar-brand, .japandi-offcanvas .offcanvas-title {

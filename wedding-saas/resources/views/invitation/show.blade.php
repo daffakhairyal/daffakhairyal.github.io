@@ -913,6 +913,10 @@
 
         // Buka scroll ke #home di posisi 0 & crossfade keluar #scenery dengan mulus
         unlockPageScroll();
+        if (typeof revealVisibleNow === 'function') {
+          requestAnimationFrame(revealVisibleNow);
+          setTimeout(revealVisibleNow, 350);
+        }
         if (sceneryEl) sceneryEl.classList.add('is-completed');
         setTimeout(() => {
           if (stage === 'content' && sceneryEl) {
@@ -1224,18 +1228,48 @@
         });
       });
 
-      // Scroll reveal
-      const reveals = document.querySelectorAll('[data-reveal]');
-      const obs = new IntersectionObserver((entries, o) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.style.transitionDelay = `${e.target.dataset.delay || 0}ms`;
-            e.target.classList.add('is-revealed');
-            o.unobserve(e.target);
+      // Scroll reveal (threshold rendah + fallback agar section tinggi di HP tidak pernah stuck transparan/kosong)
+      const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+      function markRevealed(el) {
+        if (!el || el.classList.contains('is-revealed')) return;
+        el.style.transitionDelay = `${el.dataset.delay || 0}ms`;
+        el.classList.add('is-revealed');
+      }
+      function revealVisibleNow() {
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        reveals.forEach((el) => {
+          if (el.classList.contains('is-revealed')) return;
+          const r = el.getBoundingClientRect();
+          if (r.top < vh + 100 && r.bottom > -60) {
+            markRevealed(el);
           }
         });
-      }, { threshold: 0.14 });
-      reveals.forEach((el) => obs.observe(el));
+      }
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries, o) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              markRevealed(e.target);
+              o.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.01, rootMargin: '0px 0px 90px 0px' });
+        reveals.forEach((el) => obs.observe(el));
+      } else {
+        reveals.forEach(markRevealed);
+      }
+      window.addEventListener('scroll', revealVisibleNow, { passive: true });
+
+      // Auto-close mobile offcanvas drawer when clicking any navigation link
+      const offcanvasEl = document.getElementById('offcanvasNavbar');
+      if (offcanvasEl) {
+        offcanvasEl.querySelectorAll('a.nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            const inst = window.bootstrap?.Offcanvas?.getInstance(offcanvasEl);
+            if (inst) inst.hide();
+          });
+        });
+      }
 
       // Character counter untuk ucapan doa
       const msgTextarea = document.getElementById('message');

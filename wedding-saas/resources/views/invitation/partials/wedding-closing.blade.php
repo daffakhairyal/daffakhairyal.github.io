@@ -20,7 +20,9 @@
   <style>
     .qavya-closing {
       position: relative;
+      z-index: 10;
       overflow: hidden;
+      max-width: 100%;
       padding: 6rem 0 4.5rem;
       color: #faf6ee;
       background: #14110f;

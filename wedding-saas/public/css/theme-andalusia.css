@@ -380,3 +380,5 @@ body.theme-andalusia.has-demo-bar .an-nav {
   font-size: 0.74rem;
   font-weight: 600;
 }
+
+html, body { overflow-x: clip; max-width: 100%; }
