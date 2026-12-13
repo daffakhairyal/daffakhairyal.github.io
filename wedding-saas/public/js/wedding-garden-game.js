@@ -405,6 +405,9 @@
       addProp('lantern_post', lx, ly, { collider: [12, 44, 8, 14] });
     });
 
+    const isBallroom = data.venue === 'ballroom';
+    const venueLabel = isBallroom ? 'Grand Ballroom' : 'Taman Pernikahan';
+
     // 6. NPCs (Couple + Staff + Seated Guests + Cute Mascot)
     const npcs = [
       // Groom & Bride at Pelaminan!
@@ -433,13 +436,13 @@
       // Greeter Host at Entrance
       {
         id: 'greeter',
-        name: 'Pemandu Acara',
+        name: isBallroom ? 'Resepsionis Ballroom' : 'Pemandu Acara',
         x: 15.7 * TILE,
         y: 22.0 * TILE,
         spriteRow: 5,
         spriteCol: 0,
         frames: 2,
-        chatter: `Selamat datang ${data.guestShort}! Silakan berkeliling taman pernikahan ${data.groomNick} & ${data.brideNick}. Kunjungi semua spot untuk mengumpulkan stempel kenangan!`,
+        chatter: `Selamat datang ${data.guestShort}! Silakan berkeliling ${venueLabel} ${data.groomNick} & ${data.brideNick}. Kunjungi semua area untuk mengumpulkan stempel kenangan!`,
       },
       // Photographer at Gallery
       {
@@ -455,7 +458,7 @@
       // Gift Host at Pavilion
       {
         id: 'gift_host',
-        name: 'Penjaga Meja Kado',
+        name: isBallroom ? 'Penjaga Meja Angpao' : 'Penjaga Meja Kado',
         x: 27.1 * TILE,
         y: 14.0 * TILE,
         spriteRow: 7,
@@ -474,29 +477,38 @@
         frames: 2,
         zoneId: 'rsvp',
       },
-      // Cute Garden Mascot near Pond Bridge
+      // Cute Mascot near Pond/Pool Bridge
       {
         id: 'puppy',
-        name: 'Mochi si Anjing Taman',
+        name: isBallroom ? 'Mochi si Maskot VIP' : 'Mochi si Anjing Taman',
         x: 21.5 * TILE,
         y: 18.7 * TILE,
         spriteRow: 7,
         spriteCol: 6,
         frames: 2,
         isPet: true,
-        chatter: `Guk! Guk! 🐾 Mochi ikut senang melihat ${data.guestShort} datang ke pesta taman ${data.groomNick} & ${data.brideNick}!`,
+        chatter: `Guk! Guk! 🐾 Mochi ikut senang melihat ${data.guestShort} datang ke ${venueLabel} ${data.groomNick} & ${data.brideNick}!`,
       },
     ];
 
     // Add cute seated guests on wedding chairs
-    const guestQuotes = [
-      `Wah, dekorasi taman pernikahan ${data.groomNick} & ${data.brideNick} hangat sekali ya!`,
-      `Jangan lupa cek Papan Jadwal & Dresscode di depan deretan kursi tamu ya!`,
-      `Aku baru saja melihat Pojok Galeri Foto di sebelah barat—foto pre-wed-nya romantis banget!`,
-      `Sudah isi Buku Tamu & kirim doa di Meja RSVP sebelah tenggara belum?`,
-      `Semoga ${data.groomNick} & ${data.brideNick} menjadi keluarga sakinah, mawaddah, warahmah!`,
-      `Di sebelah timur ada Paviliun Kado & Donasi, dan di utara ada kue pernikahan!`,
-    ];
+    const guestQuotes = isBallroom
+      ? [
+          `Wah, chandelier kristal & lantai marmer Grand Ballroom ${data.groomNick} & ${data.brideNick} megah banget ya!`,
+          `Jangan lupa cek Papan Jadwal & Stand Dresscode di depan deretan kursi VIP ya!`,
+          `Aku baru saja melihat Galeri Foto di sayap barat—bingkai emas & lampu sorotnya estetik sekali!`,
+          `Sudah isi Buku Tamu & kirim doa di Meja Resepsionis RSVP sebelah tenggara belum?`,
+          `Semoga ${data.groomNick} & ${data.brideNick} menjadi keluarga sakinah, mawaddah, warahmah!`,
+          `Yuk foto bareng di VIP Starlight Photobooth sebelah kiri panggung pelaminan!`,
+        ]
+      : [
+          `Wah, dekorasi taman pernikahan ${data.groomNick} & ${data.brideNick} hangat sekali ya!`,
+          `Jangan lupa cek Papan Jadwal & Dresscode di depan deretan kursi tamu ya!`,
+          `Aku baru saja melihat Pojok Galeri Foto di sebelah barat—foto pre-wed-nya romantis banget!`,
+          `Sudah isi Buku Tamu & kirim doa di Meja RSVP sebelah tenggara belum?`,
+          `Semoga ${data.groomNick} & ${data.brideNick} menjadi keluarga sakinah, mawaddah, warahmah!`,
+          `Di sebelah timur ada Paviliun Kado & Donasi, dan di utara ada kue pernikahan!`,
+        ];
 
     seatedGuestSpots.forEach((s, i) => {
       npcs.push({
@@ -617,7 +629,7 @@
       },
       {
         id: 'closing',
-        label: 'Air Mancur Harapan & Penutup',
+        label: isBallroom ? 'Menara Sampanye & Penutup' : 'Air Mancur Harapan & Penutup',
         short: 'Terima Kasih',
         icon: 'bi-stars',
         x: 12.8 * TILE,
@@ -625,13 +637,15 @@
         radius: 62,
         hitBox: { x: 11.6 * TILE, y: 19.2 * TILE, w: 70, h: 72 },
         stampable: true,
-        intro: 'Air mancur taman berkilau indah! Baca pesan terima kasih keluarga besar dan lempar koin harapan untuk kebahagiaan mempelai.',
-        speaker: 'Air Mancur Harapan',
-        emoji: '⛲',
+        intro: isBallroom
+          ? 'Menara sampanye kristal berkilau indah di tengah ballroom! Baca ucapan terima kasih keluarga besar dan kirim toast harapan untuk kedua mempelai.'
+          : 'Air mancur taman berkilau indah! Baca pesan terima kasih keluarga besar dan lempar koin harapan untuk kebahagiaan mempelai.',
+        speaker: isBallroom ? 'Menara Sampanye Ballroom' : 'Air Mancur Harapan',
+        emoji: isBallroom ? '🥂' : '⛲',
       },
       {
         id: 'photobooth',
-        label: 'Photobooth Taman (Foto Bareng!)',
+        label: isBallroom ? 'VIP Starlight Photobooth' : 'Photobooth Taman (Foto Bareng!)',
         short: 'Photobooth',
         icon: 'bi-camera-fill',
         x: 12.1 * TILE,
@@ -639,8 +653,10 @@
         radius: 68,
         hitBox: { x: 10.35 * TILE, y: 3.2 * TILE, w: 112, h: 98 },
         stampable: true,
-        intro: 'Cekrek! 📸 Yuk foto bareng di Photobooth Taman! Kamu bisa mengajak tamu yang sedang online secara live, atau mengundang teman yang belum online untuk berpose bersama!',
-        speaker: 'Studio Photobooth Taman',
+        intro: isBallroom
+          ? 'Cekrek! 📸 Selamat datang di VIP Starlight Photobooth Ballroom! Ajak tamu online secara live atau undang teman yang belum online untuk berpose bersama!'
+          : 'Cekrek! 📸 Yuk foto bareng di Photobooth Taman! Kamu bisa mengajak tamu yang sedang online secara live, atau mengundang teman yang belum online untuk berpose bersama!',
+        speaker: isBallroom ? 'VIP Ballroom Photobooth' : 'Studio Photobooth Taman',
         emoji: '📷',
       },
     ];
@@ -648,7 +664,7 @@
     if (data.hasVideo) {
       zones.push({
         id: 'video',
-        label: 'Bioskop Taman (Video Film)',
+        label: isBallroom ? 'Layar LED Ballroom (Video)' : 'Bioskop Taman (Video Film)',
         short: 'Video Film',
         icon: 'bi-film',
         x: 29.4 * TILE,
@@ -656,14 +672,16 @@
         radius: 70,
         hitBox: { x: 27.4 * TILE, y: 3.4 * TILE, w: 118, h: 86 },
         stampable: true,
-        intro: 'Lampu-lampu taman menyala hangat! Duduk santai dan saksikan cuplikan film pre-wedding mereka di layar bioskop taman.',
-        speaker: 'Bioskop Taman',
+        intro: isBallroom
+          ? 'Layar videotron raksasa ballroom menyala! Duduk di sofa velvet dan saksikan film pre-wedding kedua mempelai.'
+          : 'Lampu-lampu taman menyala hangat! Duduk santai dan saksikan cuplikan film pre-wedding mereka di layar bioskop taman.',
+        speaker: isBallroom ? 'Layar LED Ballroom' : 'Bioskop Taman',
         emoji: '🎬',
       });
     } else {
       zones.push({
         id: 'cake',
-        label: 'Meja Kue & Jamuan Taman',
+        label: isBallroom ? 'Meja Kue 5 Tingkat & Banquet' : 'Meja Kue & Jamuan Taman',
         short: 'Kue & Jamuan',
         icon: 'bi-cake2-fill',
         x: 24.2 * TILE,
@@ -671,8 +689,10 @@
         radius: 60,
         hitBox: { x: 23.0 * TILE, y: 3.4 * TILE, w: 70, h: 70 },
         stampable: false,
-        intro: 'Mmm, aroma kue pernikahan yang manis! Ambil sepotong kue virtual dan nikmati jamuan taman bersama para tamu!',
-        speaker: 'Meja Kue Pernikahan',
+        intro: isBallroom
+          ? 'Kue pernikahan 5 tingkat & hidangan gala banquet sudah siap! Ambil sepotong kue virtual untuk merayakan malam penuh kebahagiaan!'
+          : 'Mmm, aroma kue pernikahan yang manis! Ambil sepotong kue virtual dan nikmati jamuan taman bersama para tamu!',
+        speaker: isBallroom ? 'Royal Ballroom Cake' : 'Meja Kue Pernikahan',
         emoji: '🎂',
       });
     }
@@ -703,6 +723,10 @@
       },
       opts || {}
     );
+
+    const isBallroom = payload.venue === 'ballroom';
+    const venueTitle = isBallroom ? 'Grand Ballroom' : 'Taman Pernikahan';
+    containerEl.classList.toggle('hm-venue-ballroom', isBallroom);
 
     const sfx = createSfx();
     const world = buildWorld(payload);
@@ -905,9 +929,9 @@
     assets.tiles.onload = () => { assets.loaded.tiles = true; };
     assets.chars.onload = () => { assets.loaded.chars = true; };
     assets.props.onload = () => { assets.loaded.props = true; };
-    assets.tiles.src = base + 'tileset-garden.png?v=3';
-    assets.chars.src = base + 'sprites-characters.png?v=3';
-    assets.props.src = base + 'props-venue.png?v=3';
+    assets.tiles.src = payload.tilesetUrl || (base + 'tileset-garden.png?v=3');
+    assets.chars.src = payload.charactersUrl || (base + 'sprites-characters.png?v=3');
+    assets.props.src = payload.propsUrl || (base + 'props-venue.png?v=3');
 
     // Load up to 6 gallery photos for live canvas display on the wooden gallery boards & easels!
     (payload.galleries || []).slice(0, 6).forEach((g, idx) => {
@@ -961,7 +985,7 @@
     let boothState = {
       code: '',
       frameStyle: 'polaroid', // 'polaroid' | 'strip'
-      scene: 'garden', // 'garden' | 'twilight' | 'cream'
+      scene: isBallroom ? 'ballroom' : 'garden', // 'garden' | 'ballroom' | 'twilight' | 'cream'
       includeCouple: true,
       participants: [
         { key: mySessionId, name: player.name, avatar: player.avatar, status: 'online', sticker: 'none' },
@@ -1534,7 +1558,7 @@
       g.imageSmoothingEnabled = false;
 
       // Outer Polaroid / Strip Paper Frame
-      g.fillStyle = boothState.scene === 'twilight' ? '#1c1826' : '#fffdf7';
+      g.fillStyle = boothState.scene === 'twilight' || boothState.scene === 'ballroom' ? '#1c1526' : '#fffdf7';
       g.fillRect(0, 0, W, H);
       g.strokeStyle = '#d9b568';
       g.lineWidth = 8;
@@ -1547,7 +1571,28 @@
         g.clip();
 
         // Scene Backdrop
-        if (boothState.scene === 'twilight') {
+        if (boothState.scene === 'ballroom') {
+          const sk = g.createLinearGradient(fx, fy, fx, fy + fh);
+          sk.addColorStop(0, '#2a1d38');
+          sk.addColorStop(0.54, '#592038');
+          sk.addColorStop(0.55, '#ede3d2');
+          sk.addColorStop(1, '#d8c8ae');
+          g.fillStyle = sk;
+          g.fillRect(fx, fy, fw, fh);
+          // Arched ballroom windows & chandelier glow
+          g.fillStyle = '#182142';
+          for (let i = 0; i < 3; i++) {
+            const wx = fx + 44 + i * Math.floor((fw - 88) / 2.2);
+            g.fillRect(wx, fy + 24, 68, 120);
+            g.strokeStyle = '#e5b852';
+            g.lineWidth = 3;
+            g.strokeRect(wx, fy + 24, 68, 120);
+          }
+          g.fillStyle = 'rgba(255, 232, 145, 0.22)';
+          g.beginPath();
+          g.arc(fx + fw / 2, fy + fh * 0.34, fw * 0.34, 0, Math.PI * 2);
+          g.fill();
+        } else if (boothState.scene === 'twilight') {
           const sk = g.createLinearGradient(fx, fy, fx, fy + fh);
           sk.addColorStop(0, '#182345');
           sk.addColorStop(0.62, '#3d3463');
@@ -1728,7 +1773,7 @@
 
       // Cozy Wedding Souvenir Footer Caption
       const footY = isStrip ? 1192 : 760;
-      const isDark = boothState.scene === 'twilight';
+      const isDark = boothState.scene === 'twilight' || boothState.scene === 'ballroom';
       g.fillStyle = isDark ? '#ffe184' : '#4a2c1a';
       g.textAlign = 'center';
       g.font = `700 ${isStrip ? 42 : 52}px "Cormorant Garamond", Georgia, serif`;
@@ -1736,7 +1781,7 @@
 
       g.fillStyle = isDark ? '#e6daf5' : '#6c5749';
       g.font = `700 ${isStrip ? 16 : 18}px "Plus Jakarta Sans", sans-serif`;
-      g.fillText(`WEDDING GARDEN PHOTOBOOTH · ${payload.eventDateShort || ''} · ${payload.eventCity || ''}`, W / 2, footY + 68);
+      g.fillText(`${isBallroom ? 'GRAND BALLROOM' : 'WEDDING GARDEN'} PHOTOBOOTH · ${payload.eventDateShort || ''} · ${payload.eventCity || ''}`, W / 2, footY + 68);
 
       const namesLine = boothState.participants.map((p) => p.name).join(' · ');
       g.fillStyle = isDark ? '#ffb5c5' : '#b83b54';
@@ -1812,6 +1857,7 @@
                   <div class="col-6">
                     <label class="small fw-bold d-block mb-1" style="font-size:.72rem;">Suasana Latar</label>
                     <select class="hm-input" style="padding:5px 8px; font-size:.78rem;" data-hm-booth-scene>
+                      <option value="ballroom" ${boothState.scene === 'ballroom' ? 'selected' : ''}>Grand Ballroom Crystal</option>
                       <option value="garden" ${boothState.scene === 'garden' ? 'selected' : ''}>Taman Pelaminan</option>
                       <option value="twilight" ${boothState.scene === 'twilight' ? 'selected' : ''}>Sakura Twilight</option>
                       <option value="cream" ${boothState.scene === 'cream' ? 'selected' : ''}>Polaroid Cream</option>
@@ -3396,7 +3442,7 @@
     }
 
     function render() {
-      ctx.fillStyle = '#3c6e2f';
+      ctx.fillStyle = isBallroom ? '#1c1424' : '#3c6e2f';
       ctx.fillRect(0, 0, viewW, viewH);
 
       ctx.save();
@@ -3552,7 +3598,7 @@
       lastTime = performance.now();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
-      announceZone(`Taman Pernikahan ${payload.groomNick} & ${payload.brideNick}`);
+      announceZone(`${venueTitle} ${payload.groomNick} & ${payload.brideNick}`);
 
       // Start live online guest sync!
       syncOnlineNow();
@@ -3599,9 +3645,9 @@
       setTimeout(() => {
         if (!paused && !modalOpen) {
           showDialogue({
-            speaker: 'Selamat Datang di Taman Pernikahan',
-            emoji: '🌸',
-            text: `Halo ${player.name}! Jelajahi Taman Pernikahan ${payload.groomNick} & ${payload.brideNick}, temui sesama tamu yang sedang online, dan abadikan momen di Photobooth Taman!`,
+            speaker: `Selamat Datang di ${venueTitle}`,
+            emoji: isBallroom ? '🥂' : '🌸',
+            text: `Halo ${player.name}! Jelajahi ${venueTitle} ${payload.groomNick} & ${payload.brideNick}, temui sesama tamu yang sedang online, dan abadikan momen di ${isBallroom ? 'VIP Starlight Photobooth' : 'Photobooth Taman'}!`,
             buttons: [
               {
                 html: '<i class="bi bi-compass-fill"></i> Mulai Jelajahi!',

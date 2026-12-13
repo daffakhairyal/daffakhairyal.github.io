@@ -36,6 +36,24 @@
   display: none !important;
 }
 
+.hm-game-root.hm-venue-ballroom {
+  background: #1c1424;
+  --hm-wood-dark: #2c1824;
+  --hm-wood-mid: #5a2235;
+  --hm-wood-light: #a87424;
+  --hm-sage: #8f1f36;
+}
+
+.hm-venue-ballroom .hm-modal-header {
+  background: linear-gradient(180deg, #4b1a2d 0%, #2b111e 100%);
+  border-bottom-color: #f0c965;
+}
+
+.hm-venue-ballroom .hm-hud-btn.is-sage {
+  background: linear-gradient(180deg, #b02a46 0%, #7d182d 100%);
+  border-color: #420c18;
+}
+
 body.has-demo-bar .hm-game-root {
   top: 44px;
 }

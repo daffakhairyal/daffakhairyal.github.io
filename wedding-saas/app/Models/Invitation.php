@@ -549,6 +549,17 @@ class Invitation extends Model
                 'default_hero' => 'img/themes/harvest-hero.jpg',
                 'swatches' => ['#76B852', '#FDF7EA', '#D9526B', '#4A2C1A'],
             ],
+            'ballroom' => [
+                'name' => 'Grand Ballroom RPG · Royal Gala',
+                'short' => 'Game Ballroom',
+                'category' => 'wedding',
+                'layout' => 'ballroom',
+                'tagline' => 'Undangan game interaktif di Grand Hotel Ballroom berlampu chandelier! Lengkap dengan panggung pelaminan, kursi VIP, galeri emas, angpao, online multiplayer & VIP Photobooth',
+                'badge' => 'Eksklusif · Game RPG',
+                'preview_image' => 'img/themes/ballroom-hero.jpg',
+                'default_hero' => 'img/themes/ballroom-hero.jpg',
+                'swatches' => ['#2B1824', '#E5B852', '#94223B', '#FAF4E8'],
+            ],
             'corporate' => [
                 'name' => 'Executive Summit & Formal Gala',
                 'short' => 'Resmi',
@@ -636,6 +647,7 @@ class Invitation extends Model
             'marvel' => 'invitation.themes.marvel',
             'minimalist' => 'invitation.themes.minimalist',
             'harvest' => 'invitation.themes.harvest',
+            'ballroom' => 'invitation.themes.ballroom',
             'corporate' => 'invitation.themes.corporate',
             'diplomatic' => 'invitation.themes.diplomatic',
             'party' => 'invitation.themes.party',
@@ -790,7 +802,7 @@ class Invitation extends Model
 
     public const STARTER_THEMES = ['japandi', 'botanical', 'corporate', 'party', 'syukuran'];
 
-    public const GAME_THEMES = ['harvest'];
+    public const GAME_THEMES = ['harvest', 'ballroom'];
 
     /**
      * Check whether a feature is unlocked for this invitation's package.
@@ -1020,6 +1032,7 @@ class Invitation extends Model
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
             'harvest' => 'img/themes/harvest-hero.jpg',
+            'ballroom' => 'img/themes/ballroom-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
@@ -1043,6 +1056,7 @@ class Invitation extends Model
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
             'harvest' => 'img/themes/harvest-hero.jpg',
+            'ballroom' => 'img/themes/ballroom-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
@@ -1337,6 +1351,7 @@ class Invitation extends Model
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
             'harvest' => 'img/themes/harvest-hero.jpg',
+            'ballroom' => 'img/themes/ballroom-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',
@@ -1360,6 +1375,7 @@ class Invitation extends Model
             'marvel' => 'img/themes/marvel-hero.jpg',
             'minimalist' => 'img/themes/minimalist-hero.jpg',
             'harvest' => 'img/themes/harvest-hero.jpg',
+            'ballroom' => 'img/themes/ballroom-hero.jpg',
             'corporate' => 'img/themes/corporate-hero.jpg',
             'diplomatic' => 'img/themes/diplomatic-hero.jpg',
             'party' => 'img/themes/party-hero.jpg',

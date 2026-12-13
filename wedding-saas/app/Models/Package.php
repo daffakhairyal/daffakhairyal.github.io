@@ -17,8 +17,8 @@ class Package extends Model
             'icon' => 'bi-palette',
         ],
         'game_mode' => [
-            'label' => 'Tema Game Taman Interaktif (ala Harvest Moon), Online Multiplayer & Photobooth',
-            'short' => 'Tema Game Interaktif & Photobooth (Eksklusif)',
+            'label' => 'Tema Game Interaktif (Garden & Grand Ballroom RPG), Online Multiplayer & Photobooth',
+            'short' => 'Tema Game Interaktif (Garden & Ballroom) + Photobooth',
             'icon' => 'bi-controller',
         ],
         'private_mode' => [

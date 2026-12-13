@@ -258,7 +258,7 @@ class GardenOnlineController extends Controller
         $hostName = $this->sanitizeText($request->input('host_name', 'Tamu Undangan'), 36) ?: 'Tamu Undangan';
         $hostAvatar = $request->input('host_avatar') === 'female' ? 'female' : 'male';
         $frameStyle = $request->input('frame_style') === 'strip' ? 'strip' : 'polaroid';
-        $scene = in_array($request->input('scene'), ['garden', 'twilight', 'cream'], true) ? $request->input('scene') : 'garden';
+        $scene = in_array($request->input('scene'), ['garden', 'ballroom', 'twilight', 'cream'], true) ? $request->input('scene') : 'garden';
         $includeCouple = (bool) $request->boolean('include_couple', true);
 
         $rawParticipants = $request->input('participants', []);

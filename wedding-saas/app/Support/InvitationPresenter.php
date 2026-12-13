@@ -155,8 +155,11 @@ class InvitationPresenter
             : route('invitation.show', ['slug' => $invitation->slug]);
         $initialBoothCode = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', (string) request()->query('booth', '')));
 
+        $isBallroom = $invitation->theme === 'ballroom';
+
         return [
             'isDemo' => $isDemo,
+            'venue' => $isBallroom ? 'ballroom' : 'garden',
             'slug' => $roomSlug,
             'rsvpAction' => $isDemo ? '' : route('invitation.rsvp', $invitation->slug),
             'shareBaseUrl' => $shareBaseUrl,
@@ -229,6 +232,9 @@ class InvitationPresenter
             ],
             'closing' => $d['closing'],
             'gameAssetsBase' => rtrim(asset('img/game'), '/') . '/',
+            'tilesetUrl' => $isBallroom ? asset('img/game-ballroom/tileset-ballroom.png') . '?v=1' : asset('img/game/tileset-garden.png') . '?v=3',
+            'propsUrl' => $isBallroom ? asset('img/game-ballroom/props-ballroom.png') . '?v=1' : asset('img/game/props-venue.png') . '?v=3',
+            'charactersUrl' => asset('img/game/sprites-characters.png') . '?v=3',
         ];
     }
 

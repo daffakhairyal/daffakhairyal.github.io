@@ -1,5 +1,5 @@
 {{-- Floating Harvest Moon Garden RPG Launcher for Wedding Themes with game_mode feature (or Demo) --}}
-@if ($invitation->isWedding() && $invitation->theme !== 'harvest' && (($isDemo ?? false) || $invitation->hasFeature('game_mode')))
+@if ($invitation->isWedding() && ! in_array($invitation->theme, \App\Models\Invitation::GAME_THEMES, true) && (($isDemo ?? false) || $invitation->hasFeature('game_mode')))
   @php
     $gardenGamePayload = \App\Support\InvitationPresenter::gamePayload(
       $invitation,
