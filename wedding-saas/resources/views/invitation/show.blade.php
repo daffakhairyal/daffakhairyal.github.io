@@ -106,24 +106,27 @@
           {{ $invitation->groom_nickname }} <span>&amp;</span> {{ $invitation->bride_nickname }}
         </h1>
 
-        <h4 class="hero-guest hero-enter" style="--enter-delay: 0.4s">
-          Kepada Yth. <span>{{ $formattedGuest }}</span>
-        </h4>
+        <div class="hero-date-line hero-enter" style="--enter-delay: 0.38s">
+          <span>{{ $eventDate->format('d · m · Y') }}</span>
+          <span class="hero-date-dot" aria-hidden="true"></span>
+          <span>{{ $invitation->event_city ?: 'Indonesia' }}</span>
+        </div>
 
-        <p class="hero-subtitle hero-enter" style="--enter-delay: 0.5s">
+        <p class="hero-subtitle hero-enter" style="--enter-delay: 0.48s">
           Akan melangsungkan resepsi pernikahan dalam
         </p>
 
-        <div class="simply-countdown hero-enter" style="--enter-delay: 0.62s"></div>
+        <div class="simply-countdown hero-enter" style="--enter-delay: 0.58s"></div>
 
-        <button type="button" id="openInvitationBtn" class="btn btn-japandi-light mt-4 hero-enter" style="--enter-delay: 0.75s" onclick="openInvitation()">
+        <div class="hero-guest-plate hero-enter" style="--enter-delay: 0.7s">
+          <span class="hero-guest-label">Kepada Yth.</span>
+          <div class="hero-guest-name">{{ rtrim($formattedGuest, ',') }}</div>
+        </div>
+
+        <button type="button" id="openInvitationBtn" class="btn btn-japandi-light mt-3 hero-enter" style="--enter-delay: 0.82s" onclick="openInvitation()">
           <span>Lihat Undangan</span>
           <i class="bi bi-arrow-down-short ms-1"></i>
         </button>
-
-        <div class="hero-scroll-cue mt-4 hero-enter" style="--enter-delay: 0.9s">
-          <span>{{ $eventDate->format('d · m · Y') }} · {{ $invitation->event_city ?: 'Indonesia' }}</span>
-        </div>
       </main>
     </section>
 

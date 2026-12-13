@@ -844,33 +844,61 @@ body.theme-celestial .scenery-scroll-hint {
   margin: 0 0.15em;
 }
 
-.hero-guest {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 300;
-  color: rgba(250, 246, 238, 0.92);
-  margin-bottom: 0.35rem;
+.hero-date-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--cream-accent);
+  margin-bottom: 0.65rem;
 }
 
-.hero-guest span {
-  font-weight: 600;
-  color: var(--cream);
+.hero-date-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cream-accent);
+  opacity: 0.7;
 }
 
 .hero-subtitle {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 300;
   color: rgba(250, 246, 238, 0.8);
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.25rem;
 }
 
-.hero-scroll-cue {
-  margin-top: 1.75rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.26em;
+.hero-guest-plate {
+  margin: 1.55rem auto 0.35rem;
+  padding: 0.9rem 1.35rem;
+  max-width: 420px;
+  border-top: 1px solid rgba(250, 246, 238, 0.24);
+  border-bottom: 1px solid rgba(250, 246, 238, 0.24);
+  background: rgba(250, 246, 238, 0.06);
+}
+
+.hero-guest-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgba(250, 246, 238, 0.78);
-  animation: gentleFloat 3.4s ease-in-out infinite;
+  color: var(--cream-accent);
+  margin-bottom: 0.28rem;
+}
+
+.hero-guest-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.25rem, 3.2vw, 1.58rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cream);
+  letter-spacing: 0.015em;
 }
 
 .hero-enter {
