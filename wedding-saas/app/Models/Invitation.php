@@ -635,6 +635,7 @@ class Invitation extends Model
         return [
             'mode' => $cfg['mode'],
             'sky' => "img/parallax/{$t}/layer-sky.jpg",
+            'sky_mobile' => "img/parallax/{$t}/layer-sky-mobile.jpg",
             'house' => "img/parallax/{$t}/layer-house.png",
             'trees_left' => "img/parallax/{$t}/layer-trees-left.png",
             'trees_right' => "img/parallax/{$t}/layer-trees-right.png",

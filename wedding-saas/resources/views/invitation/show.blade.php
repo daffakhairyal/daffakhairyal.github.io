@@ -137,32 +137,35 @@
       data-px-mode="{{ $px['mode'] }}"
       aria-label="Pemandangan Parallax Tema {{ $invitation->theme }}"
     >
-      <!-- Distinct Per-Theme Separated Artwork Layers -->
+      <!-- Distinct Per-Theme Separated Artwork Layers (2K HD + Portrait Mobile Sky) -->
       <div class="scenery-reveal-wrap" aria-hidden="true">
-        <!-- Layer 1: Theme World Backdrop / Sky -->
-        <img src="{{ asset($px['sky']) }}?v=5" alt="" class="px-layer px-sky" id="pxSky" />
+        <!-- Layer 1: Theme World Backdrop / Sky (Portrait 1512x2688 on Mobile, 2560x1429 on Desktop) -->
+        <picture class="px-layer px-sky" id="pxSky">
+          <source media="(max-width: 768px)" srcset="{{ asset($px['sky_mobile']) }}?v=6" />
+          <img src="{{ asset($px['sky']) }}?v=6" alt="" class="px-sky-img" decoding="sync" fetchpriority="high" />
+        </picture>
 
         @if ($px['mode'] === 'courtyard_gates')
           <!-- Botanical Theme: Parting Left & Right White Rose Garden Gates revealing Floral Archway -->
-          <img src="{{ asset($px['gate_left']) }}?v=5" alt="" class="px-layer px-gate-left" id="pxGateLeft" />
-          <img src="{{ asset($px['gate_right']) }}?v=5" alt="" class="px-layer px-gate-right" id="pxGateRight" />
+          <img src="{{ asset($px['gate_left']) }}?v=6" alt="" class="px-layer px-gate-left" id="pxGateLeft" decoding="sync" />
+          <img src="{{ asset($px['gate_right']) }}?v=6" alt="" class="px-layer px-gate-right" id="pxGateRight" decoding="sync" />
         @elseif ($px['mode'] === 'ocean_palms')
           <!-- Bali Theme: Golden Ocean Sunset + Bali Sunset Pavilion + Tropical Palms + Sunset Garden FG -->
-          <img src="{{ asset($px['trees_left']) }}?v=5" alt="" class="px-layer px-trees-left px-bali-palm-l" id="pxTreesLeft" />
-          <img src="{{ asset($px['trees_right']) }}?v=5" alt="" class="px-layer px-trees-right px-bali-palm-r" id="pxTreesRight" />
-          <img src="{{ asset($px['house']) }}?v=5" alt="" class="px-layer px-house" id="pxHouse" />
-          <img src="{{ asset($px['flowers']) }}?v=5" alt="" class="px-layer px-flowers" id="pxFlowers" />
+          <img src="{{ asset($px['trees_left']) }}?v=6" alt="" class="px-layer px-trees-left px-bali-palm-l" id="pxTreesLeft" decoding="sync" />
+          <img src="{{ asset($px['trees_right']) }}?v=6" alt="" class="px-layer px-trees-right px-bali-palm-r" id="pxTreesRight" decoding="sync" />
+          <img src="{{ asset($px['house']) }}?v=6" alt="" class="px-layer px-house" id="pxHouse" decoding="sync" />
+          <img src="{{ asset($px['flowers']) }}?v=6" alt="" class="px-layer px-flowers" id="pxFlowers" decoding="sync" />
         @elseif ($px['mode'] === 'starry_lanterns')
           <!-- Celestial Theme: Starry Twilight Lantern Pavilion + Fairy-Light Night Cypresses + Rising Bokeh -->
-          <img src="{{ asset($px['trees_left']) }}?v=5" alt="" class="px-layer px-trees-left px-celestial-tree-l" id="pxTreesLeft" />
-          <img src="{{ asset($px['trees_right']) }}?v=5" alt="" class="px-layer px-trees-right px-celestial-tree-r" id="pxTreesRight" />
-          <img src="{{ asset($px['flowers']) }}?v=5" alt="" class="px-layer px-bokeh" id="pxBokeh" />
+          <img src="{{ asset($px['trees_left']) }}?v=6" alt="" class="px-layer px-trees-left px-celestial-tree-l" id="pxTreesLeft" decoding="sync" />
+          <img src="{{ asset($px['trees_right']) }}?v=6" alt="" class="px-layer px-trees-right px-celestial-tree-r" id="pxTreesRight" decoding="sync" />
+          <img src="{{ asset($px['flowers']) }}?v=6" alt="" class="px-layer px-bokeh" id="pxBokeh" decoding="sync" />
         @else
           <!-- Japandi (Travertine Pavilion) & Javanese (Pendopo Joglo + Merapi) Full 5-Layer Cutout Stage -->
-          <img src="{{ asset($px['trees_left']) }}?v=5" alt="" class="px-layer px-trees-left" id="pxTreesLeft" />
-          <img src="{{ asset($px['trees_right']) }}?v=5" alt="" class="px-layer px-trees-right" id="pxTreesRight" />
-          <img src="{{ asset($px['house']) }}?v=5" alt="" class="px-layer px-house" id="pxHouse" />
-          <img src="{{ asset($px['flowers']) }}?v=5" alt="" class="px-layer px-flowers" id="pxFlowers" />
+          <img src="{{ asset($px['trees_left']) }}?v=6" alt="" class="px-layer px-trees-left" id="pxTreesLeft" decoding="sync" />
+          <img src="{{ asset($px['trees_right']) }}?v=6" alt="" class="px-layer px-trees-right" id="pxTreesRight" decoding="sync" />
+          <img src="{{ asset($px['house']) }}?v=6" alt="" class="px-layer px-house" id="pxHouse" decoding="sync" />
+          <img src="{{ asset($px['flowers']) }}?v=6" alt="" class="px-layer px-flowers" id="pxFlowers" decoding="sync" />
         @endif
       </div>
 
@@ -849,7 +852,7 @@
             pxTreesRight.style.transform = `translate3d(${(clamped * spread).toFixed(1)}px, ${(clamped * 80).toFixed(1)}px, 0) scale(${(1 + clamped * 0.84).toFixed(4)})`;
           }
           if (pxHouse) {
-            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(1 + easeP * (isMobile ? 1.24 : 1.14)).toFixed(4)})`;
+            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(0.5 * (1 + easeP * (isMobile ? 1.24 : 1.14))).toFixed(4)})`;
           }
           if (pxFlowers) {
             pxFlowers.style.transform = `translate3d(0, ${(clamped * (isMobile ? 175 : 225)).toFixed(1)}px, 0) scale(${(1 + clamped * 1.12).toFixed(4)})`;
@@ -884,7 +887,7 @@
           }
           const houseZoom = isMobile ? 1.26 : 1.16;
           if (pxHouse) {
-            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(1 + easeP * houseZoom).toFixed(4)})`;
+            pxHouse.style.transform = `translate3d(0, ${(clamped * (isMobile ? 24 : 38)).toFixed(1)}px, 0) scale(${(0.5 * (1 + easeP * houseZoom)).toFixed(4)})`;
           }
           if (pxFlowers) {
             pxFlowers.style.transform = `translate3d(0, ${(clamped * (isMobile ? 175 : 225)).toFixed(1)}px, 0) scale(${(1 + clamped * 1.14).toFixed(4)})`;

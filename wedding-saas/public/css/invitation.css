@@ -431,17 +431,27 @@ body.has-demo-bar .hero {
   pointer-events: none;
   user-select: none;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  image-rendering: -webkit-optimize-contrast;
 }
 
-/* Layer 1: Golden-Hour Sky & Distant Misty Hills */
+/* Layer 1: Golden-Hour Sky & Distant Misty Hills (<picture> loads 1512x2688 Portrait HD on mobile!) */
 .px-sky {
   top: -6%;
   left: -3%;
   width: 106%;
   height: 114%;
+  display: block;
+  z-index: 1;
+}
+
+.px-sky-img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  z-index: 1;
+  display: block;
 }
 
 /* Layer 2: Floating Couple Title in Open Upper Sky */
@@ -466,7 +476,7 @@ body.has-demo-bar .scenery-sky-content {
   will-change: transform, opacity;
 }
 
-/* Layer 3: Left & Right Trees (tucked behind foreground flowers — zero floating trunks!) */
+/* Layer 3: Left & Right Trees (NO filter:drop-shadow so mobile GPU never downscales texture!) */
 .px-trees-left {
   bottom: 9%;
   left: clamp(2%, 7vw, 10%);
@@ -474,7 +484,6 @@ body.has-demo-bar .scenery-sky-content {
   width: auto;
   z-index: 3;
   transform-origin: bottom center;
-  filter: drop-shadow(0 12px 24px rgba(36, 30, 22, 0.14));
 }
 
 .px-trees-right {
@@ -484,22 +493,21 @@ body.has-demo-bar .scenery-sky-content {
   width: auto;
   z-index: 3;
   transform-origin: bottom center;
-  filter: drop-shadow(0 12px 24px rgba(36, 30, 22, 0.14));
 }
 
-/* Layer 4: Isolated Pavilion / Joglo House (grounded right behind floral bed) */
+/* Layer 4: Isolated Pavilion / Joglo House (2x pre-scaled Retina rasterization: scale 0.5 -> 1.13 = razor sharp!) */
 .px-house {
   bottom: 11%;
   left: 50%;
-  width: clamp(320px, 48vw, 740px);
+  width: clamp(640px, 96vw, 1480px);
   height: auto;
-  margin-left: calc(clamp(320px, 48vw, 740px) / -2);
+  margin-left: calc(clamp(640px, 96vw, 1480px) / -2);
   z-index: 4;
-  transform-origin: center 78%;
-  filter: drop-shadow(0 16px 32px rgba(36, 30, 22, 0.18));
+  transform-origin: center bottom;
+  transform: scale(0.5);
 }
 
-/* Layer 5: Foreground Lush Blooming Flowers (full natural aspect ratio — NEVER sliced by max-height!) */
+/* Layer 5: Foreground Lush Blooming Flowers (NO drop-shadow blur!) */
 .px-flowers {
   bottom: clamp(-140px, -16vh, -28px);
   left: -3%;
@@ -507,7 +515,6 @@ body.has-demo-bar .scenery-sky-content {
   height: auto;
   z-index: 5;
   transform-origin: bottom center;
-  filter: drop-shadow(0 -6px 20px rgba(36, 30, 22, 0.12));
 }
 
 /* Each theme now loads its own dedicated artwork folder in public/img/parallax/{theme}/ */
@@ -533,8 +540,8 @@ body.has-demo-bar .scenery-sky-content {
 
 body.theme-javanese .px-house {
   bottom: 10%;
-  width: clamp(320px, 50vw, 760px);
-  margin-left: calc(clamp(320px, 50vw, 760px) / -2);
+  width: clamp(640px, 100vw, 1520px);
+  margin-left: calc(clamp(640px, 100vw, 1520px) / -2);
 }
 
 /* Botanical Parting Floral Gates */
@@ -717,9 +724,9 @@ body.theme-celestial .scenery-scroll-hint {
   .px-celestial-tree-l { left: -10vw; bottom: 0%; width: 36vw; height: auto; }
   .px-celestial-tree-r { right: -10vw; bottom: 0%; width: 36vw; height: auto; }
 
-  /* House grand, centered & firmly seated behind the foreground floral bed — NEVER floating! */
-  .px-house { bottom: 10%; width: 92vw; margin-left: -46vw; }
-  body.theme-javanese .px-house { bottom: 9%; width: 94vw; margin-left: -47vw; }
+  /* House 2x Retina pre-scaled (184vw * 0.5 = 92vw visual, razor sharp even at full zoom!) */
+  .px-house { bottom: 10%; width: 184vw; margin-left: -92vw; }
+  body.theme-javanese .px-house { bottom: 9%; width: 188vw; margin-left: -94vw; }
 
   /* Full lush foreground flowers (no max-height slicing!) framing bottom & side corners */
   .px-flowers { bottom: -2%; width: 148vw; left: -24vw; height: auto; }
