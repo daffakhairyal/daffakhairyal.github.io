@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/tema', [LandingController::class, 'themes'])->name('themes.index');
 Route::get('/demo/{theme?}', [LandingController::class, 'demo'])->name('demo.show');
+Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->name('sitemap');
 
 // Public Customer Wedding Invitation + Native RSVP Endpoint
 Route::get('/u/{slug}', [PublicInvitationController::class, 'show'])->name('invitation.show');

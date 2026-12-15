@@ -63,4 +63,50 @@ class LandingController extends Controller
             'withPartner' => $withPartner,
         ]);
     }
+
+    public function sitemap()
+    {
+        $urls = [
+            [
+                'loc' => rtrim(route('landing'), '/').'/',
+                'lastmod' => $this->viewLastModified('landing/index.blade.php'),
+                'changefreq' => 'weekly',
+                'priority' => '1.0',
+            ],
+            [
+                'loc' => route('themes.index'),
+                'lastmod' => $this->viewLastModified('landing/themes.blade.php'),
+                'changefreq' => 'weekly',
+                'priority' => '0.9',
+            ],
+        ];
+
+        $lines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ];
+
+        foreach ($urls as $url) {
+            $loc = htmlspecialchars($url['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $lines[] = '    <url>';
+            $lines[] = "        <loc>{$loc}</loc>";
+            $lines[] = "        <lastmod>{$url['lastmod']}</lastmod>";
+            $lines[] = "        <changefreq>{$url['changefreq']}</changefreq>";
+            $lines[] = "        <priority>{$url['priority']}</priority>";
+            $lines[] = '    </url>';
+        }
+
+        $lines[] = '</urlset>';
+
+        return response(implode("\n", $lines)."\n", 200)
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    private function viewLastModified(string $relativeViewPath): string
+    {
+        $fullPath = resource_path('views/'.$relativeViewPath);
+        $timestamp = is_file($fullPath) ? @filemtime($fullPath) : false;
+
+        return date('Y-m-d', $timestamp !== false ? $timestamp : time());
+    }
 }
