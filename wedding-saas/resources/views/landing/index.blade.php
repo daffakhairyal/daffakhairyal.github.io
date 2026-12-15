@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="google-site-verification" content="googlee740d15b6cefc79f.html" />
     <title>Qavya — Platform Undangan Digital Multi-Acara Estetik</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('img/qavya-mark.svg') }}" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
